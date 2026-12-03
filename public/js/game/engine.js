@@ -465,6 +465,10 @@ export class GameEngine {
     if (p.slowedTimer > 0) p.slowedTimer = Math.max(0, p.slowedTimer - dt);
     if (p.invulnTimer > 0) p.invulnTimer = Math.max(0, p.invulnTimer - dt);
     if (p.hitFlash > 0) p.hitFlash = Math.max(0, p.hitFlash - dt);
+    if (p.chatBubble) {
+      p.chatBubble.timer -= dt;
+      if (p.chatBubble.timer <= 0) p.chatBubble = null;
+    }
 
     // Retroceso corto (knockback) anclado al suelo al recibir daño
     if (p.kbVx || p.kbVy) {
@@ -627,6 +631,10 @@ export class GameEngine {
 
     for (const npc of this.map.npcs) {
       if (npc.hitFlash > 0) npc.hitFlash = Math.max(0, npc.hitFlash - dt);
+      if (npc.chatBubble) {
+        npc.chatBubble.timer -= dt;
+        if (npc.chatBubble.timer <= 0) npc.chatBubble = null;
+      }
     }
 
     // Gemas recolectables del mapa

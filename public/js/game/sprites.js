@@ -52,6 +52,78 @@ export function drawShadow(ctx, x, y, rx, ry, { isBoss = false, frameIndex = 0 }
   ctx.restore();
 }
 
+export function drawSpeechBubble(ctx, x, y, text, timer = 5.0, isNpc = false) {
+  if (!text) return;
+  const fadeAlpha = timer < 0.8 ? Math.max(0, timer / 0.8) : 1;
+  if (fadeAlpha <= 0.02) return;
+
+  ctx.save();
+  ctx.globalAlpha = fadeAlpha;
+  ctx.font = 'bold 11px "Pixelify Sans", monospace';
+  ctx.textAlign = 'center';
+  ctx.textBaseline = 'middle';
+
+  const maxLineW = 185;
+  const words = String(text).trim().split(/\s+/);
+  const lines = [];
+  let curLine = '';
+  for (const w of words) {
+    const test = curLine ? `${curLine} ${w}` : w;
+    if (ctx.measureText(test).width > maxLineW && curLine) {
+      lines.push(curLine);
+      curLine = w;
+      if (lines.length >= 3) break;
+    } else {
+      curLine = test;
+    }
+  }
+  if (curLine && lines.length < 3) lines.push(curLine);
+  if (lines.length === 3 && words.length > lines.join(' ').split(/\s+/).length) {
+    lines[2] = lines[2].replace(/\.*$/, '') + '...';
+  }
+
+  let widest = 32;
+  for (const ln of lines) {
+    widest = Math.max(widest, Math.ceil(ctx.measureText(ln).width));
+  }
+
+  const padX = 8;
+  const padY = 5;
+  const lineH = 13;
+  const boxW = widest + padX * 2;
+  const boxH = lines.length * lineH + padY * 2;
+  const bx = Math.round(x - boxW / 2);
+  const by = Math.round(y - boxH - 6);
+
+  // Fondo transparente con borde sutil
+  ctx.fillStyle = isNpc ? 'rgba(15, 23, 42, 0.36)' : 'rgba(12, 18, 30, 0.36)';
+  ctx.strokeStyle = isNpc ? 'rgba(253, 224, 71, 0.48)' : 'rgba(147, 197, 253, 0.50)';
+  ctx.lineWidth = 1.2;
+  ctx.beginPath();
+  ctx.roundRect(bx, by, boxW, boxH, 6);
+  ctx.fill();
+  ctx.stroke();
+
+  // Piquito inferior transparente hacia el personaje
+  ctx.beginPath();
+  ctx.moveTo(x - 4, by + boxH);
+  ctx.lineTo(x, by + boxH + 5);
+  ctx.lineTo(x + 4, by + boxH);
+  ctx.closePath();
+  ctx.fill();
+
+  // Texto legible con sombra ligera
+  for (let i = 0; i < lines.length; i++) {
+    const ty = by + padY + lineH * i + lineH / 2;
+    ctx.fillStyle = 'rgba(0, 0, 0, 0.85)';
+    ctx.fillText(lines[i], x + 1, ty + 1);
+    ctx.fillStyle = isNpc ? '#FEF08A' : '#F8FAFC';
+    ctx.fillText(lines[i], x, ty);
+  }
+
+  ctx.restore();
+}
+
 export function drawHero(ctx, p, time) {
   const x = Math.round(p.x);
   const y = Math.round(p.y);
@@ -193,6 +265,11 @@ export function drawHero(ctx, p, time) {
   if (p.hitFlash > 0) {
     ctx.fillStyle = 'rgba(255,255,255,0.55)';
     ctx.fillRect(x - 14, y - 28, 28, 46);
+  }
+
+  if (p.chatBubble && p.chatBubble.timer > 0) {
+    const bubbleY = p.activeTitle && TITLES[p.activeTitle] ? y - 48 : y - 36;
+    drawSpeechBubble(ctx, x, bubbleY, p.chatBubble.text, p.chatBubble.timer, false);
   }
 }
 
@@ -597,6 +674,9 @@ export function drawNpc(ctx, npc, time) {
     if (!drawAiSystemIcon(ctx, emoKey, bx, by, 18)) {
       px(ctx, bx - 4, by - 4, 8, 8, barColor);
     }
+    if (npc.chatBubble && npc.chatBubble.timer > 0) {
+      drawSpeechBubble(ctx, x, by - 14, npc.chatBubble.text, npc.chatBubble.timer, true);
+    }
     return;
   }
 
@@ -608,6 +688,10 @@ export function drawNpc(ctx, npc, time) {
     ctx.fillText(npc.marker, x + 1, y - 34 + floatY + 1);
     ctx.fillStyle = '#EAB308';
     ctx.fillText(npc.marker, x, y - 34 + floatY);
+  }
+
+  if (npc.chatBubble && npc.chatBubble.timer > 0) {
+    drawSpeechBubble(ctx, x, npc.marker ? y - 48 : y - 34, npc.chatBubble.text, npc.chatBubble.timer, true);
   }
 }
 

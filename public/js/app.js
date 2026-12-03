@@ -16,7 +16,7 @@ import {
 } from './game/data.js';
 import { GameEngine } from './game/engine.js';
 import { preloadAllGameAssets } from './game/assetLoader.js';
-import { getGeminiApiKey, setGeminiApiKey, hasGeminiApiKey, syncLocalEnvGeminiKey } from './game/geminiAI.js';
+import { getGeminiApiKey, setGeminiApiKey, hasGeminiApiKey, syncLocalEnvGeminiKey, chatWithAiCharacter } from './game/geminiAI.js';
 import {
   drawHomeValoriaBg,
   drawCreatorPreviewCanvas,
@@ -292,8 +292,73 @@ function executeGmCommand(rawText) {
     return;
   }
 
-  // Mensaje libre en el chat
-  appendChatMessage(text, 'gm', p.name || 'GM');
+  // Si empieza con "/" y no coincidió con ningún comando GM arriba, no mostrar burbuja sobre el personaje
+  if (text.startsWith('/')) {
+    appendChatMessage(`Comando "${text}" no reconocido. Escribe /ayuda para ver los comandos GM.`, 'error', 'GM');
+    return;
+  }
+
+  // Mensaje libre en el chat: burbuja transparente sobre el jugador + respuesta de NPC cercano en chat y burbuja
+  appendChatMessage(text, 'info', p.name || 'Héroe');
+  p.chatBubble = { text, timer: 5.5 };
+
+  const npcs = engine.map?.npcs || [];
+  let nearestAi = null;
+  let nearestAiDist = 420;
+  let nearestRegular = null;
+  let nearestRegDist = 220;
+
+  for (const npc of npcs) {
+    if (!npc || npc.kind === 'dummy') continue;
+    const d = Math.hypot((npc.x || 0) - p.x, (npc.y || 0) - p.y);
+    if ((npc.isAiHero || npc.isPortalGuard) && d < nearestAiDist) {
+      nearestAiDist = d;
+      nearestAi = npc;
+    } else if (!npc.isAiHero && !npc.isPortalGuard && d < nearestRegDist) {
+      nearestRegDist = d;
+      nearestRegular = npc;
+    }
+  }
+
+  const responder = nearestAi || nearestRegular;
+  if (!responder) return;
+
+  if (responder.isAiHero || responder.isPortalGuard) {
+    chatWithAiCharacter(responder.aiId || responder.id, text, {
+      playerName: p.name,
+      playerFaction: p.faction,
+      playerLevel: p.level,
+      mapName: engine.map?.name || 'Valoria',
+      weather: engine.map?.weather || 'clear',
+      npcHp: responder.hp,
+      npcMaxHp: responder.maxHp
+    }).then((res) => {
+      if (!res?.reply) return;
+      responder.chatBubble = { text: res.reply, timer: 6.5 };
+      appendChatMessage(res.reply, 'info', responder.shortName || responder.name);
+      if (res.becomeHostile) {
+        responder.hostile = true;
+        responder.emotion = 'enojo';
+        engine.callFactionReinforcements(responder);
+      } else if (res.becomeCompanion) {
+        responder.isCompanion = true;
+        responder.emotion = 'siguiendo';
+        engine.addFloatingText(responder.x, responder.y - 26, '¡Te acompaño!', '#38bdf8');
+      } else if (res.offerQuest) {
+        responder.activeDynamicQuest = res.offerQuest;
+        showToast(`Nueva misión de ${responder.shortName || responder.name}: ${res.offerQuest.title}`, 'info');
+      }
+    }).catch(() => {});
+  } else {
+    const quickReplies = {
+      tabernero: '¡Bienvenido a la taberna! Descansa junto al fuego o revisa tus misiones.',
+      herrero: 'El yunque arde fuerte hoy. Presiona E o M si quieres forjar mejoras.',
+      mercader: 'Tengo pociones, gemas y disfraces listos. ¡Presiona T o E para negociar!'
+    };
+    const reply = quickReplies[responder.kind] || '¡Saludos, viajero! Mantente alerta en estas tierras.';
+    responder.chatBubble = { text: reply, timer: 5.5 };
+    appendChatMessage(reply, 'info', responder.name);
+  }
 }
 
 function showToast(message, type = 'info') {

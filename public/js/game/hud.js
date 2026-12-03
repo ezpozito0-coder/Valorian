@@ -1764,6 +1764,7 @@ export function buildNpcDialog(npc, engine, { onClose, onOpenUpgrades, onSave })
       npcMaxHp: npc.maxHp
     });
     replyBox.textContent = `"${res.reply}"`;
+    npc.chatBubble = { text: res.reply, timer: 6.0 };
     if (res.becomeHostile) {
       npc.hostile = true;
       npc.emotion = 'enojo';
