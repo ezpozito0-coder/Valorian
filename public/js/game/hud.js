@@ -1754,14 +1754,9 @@ export function buildNpcDialog(npc, engine, { onClose, onOpenUpgrades, onSave })
     const clean = (msgText || '').trim();
     if (!clean) return;
     replyBox.textContent = 'Pensando...';
-    const res = await chatWithAiCharacter(npc.aiId || npc.id, clean, {
-      playerName: player.name,
-      playerFaction: player.faction,
-      playerLevel: player.level,
+    const res = await chatWithAiCharacter(npc, player, clean, {
       mapName: engine.map?.name || 'Valoria',
-      weather: engine.map?.weather || 'clear',
-      npcHp: npc.hp,
-      npcMaxHp: npc.maxHp
+      weather: engine.map?.weather || 'clear'
     });
     replyBox.textContent = `"${res.reply}"`;
     npc.chatBubble = { text: res.reply, timer: 6.0 };
@@ -1769,11 +1764,11 @@ export function buildNpcDialog(npc, engine, { onClose, onOpenUpgrades, onSave })
       npc.hostile = true;
       npc.emotion = 'enojo';
       engine.callFactionReinforcements(npc);
-    } else if (res.becomeCompanion) {
+    } else if (res.joinAsCompanion) {
       npc.isCompanion = true;
       npc.emotion = 'siguiendo';
       engine.addFloatingText(npc.x, npc.y - 26, '¡Te acompaño!', '#38bdf8');
-    } else if (res.discount > 0) {
+    } else if (Number(res.haggleDiscountPct) > 0) {
       engine.addFloatingText(npc.x, npc.y - 26, '¡Descuento otorgado!', '#4ade80');
     } else if (res.offerQuest) {
       npc.activeDynamicQuest = res.offerQuest;

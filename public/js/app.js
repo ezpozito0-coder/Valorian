@@ -324,14 +324,9 @@ function executeGmCommand(rawText) {
   if (!responder) return;
 
   if (responder.isAiHero || responder.isPortalGuard) {
-    chatWithAiCharacter(responder.aiId || responder.id, text, {
-      playerName: p.name,
-      playerFaction: p.faction,
-      playerLevel: p.level,
+    chatWithAiCharacter(responder, p, text, {
       mapName: engine.map?.name || 'Valoria',
-      weather: engine.map?.weather || 'clear',
-      npcHp: responder.hp,
-      npcMaxHp: responder.maxHp
+      weather: engine.map?.weather || 'clear'
     }).then((res) => {
       if (!res?.reply) return;
       responder.chatBubble = { text: res.reply, timer: 6.5 };
@@ -340,7 +335,7 @@ function executeGmCommand(rawText) {
         responder.hostile = true;
         responder.emotion = 'enojo';
         engine.callFactionReinforcements(responder);
-      } else if (res.becomeCompanion) {
+      } else if (res.joinAsCompanion) {
         responder.isCompanion = true;
         responder.emotion = 'siguiendo';
         engine.addFloatingText(responder.x, responder.y - 26, '¡Te acompaño!', '#38bdf8');
