@@ -66,13 +66,16 @@ let worldMapNodes = [];
 let selectedShopQty = 1;
 let selectedPetShowcaseId = null;
 let selectedMountShowcaseId = null;
+let charDollDir = 0;
+let lastHudPortraitSig = '';
 
-// Estado interactivo del Yunque Rúnico (Ranura de Objeto + Ranura de Gema)
+// Estado interactivo de la Forja (Altar de Fundición de 3 casillas: Objeto + Gema -> Resultado)
 let forgeState = {
-  targetKind: 'slot', // 'slot' | 'bag'
-  slotId: 'arma',
+  targetKind: null, // null | 'slot' | 'bag'
+  slotId: null,
   bagIndex: -1,
-  gemId: 'gema_esmeralda'
+  gemId: null,
+  justForged: false
 };
 
 export function setForgeTargetSlot(slotId) {
@@ -80,6 +83,7 @@ export function setForgeTargetSlot(slotId) {
     forgeState.targetKind = 'slot';
     forgeState.slotId = slotId;
     forgeState.bagIndex = -1;
+    forgeState.justForged = false;
   }
 }
 
@@ -88,9 +92,12 @@ export function setForgeFromBackpackItem(bagIndex, itemId) {
   if (!it) return;
   if (it.type === 'gem') {
     forgeState.gemId = itemId;
+    forgeState.justForged = false;
   } else if (it.type === 'equipment') {
     forgeState.targetKind = 'bag';
     forgeState.bagIndex = bagIndex;
+    forgeState.slotId = null;
+    forgeState.justForged = false;
   }
 }
 
@@ -142,12 +149,37 @@ export function updateHudDom(snap) {
 
   if (lastIconClass !== snap.heroClass) {
     lastIconClass = snap.heroClass;
-    const icoEl = document.getElementById('hud-class-icon');
-    if (icoEl) icoEl.innerHTML = pixelIcon(snap.heroClass, 32);
     for (let i = 0; i < 4; i++) {
       const ico = document.getElementById(`ico-skill-${i}`);
       if (ico) ico.innerHTML = getSkillIconSvg(snap.heroClass, i, 44);
     }
+  }
+
+  // Rostro circular del personaje en vivo en la tarjeta del HUD
+  const portraitSig = `${snap.faction}|${snap.gender}|${snap.race}|${snap.heroClass}|${snap.gearSlots?.casco || ''}|${snap.gearSlots?.pechera || ''}`;
+  const portraitCanvas = document.getElementById('hud-hero-portrait');
+  if (portraitCanvas && lastHudPortraitSig !== portraitSig) {
+    lastHudPortraitSig = portraitSig;
+    const pCtx = portraitCanvas.getContext('2d');
+    pCtx.clearRect(0, 0, portraitCanvas.width, portraitCanvas.height);
+    pCtx.save();
+    pCtx.beginPath();
+    pCtx.arc(21, 21, 20, 0, Math.PI * 2);
+    pCtx.clip();
+    pCtx.fillStyle = snap.faction === 'hierro' ? '#241214' : '#101b33';
+    pCtx.fillRect(0, 0, 42, 42);
+    pCtx.imageSmoothingEnabled = false;
+    drawDetailedHeroSprite(pCtx, 21, 56, 2.35, {
+      faction: snap.faction,
+      gender: snap.gender,
+      race: snap.race,
+      heroClass: snap.heroClass,
+      gearSlots: snap.gearSlots,
+      equipment: snap.equipment,
+      dir: 0,
+      attackTimer: 0
+    }, 0);
+    pCtx.restore();
   }
 
   const lvlEl = document.getElementById('hud-level-badge');
@@ -156,8 +188,6 @@ export function updateHudDom(snap) {
   document.getElementById('hud-hero-name').textContent = snap.name;
   const hudGoldEl = document.getElementById('hud-gold');
   if (hudGoldEl) hudGoldEl.textContent = `${snap.gold} Oro`;
-  const hudInlineGold = document.getElementById('hud-hero-gold');
-  if (hudInlineGold) hudInlineGold.textContent = `${snap.gold} Oro`;
 
   const mmCoords = document.getElementById('minimap-coords');
   if (mmCoords && typeof snap.x === 'number') {
@@ -211,7 +241,8 @@ export function updateHudDom(snap) {
   }
 
   document.getElementById('hud-zone').textContent = snap.zone;
-  document.getElementById('hud-quest-text').textContent = formatQuestStatus(snap.quest);
+  const hudQuestTextEl = document.getElementById('hud-quest-text');
+  if (hudQuestTextEl) hudQuestTextEl.textContent = formatQuestStatus(snap.quest);
 
   // Reloj del ciclo Día / Tarde / Noche al lado del botón de Jefes
   const clockBadge = document.getElementById('hud-clock-badge');
@@ -596,33 +627,32 @@ export function renderCharacterModal(engine, activeTab, { onToast, onSave, onOpe
       const info = getSlotInfo(slotDef);
       if (info.tooltipData) slotTooltipMap.set(slotDef.id, info.tooltipData);
       const qClass = info.filled ? getQualityCssClass(info.qualIdx) : '';
-      return `<button type="button" class="gear-slot-btn ${info.filled ? `equipped ${qClass}` : 'empty-slot'}" data-gear-slot="${slotDef.id}" data-slot-name="${info.displayName}" aria-label="${slotDef.label}">
+      const canDrag = info.filled && slotDef.id !== 'mascota';
+      return `<button type="button" class="gear-slot-btn ${info.filled ? `equipped ${qClass}` : 'empty-slot'}" ${canDrag ? 'draggable="true"' : ''} data-gear-slot="${slotDef.id}" data-slot-name="${info.displayName}" aria-label="${slotDef.label}">
         ${pixelIcon(info.iconKey, 24)}
         ${info.plusLvl > 0 ? `<span class="slot-plus-tag">+${info.plusLvl}</span>` : ''}
         ${info.enchantObj ? `<span class="slot-enchant-dot" style="color:${info.enchantObj.color};background:${info.enchantObj.color}"></span>` : ''}
       </button>`;
     };
 
-    const unlockedTitles = p.unlockedTitles || [];
-    const titleOptionsHtml = [
-      `<option value="">${unlockedTitles.length ? 'Sin título visible' : 'Derrota Jefes para desbloquear Títulos'}</option>`,
-      ...unlockedTitles.map((tId) => {
-        const t = TITLES[tId];
-        if (!t) return '';
-        return `<option value="${t.id}" ${p.activeTitle === t.id ? 'selected' : ''}>👑 ${t.name} (${t.bonusText})</option>`;
-      })
-    ].join('');
+    const activeMountDef = MOUNTS[p.activeMount || 'corcel_guerra'] || MOUNTS.corcel_guerra;
 
     body.innerHTML = `
       <div class="equip-doll-panel compact-only-equip">
         <div class="equip-doll-grid">
           <div class="equip-col">${DEFENSE_SLOTS.map(renderSlot).join('')}</div>
           <div class="doll-center-wrap">
-            <canvas id="char-doll-canvas" width="204" height="172"></canvas>
-            <div class="char-title-bar">
-              <select id="select-active-title" class="char-title-select" title="Título activo sobre tu héroe">
-                ${titleOptionsHtml}
-              </select>
+            <div class="doll-stage-box">
+              <canvas id="char-doll-canvas" width="204" height="172"></canvas>
+              <button type="button" id="btn-doll-rot-left" class="doll-rot-btn left" title="Girar a la izquierda">◀</button>
+              <span id="doll-dir-pill" class="doll-dir-pill">Frente</span>
+              <button type="button" id="btn-doll-rot-right" class="doll-rot-btn right" title="Girar a la derecha">▶</button>
+            </div>
+            <div class="mount-center-slot-wrap">
+              <button type="button" id="btn-char-mount-slot" class="mount-center-slot" title="${activeMountDef.name} (${activeMountDef.speedPctText})">
+                ${pixelIcon(activeMountDef.id, 24)}
+              </button>
+              <span class="mount-center-lbl">Montura</span>
             </div>
           </div>
           <div class="equip-col">${OFFENSE_SLOTS.map(renderSlot).join('')}</div>
@@ -638,49 +668,85 @@ export function renderCharacterModal(engine, activeTab, { onToast, onSave, onOpe
         </div>
 
         <div class="char-slot-actions-bar">
-          <span id="char-selected-slot-lbl" style="font-size:0.72rem;color:#cbd5e1;overflow:hidden;text-overflow:ellipsis;white-space:nowrap">Selecciona una ranura para mejorar o gestionar</span>
-          <div style="display:flex;gap:5px;flex-shrink:0">
+          <div class="char-slot-actions-row" style="width:100%;justify-content:center">
             <button type="button" id="btn-char-unequip" class="btn btn-secondary btn-xs hidden">Quitar</button>
-            <button type="button" id="btn-char-go-upgrades" class="btn btn-gold btn-xs">${pixelIcon('anvil', 14)} Yunque</button>
-            <button type="button" id="btn-char-open-mounts" class="btn btn-secondary btn-xs">${pixelIcon('montura', 14)} Monturas</button>
+            <button type="button" id="btn-char-go-upgrades" class="btn btn-gold btn-xs">${pixelIcon('anvil', 14)} Forja</button>
           </div>
         </div>
       </div>
     `;
 
     const dollCanvas = document.getElementById('char-doll-canvas');
-    if (dollCanvas) {
+    const dirPill = document.getElementById('doll-dir-pill');
+    const dirLabels = ['Frente', 'Derecha', 'Espalda', 'Izquierda'];
+
+    const paintEquipDoll = () => {
+      if (!dollCanvas) return;
       const ctx = dollCanvas.getContext('2d');
       ctx.clearRect(0, 0, dollCanvas.width, dollCanvas.height);
       ctx.imageSmoothingEnabled = false;
-      // Pedestal rúnico traslúcido en lugar de fondo opaco
-      ctx.fillStyle = 'rgba(0, 0, 0, 0.35)';
+      const grad = ctx.createRadialGradient(102, 118, 12, 102, 118, 88);
+      grad.addColorStop(0, p.faction === 'hierro' ? 'rgba(220, 38, 38, 0.16)' : 'rgba(56, 189, 248, 0.16)');
+      grad.addColorStop(1, 'rgba(8, 12, 22, 0)');
+      ctx.fillStyle = grad;
+      ctx.fillRect(0, 0, dollCanvas.width, dollCanvas.height);
+
+      ctx.fillStyle = 'rgba(0, 0, 0, 0.42)';
       ctx.beginPath();
-      ctx.ellipse(102, 140, 42, 12, 0, 0, Math.PI * 2);
+      ctx.ellipse(102, 134, 46, 13, 0, 0, Math.PI * 2);
       ctx.fill();
-      ctx.strokeStyle = 'rgba(251, 191, 36, 0.55)';
+      ctx.strokeStyle = 'rgba(251, 191, 36, 0.62)';
       ctx.lineWidth = 1.5;
       ctx.beginPath();
-      ctx.ellipse(102, 140, 38, 10, 0, 0, Math.PI * 2);
+      ctx.ellipse(102, 134, 42, 11, 0, 0, Math.PI * 2);
       ctx.stroke();
 
-      drawDetailedHeroSprite(ctx, 102, 134, 2.85, {
+      drawDetailedHeroSprite(ctx, 102, 128, 3.25, {
         faction: p.faction, gender: p.gender, race: p.race, heroClass: p.heroClass,
         wings: p.gearSlots?.alas || null, gearSlots: p.gearSlots, equipment: p.equipment,
-        dir: 0, attackTimer: 0
+        dir: charDollDir, attackTimer: 0
       }, performance.now() / 1000);
-    }
+      if (dirPill) dirPill.textContent = dirLabels[charDollDir] || 'Frente';
+    };
+    paintEquipDoll();
 
-    document.getElementById('select-active-title')?.addEventListener('change', (ev) => {
-      p.activeTitle = ev.target.value || null;
-      sfx.playCoin();
-      onSave?.();
-      onToast?.(p.activeTitle ? `Título activo: "${TITLES[p.activeTitle]?.name}"` : 'Título ocultado.', 'info');
+    document.getElementById('btn-doll-rot-left')?.addEventListener('click', () => {
+      charDollDir = (charDollDir + 3) % 4;
+      paintEquipDoll();
     });
+    document.getElementById('btn-doll-rot-right')?.addEventListener('click', () => {
+      charDollDir = (charDollDir + 1) % 4;
+      paintEquipDoll();
+    });
+
+    const mountSlotBtn = document.getElementById('btn-char-mount-slot');
+    if (mountSlotBtn) {
+      const mountTipData = {
+        iconKey: activeMountDef.id,
+        name: activeMountDef.name,
+        subtitle: 'Montura Equipada (Clic para abrir Establo)',
+        color: activeMountDef.auraColor || '#FDE047',
+        stats: [
+          { label: 'Velocidad', value: activeMountDef.speedPctText, color: '#4ADE80' },
+          { label: 'Vida Pasiva', value: `+${activeMountDef.hpBonus} PV`, color: '#F87171' },
+          { label: 'Ataque Pasivo', value: `+${activeMountDef.atkBonus} ATQ`, color: '#FDE047' },
+          { label: 'Defensa Pasiva', value: `+${activeMountDef.defBonus} DEF`, color: '#38BDF8' }
+        ],
+        desc: activeMountDef.desc,
+        gradeBadge: p.mounted ? 'Montado' : 'Equipada'
+      };
+      mountSlotBtn.addEventListener('mouseenter', (ev) => showItemHoverTooltip(ev, mountTipData));
+      mountSlotBtn.addEventListener('mousemove', (ev) => positionItemHoverTooltip(ev));
+      mountSlotBtn.addEventListener('mouseleave', () => hideItemHoverTooltip());
+      mountSlotBtn.addEventListener('click', () => {
+        hideItemHoverTooltip();
+        if (onOpenMounts) onOpenMounts();
+        else engine.toggleMount();
+      });
+    }
 
     const unequipBtn = document.getElementById('btn-char-unequip');
     const upgBtn = document.getElementById('btn-char-go-upgrades');
-    const selLbl = document.getElementById('char-selected-slot-lbl');
     let selectedGearSlotId = null;
 
     // Permitir arrastrar objetos desde la Mochila (B) hacia cualquier ranura o al panel de Equipo para equiparlos
@@ -719,6 +785,16 @@ export function renderCharacterModal(engine, activeTab, { onToast, onSave, onOpe
       btn.addEventListener('mouseleave', () => hideItemHoverTooltip());
       btn.addEventListener('focus', (ev) => showTip(ev));
       btn.addEventListener('blur', () => hideItemHoverTooltip());
+      btn.addEventListener('dragstart', (ev) => {
+        hideItemHoverTooltip();
+        if (slotId !== 'mascota') {
+          window.__valoriaGearDrag = { slotId, itemId: p.gearSlots?.[slotId] || 'base' };
+          ev.dataTransfer?.setData('text/plain', JSON.stringify({ kind: 'slot', slotId }));
+        }
+      });
+      btn.addEventListener('dragend', () => {
+        window.__valoriaGearDrag = null;
+      });
       btn.addEventListener('dragover', (e) => {
         if (!window.__valoriaBagDrag) return;
         e.preventDefault();
@@ -737,8 +813,7 @@ export function renderCharacterModal(engine, activeTab, { onToast, onSave, onOpe
         btn.classList.add('active-slot');
         selectedGearSlotId = slotId;
         setForgeTargetSlot(slotId);
-        if (selLbl) selLbl.textContent = btn.dataset.slotName || slotId;
-        if (upgBtn) upgBtn.innerHTML = `${pixelIcon('anvil', 14)} Mejorar`;
+        if (upgBtn) upgBtn.innerHTML = `${pixelIcon('anvil', 14)} Forja`;
         const curVal = p.gearSlots?.[slotId];
         if (unequipBtn) {
           if (curVal && curVal !== 'base') {
@@ -788,20 +863,15 @@ export function renderCharacterModal(engine, activeTab, { onToast, onSave, onOpe
       if (selectedGearSlotId) setForgeTargetSlot(selectedGearSlotId);
       onOpenUpgrades?.();
     });
-    document.getElementById('btn-char-open-mounts')?.addEventListener('click', () => {
-      if (onOpenMounts) onOpenMounts();
-      else engine.toggleMount();
-    });
     return;
   }
 
   if (activeTab === 'habilidades') {
-    const resetCost = 200;
     body.innerHTML = `
       <div class="skills-tab-layout">
         <div class="bag-footer-bar" style="margin-bottom:6px">
           <strong>Puntos de Habilidad: <span style="color:#FDE047">${p.skillPoints || 0}</span></strong>
-          <button type="button" id="btn-reset-skills" class="btn btn-secondary btn-xs">Restablecer (${resetCost} Oro)</button>
+          <button type="button" id="btn-reset-skills" class="btn btn-secondary btn-xs">Restablecer (Gratis)</button>
         </div>
         <div id="skills-list-rows" class="skills-glass-list"></div>
         <div style="font-size:0.68rem;color:#94a3b8;text-align:center;margin-top:4px">
@@ -922,14 +992,12 @@ export function renderCharacterModal(engine, activeTab, { onToast, onSave, onOpe
     });
 
     document.getElementById('btn-reset-skills')?.addEventListener('click', () => {
-      if (p.gold < resetCost) return onToast('Necesitas 200 Oro para restablecer habilidades.', 'error');
       const spent = p.skillLevels.reduce((acc, v) => acc + Math.max(0, v - 1), 0);
       if (spent === 0) return onToast('Tus habilidades ya están en nivel base.');
-      p.gold -= resetCost;
       p.skillLevels = [1, 1, 1];
       p.skillPoints += spent;
-      sfx.playCoin();
-      onToast('Puntos de habilidad restablecidos.', 'success');
+      sfx.playUpgrade();
+      onToast('Puntos de habilidad restablecidos sin costo.', 'success');
       onSave();
       renderCharacterModal(engine, 'habilidades', { onToast, onSave, onOpenUpgrades, onOpenPets, onOpenMounts, onClose, onRefreshAll });
     });
@@ -937,13 +1005,12 @@ export function renderCharacterModal(engine, activeTab, { onToast, onSave, onOpe
   }
 
   // Pestaña Talentos: 2 Árboles Visuales Conectados (Senda de Furia y Senda del Baluarte)
-  const resetCost = 250;
   const tl = p.talentLevels || {};
   body.innerHTML = `
     <div class="skills-tab-layout">
       <div class="bag-footer-bar" style="margin-bottom:6px">
         <strong>Puntos de Talento: <span style="color:#FDE047">${p.talentPoints || 0}</span></strong>
-        <button type="button" id="btn-reset-talents" class="btn btn-secondary btn-xs">Reiniciar (${resetCost} Oro)</button>
+        <button type="button" id="btn-reset-talents" class="btn btn-secondary btn-xs">Reiniciar (Gratis)</button>
       </div>
       <div class="talent-trees-dual">
         <div class="talent-tree-col furia">
@@ -1045,15 +1112,13 @@ export function renderCharacterModal(engine, activeTab, { onToast, onSave, onOpe
   renderBranch(TALENTS.baluarte, 'branch-baluarte', 'Senda del Baluarte');
 
   document.getElementById('btn-reset-talents')?.addEventListener('click', () => {
-    if (p.gold < resetCost) return onToast('Necesitas 250 Oro para reiniciar talentos.', 'error');
     const spent = Object.values(p.talentLevels).reduce((a, b) => a + b, 0);
     if (spent === 0) return onToast('No tienes puntos de talento asignados.');
-    p.gold -= resetCost;
     Object.keys(p.talentLevels).forEach((k) => { p.talentLevels[k] = 0; });
     p.talentPoints += spent;
     engine.recalcDerivedStats(false);
-    sfx.playCoin();
-    onToast('Talentos reiniciados.', 'success');
+    sfx.playUpgrade();
+    onToast('Talentos reiniciados sin costo.', 'success');
     onSave();
     renderCharacterModal(engine, 'talentos', { onToast, onSave, onOpenUpgrades, onOpenPets, onOpenMounts, onClose, onRefreshAll });
   });
@@ -1069,7 +1134,7 @@ export function renderBackpackModal(engine, { onToast, onSave, onClose, onRefres
   if (!body || !engine?.player) return;
   const p = engine.player;
 
-  if (titleEl) titleEl.textContent = `Mochila (${p.backpack.length}/16)`;
+  if (titleEl) titleEl.textContent = 'Mochila';
 
   const rubies = engine.getItemQty('gema_rubi');
   const emeralds = engine.getItemQty('gema_esmeralda');
@@ -1092,19 +1157,13 @@ export function renderBackpackModal(engine, { onToast, onSave, onClose, onRefres
           <span title="Zafiros">${pixelIcon('gema_zafiro', 13)} ${sapphires}</span>
         </span>
       </div>
-      <div class="bag-quick-bar">
-        <button type="button" id="btn-char-drop" class="btn btn-secondary btn-xs" disabled>Botar</button>
-        <div style="display:flex;gap:5px;align-items:center">
-          <button type="button" id="btn-bag-to-forge" class="btn btn-secondary btn-xs" disabled>${pixelIcon('anvil', 13)} Al Yunque</button>
-          <button type="button" id="btn-char-use-equip" class="btn btn-gold btn-xs" disabled>Usar / Equipar</button>
-        </div>
+      <div class="bag-quick-bar" style="justify-content:center">
+        <button type="button" id="btn-char-use-equip" class="btn btn-gold btn-xs" style="width:100%" disabled>Equipar</button>
       </div>
     </div>
   `;
 
   const bagGrid = document.getElementById('char-bag-grid');
-  const dropBtn = document.getElementById('btn-char-drop');
-  const forgeBtn = document.getElementById('btn-bag-to-forge');
   const useBtn = document.getElementById('btn-char-use-equip');
   const bagModalCard = document.querySelector('#modal-backpack .modal-card');
   const charModalEl = document.getElementById('modal-character');
@@ -1235,13 +1294,9 @@ export function renderBackpackModal(engine, { onToast, onSave, onClose, onRefres
         bagGrid.querySelectorAll('.bag-slot').forEach((el) => el.classList.remove('selected-bag'));
         b.classList.add('selected-bag');
         selectedBagIndex = i;
-        if (dropBtn) dropBtn.disabled = false;
-        if (forgeBtn) {
-          forgeBtn.disabled = !(it.type === 'equipment' || it.type === 'gem');
-        }
         if (useBtn) {
           useBtn.disabled = !(it.type === 'consumable' || it.type === 'equipment');
-          useBtn.textContent = it.type === 'equipment' ? 'Equipar' : it.teleportVillage ? 'Viajar' : 'Usar';
+          useBtn.textContent = 'Equipar';
         }
       });
       b.addEventListener('dblclick', () => {
@@ -1264,23 +1319,6 @@ export function renderBackpackModal(engine, { onToast, onSave, onClose, onRefres
     }
     bagGrid.appendChild(b);
   }
-
-  dropBtn?.addEventListener('click', () => {
-    if (selectedBagIndex < 0 || !p.backpack[selectedBagIndex]) return;
-    triggerDropToGround(selectedBagIndex);
-  });
-
-  forgeBtn?.addEventListener('click', () => {
-    if (selectedBagIndex < 0 || !p.backpack[selectedBagIndex]) return;
-    const slot = p.backpack[selectedBagIndex];
-    hideItemHoverTooltip();
-    setForgeFromBackpackItem(selectedBagIndex, slot.id);
-    if (onOpenUpgrades) onOpenUpgrades();
-    else {
-      document.getElementById('modal-upgrades')?.classList.remove('hidden');
-      renderUpgradesModal(engine, 'anvil', onToast, onSave);
-    }
-  });
 
   useBtn?.addEventListener('click', () => {
     if (selectedBagIndex < 0 || !p.backpack[selectedBagIndex]) return;
@@ -1642,7 +1680,7 @@ export function renderWorldMapModal(engine, onClose) {
 }
 
 /* =========================================================
-   FORJA RÚNICA INTERACTIVA (RANURA OBJETO + RANURA GEMA) Y TIENDA
+   FORJA COMPACTA (ALTAR DE FUNDICIÓN: OBJETO + GEMA -> RESULTADO)
    ========================================================= */
 export function renderUpgradesModal(engine, tabOrPieceKey, onToast, onSave) {
   hideItemHoverTooltip();
@@ -1669,207 +1707,82 @@ export function renderUpgradesModal(engine, tabOrPieceKey, onToast, onSave) {
   if (!p.gearUpgrades) p.gearUpgrades = {};
   if (!p.itemUpgrades) p.itemUpgrades = {};
 
-  // Pestaña 2: Artesanía con recursos del mundo
-  if (activeTab === 'craft') {
-    const woods = engine.getItemQty('madera_roble');
-    const stones = engine.getItemQty('piedra_runica');
-    const ores = engine.getItemQty('mineral_hierro');
-    const essences = engine.getItemQty('esencia_hierro');
-    const disguiseId = p.faction === 'alba' ? 'disfraz_hierro' : 'disfraz_alba';
-
-    const recipes = [
-      {
-        id: 'elixir_forja',
-        name: 'Elixir Maestro de Forja',
-        icon: 'elixir_forja',
-        desc: 'Restaura 420 PV y 140 PM en combate.',
-        costText: '1 Madera + 1 Piedra Rúnica',
-        canCraft: woods >= 1 && stones >= 1,
-        craft: () => {
-          engine.consumeItem('madera_roble', 1);
-          engine.consumeItem('piedra_runica', 1);
-          engine.addItemToBackpack('elixir_forja', 1);
-          onToast?.('¡Fabricaste 1x Elixir Maestro de Forja!', 'success');
-        }
-      },
-      {
-        id: 'anillo_valor',
-        name: 'Anillo del Valor',
-        icon: 'anillo_valor',
-        desc: 'Joya artesanal (+6 ATQ, +30 PV) equipable en Anillo 1 o 2.',
-        costText: '2 Mineral + 1 Piedra + 45 Oro',
-        canCraft: ores >= 2 && stones >= 1 && p.gold >= 45,
-        craft: () => {
-          p.gold -= 45;
-          engine.consumeItem('mineral_hierro', 2);
-          engine.consumeItem('piedra_runica', 1);
-          engine.addItemToBackpack('anillo_valor', 1);
-          onToast?.('¡Forjaste Anillo del Valor!', 'success');
-        }
-      },
-      {
-        id: 'collar_runico',
-        name: 'Amuleto Rúnico del Alba',
-        icon: 'collar_runico',
-        desc: 'Colgante tallado (+5 ATQ, +32 PM, +2% Crítico).',
-        costText: '2 Piedra Rúnica + 1 Esencia + 55 Oro',
-        canCraft: stones >= 2 && (essences >= 1 || ores >= 1) && p.gold >= 55,
-        craft: () => {
-          p.gold -= 55;
-          engine.consumeItem('piedra_runica', 2);
-          if (essences >= 1) engine.consumeItem('esencia_hierro', 1);
-          else engine.consumeItem('mineral_hierro', 1);
-          engine.addItemToBackpack('collar_runico', 1);
-          onToast?.('¡Tallaste Amuleto Rúnico del Alba!', 'success');
-        }
-      },
-      {
-        id: disguiseId,
-        name: ITEMS[disguiseId]?.name || 'Disfraz de Infiltración',
-        icon: disguiseId,
-        desc: 'Cruza el Portal Vigilado de las Montañas Heladas sin alertar centinelas.',
-        costText: '1 Madera + 1 Mineral + 60 Oro',
-        canCraft: woods >= 1 && ores >= 1 && p.gold >= 60,
-        craft: () => {
-          p.gold -= 60;
-          engine.consumeItem('madera_roble', 1);
-          engine.consumeItem('mineral_hierro', 1);
-          engine.addItemToBackpack(disguiseId, 1);
-          onToast?.(`¡Fabricaste ${ITEMS[disguiseId]?.name}!`, 'success');
-        }
-      }
-    ];
-
-    container.innerHTML = `
-      <div class="bag-gems-strip" style="margin-top:0;margin-bottom:8px">
-        <span>Recursos de Artesanía:</span>
-        <span style="display:flex;gap:12px;flex-wrap:wrap">
-          <span style="color:#FDE047">🪵 Madera: ${woods}</span>
-          <span style="color:#CBD5E1">🪨 Piedra: ${stones}</span>
-          <span style="color:#38BDF8">⛏️ Mineral: ${ores}</span>
-          <span style="color:#FB923C">⚒️ Esencia: ${essences}</span>
-        </span>
-      </div>
-      <div class="shop-cards-grid"></div>
-    `;
-    const grid = container.querySelector('.shop-cards-grid');
-    for (const r of recipes) {
-      const card = document.createElement('div');
-      card.className = 'shop-glass-card';
-      card.innerHTML = `
-        <div class="shop-card-top">
-          <div class="shop-card-ico">${pixelIcon(r.icon, 30)}</div>
-          <div>
-            <div class="shop-card-title">${r.name}</div>
-            <div class="shop-card-sub">${r.desc}</div>
-          </div>
-        </div>
-        <div class="shop-card-foot">
-          <span class="shop-price-pill" style="font-size:0.72rem">${r.costText}</span>
-          <button type="button" class="btn btn-gold btn-xs" ${r.canCraft ? '' : 'disabled'}>Fabricar</button>
-        </div>
-      `;
-      card.querySelector('button')?.addEventListener('click', () => {
-        if (!r.canCraft) return;
-        r.craft();
-        sfx.playUpgrade();
-        onSave?.();
-        renderUpgradesModal(engine, 'craft', onToast, onSave);
-      });
-      grid.appendChild(card);
-    }
-    return;
-  }
-
-  // Pestaña 1: YUNQUE DE MEJORA INTERACTIVO ([OBJETO] + [GEMA]) PARA LAS 11 PIEZAS Y MOCHILA
-  // Validar objetivo seleccionado
+  // ALTAR DE FUNDICIÓN COMPACTO (3 CASILLAS POR ARRASTRE)
   if (forgeState.targetKind === 'bag') {
     const bagEntry = p.backpack[forgeState.bagIndex];
     if (!bagEntry || ITEMS[bagEntry.id]?.type !== 'equipment') {
-      forgeState.targetKind = 'slot';
-      forgeState.slotId = 'arma';
+      forgeState.targetKind = null;
+      forgeState.bagIndex = -1;
     }
   }
 
-  // Resolver datos del objeto colocado en la Ranura Principal
+  let hasItem = false;
   let targetSlotId = 'arma';
   let targetItemId = null;
-  let targetName = '';
-  let targetIconKey = 'arma';
-  let targetEmpty = false;
+  let targetName = 'Arrastra Equipo';
+  let targetIconKey = null;
   let targetUpgRef = null;
   let minBaseQuality = 0;
 
   if (forgeState.targetKind === 'bag') {
     const bagEntry = p.backpack[forgeState.bagIndex];
     const it = ITEMS[bagEntry.id];
+    hasItem = true;
     targetSlotId = it.slot || 'pechera';
     targetItemId = it.id;
-    targetName = `${it.name} (Mochila)`;
+    targetName = it.name;
     targetIconKey = it.id;
     minBaseQuality = it.quality || 0;
-    if (!p.itemUpgrades[it.id]) {
-      p.itemUpgrades[it.id] = normalizeGearPiece(null, minBaseQuality);
-    }
+    if (!p.itemUpgrades[it.id]) p.itemUpgrades[it.id] = normalizeGearPiece(null, minBaseQuality);
     targetUpgRef = p.itemUpgrades[it.id];
-  } else {
-    targetSlotId = forgeState.slotId || 'arma';
-    const slotMeta = WEARABLE_SLOTS.find((s) => s.id === targetSlotId) || WEARABLE_SLOTS[0];
+  } else if (forgeState.targetKind === 'slot' && forgeState.slotId) {
+    targetSlotId = forgeState.slotId;
     const eqVal = p.gearSlots?.[targetSlotId] ?? (targetSlotId === 'arma' || targetSlotId === 'pechera' ? 'base' : null);
-    if (!eqVal) {
-      targetEmpty = true;
-      targetName = `${slotMeta.label} (Sin equipar)`;
-      targetIconKey = slotMeta.id;
-    } else if (eqVal === 'base') {
-      targetItemId = 'base';
-      targetName = targetSlotId === 'arma' ? cls.weapon : cls.armor;
-      targetIconKey = targetSlotId;
-    } else if (ITEMS[eqVal]) {
-      targetItemId = eqVal;
-      targetName = ITEMS[eqVal].name;
-      targetIconKey = eqVal;
-      minBaseQuality = ITEMS[eqVal].quality || 0;
+    if (eqVal) {
+      hasItem = true;
+      if (eqVal === 'base') {
+        targetItemId = 'base';
+        targetName = targetSlotId === 'arma' ? cls.weapon : cls.armor;
+        targetIconKey = targetSlotId;
+      } else if (ITEMS[eqVal]) {
+        targetItemId = eqVal;
+        targetName = ITEMS[eqVal].name;
+        targetIconKey = eqVal;
+        minBaseQuality = ITEMS[eqVal].quality || 0;
+      }
+      if (!p.gearUpgrades[targetSlotId]) p.gearUpgrades[targetSlotId] = normalizeGearPiece(null, minBaseQuality);
+      targetUpgRef = p.gearUpgrades[targetSlotId];
     }
-    if (!p.gearUpgrades[targetSlotId]) {
-      p.gearUpgrades[targetSlotId] = normalizeGearPiece(null, minBaseQuality);
-    }
-    targetUpgRef = p.gearUpgrades[targetSlotId];
   }
 
-  const gemChoices = [
-    { id: 'gema_esmeralda', short: 'Esmeralda', roleLabel: '+1..+12' },
-    { id: 'gema_rubi', short: 'Rubí', roleLabel: 'Nivel' },
-    { id: 'gema_zafiro', short: 'Zafiro', roleLabel: 'Calidad' },
-    { id: 'gema_fuego', short: 'Ígnea', roleLabel: 'Fuego' },
-    { id: 'gema_hielo', short: 'Glacial', roleLabel: 'Hielo' },
-    { id: 'gema_naturaleza', short: 'Silvestre', roleLabel: 'Vida' }
-  ];
-  if (!ITEMS[forgeState.gemId]) forgeState.gemId = 'gema_esmeralda';
-  const activeGem = ITEMS[forgeState.gemId];
-  const ownedActiveGem = engine.getItemQty(forgeState.gemId);
+  const activeGem = forgeState.gemId && ITEMS[forgeState.gemId]?.type === 'gem' ? ITEMS[forgeState.gemId] : null;
+  const ownedActiveGem = activeGem ? engine.getItemQty(activeGem.id) : 0;
 
-  // Calcular Antes -> Después según el Objeto + Gema colocados
-  const curStats = !targetEmpty ? computeSlotBonuses(targetSlotId, targetItemId, targetUpgRef) : null;
-  let nextUpgPreview = curStats ? { ...normalizeGearPiece(targetUpgRef, minBaseQuality) } : null;
+  const curStats = hasItem ? computeSlotBonuses(targetSlotId, targetItemId, targetUpgRef) : null;
+  let nextUpgPreview = hasItem ? { ...normalizeGearPiece(targetUpgRef, minBaseQuality) } : null;
   let reqGold = 0;
   let reqGemQty = 1;
   let successChance = 1.0;
-  let actionLabel = 'Forjar Mejora';
+  let actionLabel = 'Forjar';
   let statusNote = '';
   let canExecute = false;
 
-  if (targetEmpty) {
-    statusNote = 'Esta ranura aún no tiene una pieza equipada. Equipa un objeto desde tu Mochila o cómpralo en Mercado Real → Armería Base.';
+  if (!hasItem && !activeGem) {
+    statusNote = 'Arrastra un objeto desde <strong>Equipo</strong> o <strong>Mochila</strong> a la casilla 1, y una <strong>Gema</strong> desde Mochila a la casilla 2.';
+  } else if (!hasItem) {
+    statusNote = 'Falta arrastrar el <strong>Objeto / Arma</strong> a la casilla 1 del Altar.';
+  } else if (!activeGem) {
+    statusNote = 'Falta arrastrar una <strong>Gema</strong> (Esmeralda, Rubí, Zafiro o Alma) a la casilla 2 del Altar.';
   } else if (activeGem.forgeRole === 'tier') {
     const tc = getTierUpgradeCost(nextUpgPreview);
     if (tc) {
       nextUpgPreview.tier = tc.nextTier;
       reqGold = tc.gold;
       reqGemQty = tc.gemQty;
-      actionLabel = `Subir a Nv.${tc.nextTier}`;
+      actionLabel = `Forjar Nv.${tc.nextTier}`;
       canExecute = p.gold >= reqGold && ownedActiveGem >= reqGemQty;
     } else {
-      statusNote = 'Esta pieza ya alcanzó el Nivel Máximo de Forja (Nv. 90).';
+      statusNote = 'Esta pieza ya alcanzó el Nivel Máximo (Nv. 90).';
     }
   } else if (activeGem.forgeRole === 'plus') {
     const pc = getPlusUpgradeCost(nextUpgPreview);
@@ -1878,10 +1791,10 @@ export function renderUpgradesModal(engine, tabOrPieceKey, onToast, onSave) {
       reqGold = pc.gold;
       reqGemQty = pc.gemQty;
       successChance = getPlusSuccessChance(pc.nextPlus);
-      actionLabel = `Reforzar a +${pc.nextPlus}`;
+      actionLabel = `Forjar +${pc.nextPlus}`;
       canExecute = p.gold >= reqGold && ownedActiveGem >= reqGemQty;
     } else {
-      statusNote = '¡Esta pieza ya posee el Brillo Supremo (+12)!';
+      statusNote = '¡Esta pieza ya tiene el Brillo Supremo (+12)!';
     }
   } else if (activeGem.forgeRole === 'quality') {
     const qc = getQualityUpgradeCost(nextUpgPreview, minBaseQuality);
@@ -1889,16 +1802,16 @@ export function renderUpgradesModal(engine, tabOrPieceKey, onToast, onSave) {
       nextUpgPreview.quality = qc.nextQuality;
       reqGold = qc.gold;
       reqGemQty = qc.gemQty;
-      actionLabel = `Evolucionar a ${QUALITIES[qc.nextQuality]?.name}`;
+      actionLabel = `Forjar ${QUALITIES[qc.nextQuality]?.name}`;
       canExecute = p.gold >= reqGold && ownedActiveGem >= reqGemQty;
     } else {
-      statusNote = '¡Esta pieza ya es de Calidad Legendaria!';
+      statusNote = '¡Esta pieza ya es Legendaria!';
     }
   } else if (activeGem.forgeRole === 'enchant') {
     const enchKey = activeGem.enchantId || 'fire';
     const enchDef = ENCHANTMENTS[enchKey];
     if (nextUpgPreview.enchant === enchKey) {
-      statusNote = `Esta pieza ya está imbuida con ${enchDef.name}.`;
+      statusNote = `Ya posee el encantamiento ${enchDef.name}.`;
     } else {
       nextUpgPreview.enchant = enchKey;
       reqGold = 140;
@@ -1908,61 +1821,13 @@ export function renderUpgradesModal(engine, tabOrPieceKey, onToast, onSave) {
     }
   }
 
-  const nextStats = !targetEmpty && nextUpgPreview
+  const nextStats = hasItem && activeGem && !statusNote && nextUpgPreview
     ? computeSlotBonuses(targetSlotId, targetItemId, nextUpgPreview)
     : null;
 
-  // Renderizar bandeja izquierda (11 ranuras vestibles + equipo en mochila)
-  const equippedTrayHtml = WEARABLE_SLOTS.map((slotDef) => {
-    const eqVal = p.gearSlots?.[slotDef.id] ?? (slotDef.id === 'arma' || slotDef.id === 'pechera' ? 'base' : null);
-    const hasPiece = Boolean(eqVal);
-    const info = hasPiece ? computeSlotBonuses(slotDef.id, eqVal, p.gearUpgrades?.[slotDef.id]) : null;
-    const isSel = forgeState.targetKind === 'slot' && forgeState.slotId === slotDef.id;
-    const qClass = info ? getQualityCssClass(info.quality) : '';
-    const iconKey = eqVal && eqVal !== 'base' ? eqVal : slotDef.id;
-    return `
-      <button type="button" class="forge-tray-slot ${qClass} ${isSel ? 'selected' : ''}" draggable="${hasPiece}" data-forge-pick-slot="${slotDef.id}" title="${slotDef.label}" style="${hasPiece ? '' : 'opacity:0.42'}">
-        ${pixelIcon(iconKey, 22)}
-        ${info && info.plus > 0 ? `<span class="slot-plus-tag">+${info.plus}</span>` : ''}
-        <span class="forge-tray-lbl">${slotDef.label}</span>
-      </button>
-    `;
-  }).join('');
-
-  const bagEquipItems = p.backpack
-    .map((entry, idx) => ({ entry, idx, it: ITEMS[entry.id] }))
-    .filter((x) => x.it && x.it.type === 'equipment');
-
-  const bagTrayHtml = bagEquipItems.length
-    ? bagEquipItems
-        .map(({ idx, it }) => {
-          const bUpg = p.itemUpgrades?.[it.id];
-          const bQual = Math.max(it.quality || 0, bUpg?.quality || 0);
-          const isSel = forgeState.targetKind === 'bag' && forgeState.bagIndex === idx;
-          return `
-            <button type="button" class="forge-tray-slot ${getQualityCssClass(bQual)} ${isSel ? 'selected' : ''}" draggable="true" data-forge-pick-bag="${idx}" title="${it.name} (En mochila)">
-              ${pixelIcon(it.id, 22)}
-              ${bUpg?.plus > 0 ? `<span class="slot-plus-tag">+${bUpg.plus}</span>` : ''}
-              <span class="forge-tray-lbl">Mochila</span>
-            </button>
-          `;
-        })
-        .join('')
-    : '';
-
-  const gemPickerHtml = gemChoices
-    .map((g) => {
-      const qty = engine.getItemQty(g.id);
-      const isAct = forgeState.gemId === g.id;
-      return `
-        <button type="button" class="forge-gem-btn ${isAct ? 'active' : ''}" draggable="true" data-forge-pick-gem="${g.id}" title="${ITEMS[g.id]?.desc || ''}">
-          ${pixelIcon(g.id, 20)}
-          <strong>${g.short} (${qty})</strong>
-          <span>${g.roleLabel}</span>
-        </button>
-      `;
-    })
-    .join('');
+  const showResultSlot = Boolean((nextStats || forgeState.justForged) && hasItem);
+  const resDisplayStats = forgeState.justForged ? curStats : nextStats;
+  const resQualObj = resDisplayStats ? (QUALITIES[resDisplayStats.quality] || QUALITIES[0]) : QUALITIES[0];
 
   const diffRows = [];
   if (curStats && nextStats) {
@@ -1971,24 +1836,21 @@ export function renderUpgradesModal(engine, tabOrPieceKey, onToast, onSave) {
       const b = nextStats[k] || 0;
       if (a === 0 && b === 0) return;
       const delta = b - a;
+      if (delta === 0) return;
       diffRows.push(`
         <div class="forge-diff-row">
           <span style="color:#cbd5e1">${label}</span>
-          <span>
-            <strong>${a}${suffix}</strong>
-            ${delta !== 0 ? `<span class="forge-diff-arrow"> → ${b}${suffix} (+${delta}${suffix})</span>` : ''}
-          </span>
+          <span class="forge-diff-arrow">${a}${suffix} → ${b}${suffix} (+${delta}${suffix})</span>
         </div>
       `);
     };
-    pushDiff('Nivel Forja', 'tier');
+    pushDiff('Nivel', 'tier');
     pushDiff('Refuerzo', 'plus');
     pushDiff('Ataque', 'atk');
     pushDiff('Defensa', 'def');
-    pushDiff('Vida Máx.', 'hp');
-    pushDiff('Energía PM', 'mp');
+    pushDiff('Vida', 'hp');
+    pushDiff('PM', 'mp');
     pushDiff('Crítico', 'crit', '%');
-    pushDiff('Velocidad', 'speed');
     if (curStats.quality !== nextStats.quality) {
       diffRows.push(`
         <div class="forge-diff-row">
@@ -2007,175 +1869,141 @@ export function renderUpgradesModal(engine, tabOrPieceKey, onToast, onSave) {
     }
   }
 
-  const curQualObj = curStats ? (QUALITIES[curStats.quality] || QUALITIES[0]) : QUALITIES[0];
-
   container.innerHTML = `
-    <div class="forge-anvil-workspace">
-      <!-- 1. Bandeja Izquierda: Las 11 Ranuras + Mochila -->
-      <div class="forge-gear-tray">
-        <strong class="gold-title">1. Elige o Arrastra Equipo</strong>
-        <small style="color:#94a3b8;font-size:0.69rem">Haz clic o arrastra cualquiera de tus 11 ranuras o piezas en mochila al Yunque.</small>
-        <div class="forge-tray-grid">
-          ${equippedTrayHtml}
-          ${bagTrayHtml}
-        </div>
-      </div>
-
-      <!-- 2. Cámara Central del Yunque: [Ranura Objeto] + [Ranura Gema] -->
-      <div class="forge-altar-chamber">
-        <div style="text-align:center">
-          <strong class="gold-title" style="font-size:0.95rem">2. Altar de Fusión Rúnica</strong>
-          <div style="font-size:0.72rem;color:#cbd5e1;margin-top:2px">Coloca el <strong>Objeto</strong> y la <strong>Gema</strong> para potenciarlo</div>
-        </div>
-
-        <div class="forge-pedestal-row">
-          <div id="forge-socket-item" class="forge-drop-socket ${!targetEmpty ? `filled ${getQualityCssClass(curStats?.quality || 0)}` : ''}" title="Arrastra aquí una pieza de equipo">
-            ${pixelIcon(targetIconKey, 34)}
+    <div class="forge-compact-body">
+      <div class="forge-altar-compact">
+        <strong class="gold-title" style="font-size:0.86rem">Altar de Fundición</strong>
+        <div class="forge-three-sockets">
+          <!-- Casilla 1: Objeto / Equipo -->
+          <div id="forge-socket-item" class="forge-drop-socket ${hasItem ? `filled ${getQualityCssClass(curStats?.quality || 0)}` : ''}" title="Arrastra aquí tu equipo o arma">
+            ${hasItem ? `<button type="button" class="forge-socket-clear" id="btn-clear-forge-item" title="Quitar">✕</button>` : ''}
+            ${hasItem ? pixelIcon(targetIconKey, 30) : '<span style="font-size:1.1rem;color:#64748b">⚔️</span>'}
             ${curStats && curStats.plus > 0 ? `<span class="slot-plus-tag">+${curStats.plus}</span>` : ''}
-            <span class="forge-socket-caption">${!targetEmpty ? 'OBJETO LISTO' : 'VACÍO'}</span>
+            <span class="forge-socket-caption">${hasItem ? targetName : 'Ítem'}</span>
           </div>
 
           <span class="forge-energy-plus">+</span>
 
-          <div id="forge-socket-gem" class="forge-drop-socket filled" style="border-color:${activeGem.gemColor || '#fbbf24'}" title="Arrastra o elige una Gema abajo">
-            ${pixelIcon(activeGem.id, 32)}
-            <span class="slot-plus-tag" style="color:${ownedActiveGem > 0 ? '#4ADE80' : '#F87171'}">x${ownedActiveGem}</span>
-            <span class="forge-socket-caption">${activeGem.name.split(' ')[0].toUpperCase()}</span>
+          <!-- Casilla 2: Gema -->
+          <div id="forge-socket-gem" class="forge-drop-socket ${activeGem ? 'filled' : ''}" style="${activeGem ? `border-color:${activeGem.gemColor || '#fbbf24'}` : ''}" title="Arrastra aquí una gema desde Mochila">
+            ${activeGem ? `<button type="button" class="forge-socket-clear" id="btn-clear-forge-gem" title="Quitar">✕</button>` : ''}
+            ${activeGem ? pixelIcon(activeGem.id, 28) : '<span style="font-size:1.1rem;color:#64748b">💎</span>'}
+            ${activeGem ? `<span class="slot-plus-tag" style="color:${ownedActiveGem > 0 ? '#4ADE80' : '#F87171'}">x${ownedActiveGem}</span>` : ''}
+            <span class="forge-socket-caption">${activeGem ? activeGem.name.split(' ')[0] : 'Gema'}</span>
           </div>
-        </div>
 
-        <div style="width:100%">
-          <div style="font-size:0.7rem;color:#94a3b8;margin-bottom:5px;text-align:center">Selecciona o arrastra la Gema catalizadora:</div>
-          <div class="forge-gem-picker" style="grid-template-columns:repeat(3, minmax(0, 1fr))">
-            ${gemPickerHtml}
+          <span class="forge-energy-plus">→</span>
+
+          <!-- Casilla 3: Equipo o Arma Recién Forjado -->
+          <div id="forge-socket-result" class="forge-drop-socket result-socket ${showResultSlot ? `filled ${getQualityCssClass(resDisplayStats?.quality || 0)}` : ''} ${forgeState.justForged ? 'just-forged' : ''}" title="Equipo recién forjado">
+            ${showResultSlot ? pixelIcon(targetIconKey, 30) : '<span style="font-size:1.05rem;color:#475569">✨</span>'}
+            ${showResultSlot && resDisplayStats?.plus > 0 ? `<span class="slot-plus-tag" style="color:#4ADE80">+${resDisplayStats.plus}</span>` : ''}
+            <span class="forge-socket-caption" style="color:${forgeState.justForged ? '#4ADE80' : showResultSlot ? resQualObj.color : '#64748b'}">
+              ${forgeState.justForged ? '¡Forjado!' : showResultSlot ? 'Resultado' : 'Forjado'}
+            </span>
           </div>
         </div>
       </div>
 
-      <!-- 3. Panel Derecho: Previsualización Antes -> Después y Forjar -->
-      <div class="forge-preview-panel">
-        <strong class="gold-title">3. Resultado de Forja</strong>
-        <div style="padding:6px 8px;border-radius:6px;background:rgba(6,10,18,0.58);border:1px solid ${curQualObj.color}55">
-          <div style="font-family:var(--font-pixel);font-size:0.88rem;color:${curQualObj.color}">
-            ${targetName} ${curStats && curStats.plus > 0 ? `+${curStats.plus}` : ''}
-          </div>
-          <div style="font-size:0.7rem;color:#94a3b8">
-            ${curStats ? `Nv.${curStats.tier} · Calidad ${curQualObj.name}` : 'Ranura sin pieza equipada'}
-          </div>
-        </div>
-
-        ${
-          statusNote
-            ? `<div class="forge-stat-diff-box" style="color:#cbd5e1;font-size:0.75rem;line-height:1.4">${statusNote}</div>`
-            : `
-              <div class="forge-stat-diff-box">
-                ${diffRows.join('') || '<span style="color:#94a3b8;font-size:0.74rem">Selecciona gema compatible.</span>'}
+      ${
+        statusNote
+          ? `<div class="forge-stat-diff-box" style="color:#cbd5e1;font-size:0.72rem;line-height:1.35;text-align:center">${statusNote}</div>`
+          : `
+            <div class="forge-stat-diff-box">
+              ${diffRows.join('') || '<span style="color:#94a3b8;font-size:0.72rem">Listo para fundir.</span>'}
+              <div class="forge-diff-row" style="margin-top:2px;padding-top:4px;border-top:1px solid rgba(148,163,184,0.16)">
+                <span style="color:#94a3b8">Costo: <strong style="color:${ownedActiveGem >= reqGemQty ? '#4ADE80' : '#F87171'}">${reqGemQty}x ${activeGem.name.split(' ')[0]}</strong> · <strong style="color:${p.gold >= reqGold ? '#FDE047' : '#F87171'}">${reqGold} Oro</strong></span>
+                <strong style="color:${successChance >= 1 ? '#4ADE80' : '#FBBF24'}">${Math.round(successChance * 100)}%</strong>
               </div>
-              <div class="forge-stat-diff-box" style="gap:4px">
-                <div class="forge-diff-row">
-                  <span style="color:#94a3b8">Gema requerida</span>
-                  <strong style="color:${ownedActiveGem >= reqGemQty ? '#4ADE80' : '#F87171'}">${reqGemQty}x ${activeGem.name} (Tienes ${ownedActiveGem})</strong>
-                </div>
-                <div class="forge-diff-row">
-                  <span style="color:#94a3b8">Costo de Forja</span>
-                  <strong style="color:${p.gold >= reqGold ? '#FDE047' : '#F87171'}">${reqGold} Oro</strong>
-                </div>
-                <div class="forge-diff-row">
-                  <span style="color:#94a3b8">Probabilidad</span>
-                  <strong style="color:${successChance >= 1 ? '#4ADE80' : '#FBBF24'}">${Math.round(successChance * 100)}% ${successChance < 1 ? '(Sin rotura)' : 'Seguro'}</strong>
-                </div>
-              </div>
-            `
-        }
+            </div>
+          `
+      }
 
-        <button type="button" id="btn-execute-forge" class="btn btn-gold" style="margin-top:auto;width:100%;padding:9px 12px" ${canExecute ? '' : 'disabled'}>
-          ${pixelIcon('anvil', 16)} ${actionLabel}
-        </button>
-      </div>
+      <button type="button" id="btn-execute-forge" class="btn btn-gold btn-sm" style="width:100%;padding:8px 10px" ${canExecute ? '' : 'disabled'}>
+        ${pixelIcon('anvil', 15)} ${actionLabel}
+      </button>
     </div>
   `;
 
-  // Eventos de selección por clic y Drag & Drop hacia las 2 ranuras del Yunque
-  container.querySelectorAll('[data-forge-pick-slot]').forEach((btn) => {
-    const sId = btn.dataset.forgePickSlot;
-    btn.addEventListener('click', () => {
-      forgeState.targetKind = 'slot';
-      forgeState.slotId = sId;
-      forgeState.bagIndex = -1;
-      renderUpgradesModal(engine, 'anvil', onToast, onSave);
-    });
-    btn.addEventListener('dragstart', (ev) => {
-      ev.dataTransfer?.setData('text/plain', JSON.stringify({ kind: 'slot', slotId: sId }));
-    });
+  document.getElementById('btn-clear-forge-item')?.addEventListener('click', (e) => {
+    e.stopPropagation();
+    forgeState.targetKind = null;
+    forgeState.slotId = null;
+    forgeState.bagIndex = -1;
+    forgeState.justForged = false;
+    renderUpgradesModal(engine, 'anvil', onToast, onSave);
   });
 
-  container.querySelectorAll('[data-forge-pick-bag]').forEach((btn) => {
-    const bIdx = Number(btn.dataset.forgePickBag);
-    btn.addEventListener('click', () => {
-      forgeState.targetKind = 'bag';
-      forgeState.bagIndex = bIdx;
-      renderUpgradesModal(engine, 'anvil', onToast, onSave);
-    });
-    btn.addEventListener('dragstart', (ev) => {
-      ev.dataTransfer?.setData('text/plain', JSON.stringify({ kind: 'bag', bagIndex: bIdx }));
-    });
-  });
-
-  container.querySelectorAll('[data-forge-pick-gem]').forEach((btn) => {
-    const gId = btn.dataset.forgePickGem;
-    btn.addEventListener('click', () => {
-      forgeState.gemId = gId;
-      renderUpgradesModal(engine, 'anvil', onToast, onSave);
-    });
-    btn.addEventListener('dragstart', (ev) => {
-      ev.dataTransfer?.setData('text/plain', JSON.stringify({ kind: 'gem', gemId: gId }));
-    });
+  document.getElementById('btn-clear-forge-gem')?.addEventListener('click', (e) => {
+    e.stopPropagation();
+    forgeState.gemId = null;
+    forgeState.justForged = false;
+    renderUpgradesModal(engine, 'anvil', onToast, onSave);
   });
 
   const itemSocket = document.getElementById('forge-socket-item');
   const gemSocket = document.getElementById('forge-socket-gem');
+  const altarBox = container.querySelector('.forge-altar-compact');
 
-  const wireSocketDrop = (socketEl, acceptRole) => {
-    if (!socketEl) return;
-    socketEl.addEventListener('dragover', (e) => {
-      e.preventDefault();
-      socketEl.classList.add('drag-over');
-    });
-    socketEl.addEventListener('dragleave', () => socketEl.classList.remove('drag-over'));
-    socketEl.addEventListener('drop', (e) => {
-      e.preventDefault();
-      socketEl.classList.remove('drag-over');
-      // 1. Si viene desde la Mochila Flotante abierta
-      if (window.__valoriaBagDrag) {
-        const { bagIndex, itemId } = window.__valoriaBagDrag;
-        window.__valoriaBagDragHandled = true;
+  const handleForgeDrop = (e, roleHint) => {
+    e.preventDefault();
+    e.stopPropagation();
+    itemSocket?.classList.remove('drag-over');
+    gemSocket?.classList.remove('drag-over');
+
+    // 1. Arrastrado desde Mochila (ítem o gema)
+    if (window.__valoriaBagDrag) {
+      const { bagIndex, itemId } = window.__valoriaBagDrag;
+      window.__valoriaBagDragHandled = true;
+      const it = ITEMS[itemId];
+      if (it?.type === 'gem' || it?.type === 'equipment') {
         setForgeFromBackpackItem(bagIndex, itemId);
         renderUpgradesModal(engine, 'anvil', onToast, onSave);
-        return;
+      } else {
+        onToast?.('Solo puedes colocar piezas de equipo o gemas en la Forja.', 'error');
       }
-      // 2. Si viene desde la bandeja interna del Yunque
-      try {
-        const payload = JSON.parse(e.dataTransfer?.getData('text/plain') || '{}');
-        if (payload.kind === 'slot' && acceptRole === 'item') {
-          forgeState.targetKind = 'slot';
-          forgeState.slotId = payload.slotId;
-        } else if (payload.kind === 'bag' && acceptRole === 'item') {
-          forgeState.targetKind = 'bag';
-          forgeState.bagIndex = payload.bagIndex;
-        } else if (payload.kind === 'gem') {
-          forgeState.gemId = payload.gemId;
-        }
+      return;
+    }
+
+    // 2. Arrastrado desde Equipo (ranura equipada)
+    if (window.__valoriaGearDrag) {
+      const { slotId } = window.__valoriaGearDrag;
+      setForgeTargetSlot(slotId);
+      renderUpgradesModal(engine, 'anvil', onToast, onSave);
+      return;
+    }
+
+    // 3. Respaldo por dataTransfer
+    try {
+      const payload = JSON.parse(e.dataTransfer?.getData('text/plain') || '{}');
+      if (payload.kind === 'slot' && payload.slotId) {
+        setForgeTargetSlot(payload.slotId);
         renderUpgradesModal(engine, 'anvil', onToast, onSave);
-      } catch (_) {}
-    });
+      } else if (payload.kind === 'bag' && typeof payload.bagIndex === 'number') {
+        const entry = p.backpack[payload.bagIndex];
+        if (entry) setForgeFromBackpackItem(payload.bagIndex, entry.id);
+        renderUpgradesModal(engine, 'anvil', onToast, onSave);
+      } else if (payload.kind === 'gem' && roleHint !== 'item') {
+        forgeState.gemId = payload.gemId;
+        renderUpgradesModal(engine, 'anvil', onToast, onSave);
+      }
+    } catch (_) {}
   };
 
-  wireSocketDrop(itemSocket, 'item');
-  wireSocketDrop(gemSocket, 'gem');
+  [itemSocket, gemSocket, altarBox].forEach((zone, idx) => {
+    if (!zone) return;
+    const roleHint = idx === 0 ? 'item' : idx === 1 ? 'gem' : 'any';
+    zone.addEventListener('dragover', (e) => {
+      e.preventDefault();
+      if (roleHint === 'item' || roleHint === 'gem') zone.classList.add('drag-over');
+    });
+    zone.addEventListener('dragleave', () => zone.classList.remove('drag-over'));
+    zone.addEventListener('drop', (e) => handleForgeDrop(e, roleHint));
+  });
 
   document.getElementById('btn-execute-forge')?.addEventListener('click', () => {
-    if (!canExecute || !targetUpgRef || !nextUpgPreview) return;
-    if (p.gold < reqGold || !engine.consumeItem(forgeState.gemId, reqGemQty)) return;
+    if (!canExecute || !targetUpgRef || !nextUpgPreview || !activeGem) return;
+    if (p.gold < reqGold || !engine.consumeItem(activeGem.id, reqGemQty)) return;
     p.gold -= reqGold;
 
     const roll = Math.random();
@@ -2184,13 +2012,15 @@ export function renderUpgradesModal(engine, tabOrPieceKey, onToast, onSave) {
       targetUpgRef.plus = nextUpgPreview.plus;
       targetUpgRef.quality = nextUpgPreview.quality;
       targetUpgRef.enchant = nextUpgPreview.enchant;
+      forgeState.justForged = true;
       engine.recalcDerivedStats(true);
       sfx.playUpgrade();
       engine.checkAchievements();
       onToast?.(`¡Forja exitosa! ${targetName} mejorado con ${activeGem.name}.`, 'success');
     } else {
+      forgeState.justForged = false;
       sfx.playHit?.(p.gender);
-      onToast?.(`La energía rúnica se disipó al intentar +${nextUpgPreview.plus}, pero tu ${targetName} sigue intacto.`, 'error');
+      onToast?.(`La fundición falló al intentar +${nextUpgPreview.plus}, pero tu ${targetName} sigue intacto.`, 'error');
     }
 
     onSave?.();
@@ -2468,6 +2298,54 @@ export function renderShopModal(engine, shopTab, onToast, onSave, onOpenPets) {
     });
     grid.appendChild(card);
   }
+}
+
+export function renderQuestsModal(engine) {
+  const body = document.getElementById('quests-modal-body');
+  if (!body || !engine?.player) return;
+  const q = engine.player.quest || { currentId: 1, completedAll: false };
+  const activeQuest = QUESTS.find((x) => x.id === q.currentId) || QUESTS[QUESTS.length - 1];
+  const rewardsHtml = (activeQuest?.rewardItems || [])
+    .map((ri) => `<span style="display:inline-flex;align-items:center;gap:3px;font-size:0.7rem;color:#e2e8f0">${pixelIcon(ri.id, 13)} x${ri.qty}</span>`)
+    .join(' · ');
+
+  const historyHtml = QUESTS.map((item) => {
+    const isDone = q.completedAll || item.id < q.currentId;
+    const isCur = !q.completedAll && item.id === q.currentId;
+    return `
+      <div class="quest-history-row ${isDone ? 'done' : ''}" style="${isCur ? 'border-color:#fde047;color:#fde047' : ''}">
+        <span>${item.id}. ${item.title}</span>
+        <span>${isDone ? '✓' : isCur ? 'En curso' : 'Pend.'}</span>
+      </div>
+    `;
+  }).join('');
+
+  body.innerHTML = `
+    <div class="quest-card-compact">
+      <div style="display:flex;align-items:center;justify-content:space-between;gap:6px">
+        <strong style="font-family:var(--font-pixel);font-size:0.84rem;color:#fde047">
+          ${q.completedAll ? 'Todas las Misiones Completadas' : `${activeQuest.id}/5 · ${activeQuest.title}`}
+        </strong>
+      </div>
+      <div style="font-size:0.74rem;color:#e2e8f0;line-height:1.35">
+        ${q.completedAll ? '¡Eres una leyenda de Valoria! Desafía las Salas de Jefes hasta Nv. 90.' : activeQuest.objective}
+      </div>
+      <div style="font-size:0.72rem;color:#4ade80;font-family:var(--font-pixel)">
+        Progreso: ${formatQuestStatus(q)}
+      </div>
+      ${
+        !q.completedAll
+          ? `<div style="padding-top:5px;border-top:1px solid rgba(148,163,184,0.18);display:flex;flex-wrap:wrap;gap:6px;align-items:center">
+              <span style="font-size:0.68rem;color:#94a3b8">Recompensa:</span>
+              <span style="font-size:0.7rem;color:#fde047">+${activeQuest.rewardGold} Oro</span>
+              <span style="font-size:0.7rem;color:#38bdf8">+${activeQuest.rewardXp} EXP</span>
+              ${rewardsHtml}
+            </div>`
+          : ''
+      }
+    </div>
+    <div class="quest-history-list">${historyHtml}</div>
+  `;
 }
 
 export function renderAchievementsModal(saveData) {

@@ -33,6 +33,7 @@ import {
   stopMountPreviewLoop,
   renderBossesModal,
   renderUpgradesModal,
+  renderQuestsModal,
   renderShopModal,
   renderAchievementsModal,
   renderWorldMapModal,
@@ -93,7 +94,8 @@ const engine = new GameEngine(canvas, {
   },
   onOpenCharacter: () => toggleCharacterPanel(),
   onOpenBackpack: () => toggleBackpackPanel(),
-  onOpenUpgrades: () => navigate('mejoras'),
+  onOpenUpgrades: () => toggleUpgradesPanel(),
+  onOpenQuests: () => toggleQuestsPanel(),
   onOpenShop: () => navigate('tienda'),
   onOpenWorldMap: () => navigate('mapa'),
   onOpenMounts: () => navigate('monturas'),
@@ -640,7 +642,7 @@ function renderOpenCharacterPanel() {
   renderCharacterModal(engine, charTab, {
     onToast: showToast,
     onSave: () => persistActiveSlot(engine.exportSave(), false),
-    onOpenUpgrades: () => navigate('mejoras'),
+    onOpenUpgrades: () => toggleUpgradesPanel(true),
     onOpenPets: () => navigate('mascotas'),
     onOpenMounts: () => navigate('monturas'),
     onClose: () => {
@@ -659,7 +661,7 @@ function renderOpenBackpackPanel() {
   renderBackpackModal(engine, {
     onToast: showToast,
     onSave: () => persistActiveSlot(engine.exportSave(), false),
-    onOpenUpgrades: () => navigate('mejoras'),
+    onOpenUpgrades: () => toggleUpgradesPanel(true),
     onClose: () => {
       document.getElementById('modal-backpack')?.classList.add('hidden');
       hideItemHoverTooltip();
@@ -672,6 +674,14 @@ function renderOpenBackpackPanel() {
   });
 }
 
+function renderOpenUpgradesPanel() {
+  renderUpgradesModal(engine, upgradeTab, showToast, () => persistActiveSlot(engine.exportSave(), false));
+}
+
+function renderOpenQuestsPanel() {
+  renderQuestsModal(engine);
+}
+
 function refreshOpenFloatingPanels() {
   if (!document.getElementById('modal-character')?.classList.contains('hidden')) {
     renderOpenCharacterPanel();
@@ -679,6 +689,88 @@ function refreshOpenFloatingPanels() {
   if (!document.getElementById('modal-backpack')?.classList.contains('hidden')) {
     renderOpenBackpackPanel();
   }
+  if (!document.getElementById('modal-upgrades')?.classList.contains('hidden')) {
+    renderOpenUpgradesPanel();
+  }
+  if (!document.getElementById('modal-quests')?.classList.contains('hidden')) {
+    renderOpenQuestsPanel();
+  }
+}
+
+function toggleQuestsPanel(forceOpen = false) {
+  const modal = document.getElementById('modal-quests');
+  if (!modal) return;
+  hideItemHoverTooltip();
+  if (!forceOpen && !modal.classList.contains('hidden')) {
+    modal.classList.add('hidden');
+    return;
+  }
+  renderOpenQuestsPanel();
+  modal.classList.remove('hidden');
+}
+
+function initDraggableFloatingWindows() {
+  document.querySelectorAll('.modal.floating-side-modal .modal-card').forEach((card) => {
+    const head = card.querySelector('.modal-head');
+    if (!head || head.dataset.dragWired) return;
+    head.dataset.dragWired = '1';
+
+    let dragging = false;
+    let startX = 0;
+    let startY = 0;
+    let origLeft = 0;
+    let origTop = 0;
+
+    head.addEventListener('pointerdown', (e) => {
+      if (e.button !== 0) return;
+      if (e.target.closest('button, a, input, select, .modal-close, [data-char-tab], [data-upgrade-tab]')) return;
+      e.preventDefault();
+      const rect = card.getBoundingClientRect();
+      card.style.position = 'fixed';
+      card.style.margin = '0';
+      card.style.left = `${rect.left}px`;
+      card.style.top = `${rect.top}px`;
+      card.style.transform = 'none';
+      dragging = true;
+      startX = e.clientX;
+      startY = e.clientY;
+      origLeft = rect.left;
+      origTop = rect.top;
+      head.setPointerCapture?.(e.pointerId);
+    });
+
+    head.addEventListener('pointermove', (e) => {
+      if (!dragging) return;
+      const dx = e.clientX - startX;
+      const dy = e.clientY - startY;
+      const maxX = Math.max(8, window.innerWidth - card.offsetWidth - 8);
+      const maxY = Math.max(8, window.innerHeight - card.offsetHeight - 8);
+      const nextX = Math.max(8, Math.min(maxX, origLeft + dx));
+      const nextY = Math.max(8, Math.min(maxY, origTop + dy));
+      card.style.left = `${Math.round(nextX)}px`;
+      card.style.top = `${Math.round(nextY)}px`;
+    });
+
+    const stopDrag = (e) => {
+      if (!dragging) return;
+      dragging = false;
+      head.releasePointerCapture?.(e.pointerId);
+    };
+    head.addEventListener('pointerup', stopDrag);
+    head.addEventListener('pointercancel', stopDrag);
+  });
+}
+
+function toggleUpgradesPanel(forceOpen = false) {
+  const modal = document.getElementById('modal-upgrades');
+  if (!modal) return;
+  hideItemHoverTooltip();
+  if (!forceOpen && !modal.classList.contains('hidden')) {
+    modal.classList.add('hidden');
+    return;
+  }
+  renderOpenUpgradesPanel();
+  modal.classList.remove('hidden');
 }
 
 function toggleCharacterPanel() {
@@ -820,8 +912,8 @@ function handleRoute({ route, param }) {
       renderBossesModal(engine);
       document.getElementById('modal-bosses').classList.remove('hidden');
     } else if (route === 'mejoras') {
-      engine.setPaused(true);
-      renderUpgradesModal(engine, upgradeTab, showToast, () => persistActiveSlot(engine.exportSave(), false));
+      engine.setPaused(false);
+      renderOpenUpgradesPanel();
       document.getElementById('modal-upgrades').classList.remove('hidden');
     } else if (route === 'tienda') {
       engine.setPaused(true);
@@ -1152,11 +1244,12 @@ function bindEvents() {
     }
   });
   document.getElementById('btn-hud-potion').addEventListener('click', () => engine.useBestHealPotion());
-  document.getElementById('btn-hud-upgrades').addEventListener('click', () => navigate('mejoras'));
+  document.getElementById('btn-hud-upgrades').addEventListener('click', () => toggleUpgradesPanel());
   document.getElementById('btn-hud-shop').addEventListener('click', () => navigate('tienda'));
   document.getElementById('btn-hud-mounts')?.addEventListener('click', () => navigate('monturas'));
   document.getElementById('btn-hud-backpack').addEventListener('click', () => toggleBackpackPanel());
-  document.getElementById('btn-hud-worldmap').addEventListener('click', () => navigate('mapa'));
+  document.getElementById('btn-hud-quests')?.addEventListener('click', () => toggleQuestsPanel());
+  document.getElementById('btn-hud-worldmap')?.addEventListener('click', () => navigate('mapa'));
   document.getElementById('minimap-canvas')?.addEventListener('click', () => navigate('mapa'));
   document.getElementById('btn-minimap-zoom')?.addEventListener('click', () => {
     engine.minimapZoom = (engine.minimapZoom || 2) > 1.5 ? 1 : 2;
@@ -1164,7 +1257,7 @@ function bindEvents() {
   document.getElementById('btn-pets-goto-mounts')?.addEventListener('click', () => navigate('monturas'));
   document.getElementById('btn-mounts-goto-pets')?.addEventListener('click', () => navigate('mascotas'));
   document.getElementById('btn-hud-pause').addEventListener('click', () => navigate('pausa'));
-  document.getElementById('hud-quest-box').addEventListener('click', (e) => {
+  document.getElementById('hud-quest-box')?.addEventListener('click', (e) => {
     e.currentTarget.classList.toggle('collapsed');
   });
   document.getElementById('btn-interact-prompt').addEventListener('click', () => engine.interactNearest());
@@ -1251,9 +1344,14 @@ function bindEvents() {
         if (getCurrentRoute() === 'caracteristicas') navigate('jugar');
       } else if (target === 'modal-backpack') {
         document.getElementById('modal-backpack')?.classList.add('hidden');
+      } else if (target === 'modal-upgrades') {
+        document.getElementById('modal-upgrades')?.classList.add('hidden');
+        if (getCurrentRoute() === 'mejoras') navigate('jugar');
+      } else if (target === 'modal-quests') {
+        document.getElementById('modal-quests')?.classList.add('hidden');
       } else if (target === 'modal-dialog') { document.getElementById('modal-dialog').classList.add('hidden'); engine.setPaused(false); }
       else if (target === 'modal-confirm-delete') { pendingDeleteSlot = null; document.getElementById('modal-confirm-delete').classList.add('hidden'); }
-      else if (['modal-pets', 'modal-mounts', 'modal-bosses', 'modal-upgrades', 'modal-shop', 'modal-worldmap', 'modal-pause'].includes(target)) navigate('jugar');
+      else if (['modal-pets', 'modal-mounts', 'modal-bosses', 'modal-shop', 'modal-worldmap', 'modal-pause'].includes(target)) navigate('jugar');
       else if (target === 'modal-achievements') navigate(achievementsReturnRoute === 'pausa' ? 'pausa' : 'personajes');
       else navigate('personajes');
     });
@@ -1392,6 +1490,7 @@ async function bootstrap() {
   );
 
   initTouchControls();
+  initDraggableFloatingWindows();
   bindEvents();
   onRouteChange(handleRoute);
 

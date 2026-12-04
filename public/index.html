@@ -21,7 +21,7 @@
   <link rel="preconnect" href="https://fonts.googleapis.com" />
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
   <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=Pixelify+Sans:wght@600;700&display=swap" rel="stylesheet" />
-  <link rel="stylesheet" href="./css/styles.css?v=67" />
+  <link rel="stylesheet" href="./css/styles.css?v=68" />
 </head>
 <body>
   <!-- Barra superior metálica para pantallas fuera del mapa -->
@@ -183,14 +183,13 @@
         <!-- Arriba Izquierda: Tarjeta metálica de Héroe (PV, PM, EXP) + Recuadro de Mascota -->
         <div class="hud-left-col">
           <div class="hud-hero-card metallic-frame" id="btn-hud-char-open" title="Abrir Características (C)">
-            <div class="hud-class-emblem" id="hud-class-emblem">
-              <span id="hud-class-icon" class="pixel-ico-wrap"></span>
+            <div class="hud-class-emblem hud-portrait-circle" id="hud-class-emblem">
+              <canvas id="hud-hero-portrait" width="42" height="42" aria-label="Rostro del héroe"></canvas>
               <span id="hud-level-badge" class="hud-lvl-pill">Nv.1</span>
             </div>
             <div class="hud-bars-col">
               <div class="hud-hero-head">
                 <span id="hud-hero-name" class="hud-name">Héroe</span>
-                <span id="hud-hero-gold" class="hud-gold-inline">0 Oro</span>
               </div>
               <div class="hud-bar-wrap">
                 <div id="hud-hp-fill" class="hud-bar-fill hp" style="width: 100%"></div>
@@ -216,12 +215,6 @@
               </div>
               <div class="hud-xp-wrap pet-xp"><div id="hud-pet-xp" class="hud-xp-fill gold" style="width: 0%"></div></div>
             </div>
-          </button>
-
-          <!-- Misión activa (visible sin tapar HUD) -->
-          <button type="button" id="hud-quest-box" class="hud-quest-strip metallic-frame" aria-expanded="true">
-            <span class="hud-quest-dot"></span>
-            <span id="hud-quest-text" class="hud-quest-text">1/5: Habla con el Tabernero</span>
           </button>
         </div>
 
@@ -255,27 +248,23 @@
               <span id="ico-hud-pause" class="pixel-ico-wrap"></span>
             </button>
           </div>
-          <div class="minimap-wrap metallic-frame" id="minimap-card">
-            <div class="minimap-head">
-              <span class="minimap-compass" title="Norte">N</span>
-              <span id="minimap-coords" class="minimap-coords">0, 0</span>
-              <button type="button" id="btn-minimap-zoom" class="minimap-zoom-btn" title="Alternar Radar Cercano / Zona Completa">2x</button>
-            </div>
-            <canvas id="minimap-canvas" width="144" height="104" aria-label="Minimapa táctico (clic para abrir mapa)"></canvas>
-            <button type="button" id="btn-hud-worldmap" class="minimap-btn" title="Mapa Continental de Valoria (N)">Mapa (N)</button>
+          <div class="minimap-round-shell" id="minimap-card">
+            <span class="minimap-compass" title="Norte">N</span>
+            <canvas id="minimap-canvas" width="124" height="124" title="Mapa de Valoria (N)" aria-label="Minimapa táctico (clic o N para abrir mapa)"></canvas>
+            <button type="button" id="btn-minimap-zoom" class="minimap-zoom-btn" title="Alternar Radar Cercano / Zona Completa">2x</button>
           </div>
         </div>
       </div>
 
-      <!-- Barra de accesos rápidos derecha (Mejoras, Tienda, Monturas, Mochila/Equipo) -->
-      <div class="hud-side-dock grid-2x2" aria-label="Accesos rápidos">
+      <!-- Barra de accesos rápidos vertical derecha (mismo tamaño que barra de habilidades + Misiones !) -->
+      <div class="hud-side-dock vertical-dock" aria-label="Accesos rápidos">
         <button type="button" id="btn-hud-potion" class="hud-sq-btn metallic-frame" title="Poción de Vida (Q)">
           <span class="dock-ico pixel-ico-wrap" id="ico-hud-potion"></span>
           <span class="dock-badge" id="hud-potion-count">0</span>
         </button>
-        <button type="button" id="btn-hud-upgrades" class="hud-sq-btn metallic-frame" title="Forja y Mejoras de Equipo (M)">
+        <button type="button" id="btn-hud-upgrades" class="hud-sq-btn metallic-frame" title="Forja de Equipo (F)">
           <span class="dock-ico pixel-ico-wrap" id="ico-hud-upgrades"></span>
-          <span class="dock-key-hint">M</span>
+          <span class="dock-key-hint">F</span>
         </button>
         <button type="button" id="btn-hud-shop" class="hud-sq-btn metallic-frame" title="Tienda de Valoria (T)">
           <span class="dock-ico pixel-ico-wrap" id="ico-hud-shop"></span>
@@ -285,9 +274,13 @@
           <span class="dock-ico pixel-ico-wrap" id="ico-hud-mounts"></span>
           <span class="dock-key-hint">V</span>
         </button>
-        <button type="button" id="btn-hud-backpack" class="hud-sq-btn metallic-frame" title="Características y Mochila (C / B)">
+        <button type="button" id="btn-hud-backpack" class="hud-sq-btn metallic-frame" title="Mochila (B)">
           <span class="dock-ico pixel-ico-wrap" id="ico-hud-backpack"></span>
           <span class="dock-badge" id="hud-bag-count">0/16</span>
+        </button>
+        <button type="button" id="btn-hud-quests" class="hud-sq-btn metallic-frame" title="Misiones de Valoria (L)">
+          <span class="dock-ico pixel-ico-wrap quest-bang-ico">!</span>
+          <span class="dock-key-hint">L</span>
         </button>
       </div>
 
@@ -367,9 +360,11 @@
   <!-- VENTANA FLOTANTE DERECHA (B): MOCHILA 4x4 INDEPENDIENTE -->
   <div id="modal-backpack" class="modal floating-side-modal floating-panel-right hidden" role="dialog" aria-modal="false">
     <div class="modal-card modal-bag-compact metallic-frame">
-      <div class="modal-head">
-        <h3 id="backpack-modal-title" class="pixel-heading">Mochila (0/16)</h3>
-        <button type="button" class="icon-btn modal-close" data-close="modal-backpack" aria-label="Cerrar">✕</button>
+      <div class="modal-head char-head-tabs-only">
+        <div class="tabs-row compact-tabs">
+          <span id="backpack-modal-title" class="tab-btn active" style="cursor:default">Mochila</span>
+        </div>
+        <button type="button" class="modal-close subtle-close" data-close="modal-backpack" aria-label="Cerrar" title="Cerrar (B)">✕</button>
       </div>
       <div id="backpack-modal-body" class="backpack-modal-body"></div>
     </div>
@@ -435,21 +430,29 @@
     </div>
   </div>
 
-  <!-- MODAL: FORJA RÚNICA Y MEJORAS DE EQUIPO (OBJETO + GEMA) -->
-  <div id="modal-upgrades" class="modal hidden" role="dialog" aria-modal="true">
-    <div class="modal-card modal-xl metallic-frame">
-      <div class="modal-head">
-        <h3 class="pixel-heading">Forja Rúnica de Valoria</h3>
-        <div class="modal-head-right">
-          <div class="tabs-row compact-tabs">
-            <button type="button" class="tab-btn active" data-upgrade-tab="anvil">Yunque de Mejora</button>
-            <button type="button" class="tab-btn" data-upgrade-tab="craft">Artesanía</button>
-          </div>
-          <span id="upgrades-gold" class="hud-stat gold">0 Oro</span>
-          <button type="button" class="icon-btn modal-close" data-close="modal-upgrades" aria-label="Cerrar">✕</button>
+  <!-- VENTANA FLOTANTE CENTRO (F): FORJA COMPACTA POR ARRASTRE (OBJETO + GEMA -> RESULTADO) -->
+  <div id="modal-upgrades" class="modal floating-side-modal floating-panel-center hidden" role="dialog" aria-modal="false">
+    <div class="modal-card modal-forge-compact metallic-frame">
+      <div class="modal-head char-head-tabs-only">
+        <div class="tabs-row compact-tabs">
+          <span class="tab-btn active" style="cursor:default">Forja</span>
         </div>
+        <button type="button" class="modal-close subtle-close" data-close="modal-upgrades" aria-label="Cerrar" title="Cerrar (F)">✕</button>
       </div>
       <div id="upgrades-content" class="forge-content"></div>
+    </div>
+  </div>
+
+  <!-- VENTANA FLOTANTE (L): MISIONES DE VALORIA -->
+  <div id="modal-quests" class="modal floating-side-modal floating-panel-center hidden" role="dialog" aria-modal="false">
+    <div class="modal-card modal-quests-compact metallic-frame">
+      <div class="modal-head char-head-tabs-only">
+        <div class="tabs-row compact-tabs">
+          <span class="tab-btn active" style="cursor:default">Misiones</span>
+        </div>
+        <button type="button" class="modal-close subtle-close" data-close="modal-quests" aria-label="Cerrar" title="Cerrar (L)">✕</button>
+      </div>
+      <div id="quests-modal-body" class="quests-modal-body"></div>
     </div>
   </div>
 
@@ -659,7 +662,7 @@
   <script>
     // Purga automática de cachés antiguas sin provocar doble recarga tras iniciar el juego
     (function () {
-      var CURRENT_VER = 'cronicas-fractura-v67';
+      var CURRENT_VER = 'cronicas-fractura-v68';
       try {
         var storedVer = localStorage.getItem('valoria_app_ver');
         if (storedVer !== CURRENT_VER) {
@@ -675,7 +678,7 @@
       } catch (e) {}
     })();
   </script>
-  <script type="module" src="./js/app.js?v=67"></script>
-  <script src="./js/wow-actionbar.js?v=67"></script>
+  <script type="module" src="./js/app.js?v=68"></script>
+  <script src="./js/wow-actionbar.js?v=68"></script>
 </body>
 </html>

@@ -427,11 +427,12 @@ export class GameEngine {
     else if (code === 'KeyQ') this.useBestHealPotion();
     else if (code === 'KeyC') this.callbacks.onOpenCharacter?.();
     else if (code === 'KeyB' || code === 'KeyI') this.callbacks.onOpenBackpack?.();
-    else if (code === 'KeyM') this.callbacks.onOpenUpgrades?.();
+    else if (code === 'KeyM' || code === 'KeyF') this.callbacks.onOpenUpgrades?.();
     else if (code === 'KeyT') this.callbacks.onOpenShop?.();
     else if (code === 'KeyN') this.callbacks.onOpenWorldMap?.();
     else if (code === 'KeyV') this.callbacks.onOpenMounts?.();
     else if (code === 'KeyP') this.callbacks.onOpenPets?.();
+    else if (code === 'KeyL') this.callbacks.onOpenQuests?.();
     else if (code === 'KeyJ') this.callbacks.onOpenBosses?.();
     else if (code === 'Escape') this.callbacks.onTogglePause?.();
   }
@@ -2284,8 +2285,12 @@ export class GameEngine {
     const st = this.getComputedStats();
     return {
       name: p.name,
+      faction: p.faction || 'alba',
       gender: p.gender || 'male',
+      race: p.race || 'Humano',
       heroClass: p.heroClass,
+      gearSlots: p.gearSlots,
+      equipment: p.equipment,
       level: p.level,
       xp: p.xp,
       xpNeeded: xpNeededForLevel(p.level),

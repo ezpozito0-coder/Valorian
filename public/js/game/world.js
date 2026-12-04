@@ -1789,6 +1789,10 @@ export function drawMinimap(mmCanvas, map, player, opts = {}) {
   const toY = (wy) => (wy - viewY) * sy;
 
   ctx.clearRect(0, 0, w, h);
+  ctx.save();
+  ctx.beginPath();
+  ctx.arc(w / 2, h / 2, Math.min(w, h) / 2, 0, Math.PI * 2);
+  ctx.clip();
 
   // Fondo táctico traslúcido acorde al bioma
   ctx.fillStyle =
@@ -1963,5 +1967,6 @@ export function drawMinimap(mmCanvas, map, player, opts = {}) {
   ctx.fill();
   ctx.restore();
 
+  ctx.restore();
   ctx.restore();
 }

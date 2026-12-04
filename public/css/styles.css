@@ -3749,39 +3749,45 @@ body.in-game .app-main {
   padding: 10px 12px !important;
 }
 
-.modal-char-compact .char-head-tabs-only {
+.floating-side-modal .char-head-tabs-only {
   position: relative;
   justify-content: center !important;
   padding-right: 22px !important;
+  cursor: grab;
+  user-select: none;
 }
 
-.modal-char-compact .subtle-close {
+.floating-side-modal .char-head-tabs-only:active {
+  cursor: grabbing;
+}
+
+.floating-side-modal .subtle-close {
   position: absolute;
-  top: -4px;
-  right: -6px;
-  width: 20px;
-  height: 20px;
+  top: -2px;
+  right: -4px;
+  width: 22px;
+  height: 22px;
   padding: 0;
   border: none !important;
   outline: none !important;
   background: transparent !important;
   box-shadow: none !important;
   color: #94a3b8;
-  font-size: 0.82rem;
-  line-height: 20px;
+  font-size: 0.85rem;
+  line-height: 22px;
   cursor: pointer;
-  opacity: 0.65;
+  opacity: 0.72;
   transition: opacity 0.12s ease, color 0.12s ease;
 }
 
-.modal-char-compact .subtle-close:hover {
+.floating-side-modal .subtle-close:hover {
   opacity: 1;
   color: #f87171;
 }
 
-.modal-char-compact .compact-tabs .tab-btn {
-  padding: 4px 12px !important;
-  font-size: 0.78rem !important;
+.floating-side-modal .compact-tabs .tab-btn {
+  padding: 4px 11px !important;
+  font-size: 0.76rem !important;
 }
 
 .modal-char-compact .modal-head {
@@ -3869,7 +3875,7 @@ body.in-game .app-main {
 }
 
 .modal-bag-compact {
-  width: 326px !important;
+  width: 304px !important;
   max-width: calc(100vw - 24px) !important;
   overflow-x: hidden !important;
   box-sizing: border-box !important;
@@ -3994,9 +4000,20 @@ body.in-game .app-main {
 
 .hud-class-emblem {
   background: rgba(8, 12, 20, 0.62) !important;
-  border: 1.5px solid rgba(242, 182, 61, 0.75) !important;
-  border-radius: 6px !important;
+  border: 1.5px solid rgba(242, 182, 61, 0.78) !important;
+  border-radius: 50% !important;
   outline: none !important;
+  width: 46px !important;
+  height: 46px !important;
+  position: relative;
+}
+
+#hud-hero-portrait {
+  width: 42px;
+  height: 42px;
+  border-radius: 50%;
+  display: block;
+  image-rendering: pixelated;
 }
 
 .hud-bar-wrap,
@@ -4057,19 +4074,28 @@ body.in-game .app-main {
   box-shadow: 0 0 14px rgba(251, 191, 36, 0.28), inset 0 1px 0 rgba(255, 255, 255, 0.35) !important;
 }
 
-/* Accesos rápidos derechos (4 botones limpios: Forja, Tienda, Monturas, Mochila) */
-.hud-side-dock.grid-2x2 {
+/* Accesos rápidos verticales derechos (44x44px igual que barra de acción + Misiones !) */
+.hud-side-dock.vertical-dock {
   display: grid !important;
-  grid-template-columns: repeat(4, 38px) !important;
-  gap: 6px !important;
-  top: calc(max(10px, env(safe-area-inset-top)) + 166px) !important;
-  right: max(10px, env(safe-area-inset-right)) !important;
+  grid-template-columns: 44px !important;
+  gap: 7px !important;
+  top: calc(max(10px, env(safe-area-inset-top)) + 144px) !important;
+  right: max(12px, env(safe-area-inset-right)) !important;
 }
 
-.hud-side-dock.grid-2x2 .hud-sq-btn {
-  width: 38px !important;
-  height: 38px !important;
+.hud-side-dock.vertical-dock .hud-sq-btn {
+  width: 44px !important;
+  height: 44px !important;
   position: relative;
+}
+
+.quest-bang-ico {
+  font-family: var(--font-pixel);
+  font-size: 1.45rem;
+  font-weight: 700;
+  color: #fde047;
+  text-shadow: 0 0 8px rgba(251, 191, 36, 0.65), 1px 1px 0 #000;
+  line-height: 1;
 }
 
 .dock-key-hint {
@@ -4084,81 +4110,71 @@ body.in-game .app-main {
 }
 
 /* =========================================================
-   MINIMAPA TÁCTICO 2.0
+   MINIMAPA TÁCTICO 2.0 REDONDO
    ========================================================= */
-.minimap-wrap {
-  background-image: none !important;
-  background: rgba(8, 12, 22, 0.52) !important;
-  backdrop-filter: blur(7px) !important;
-  -webkit-backdrop-filter: blur(7px) !important;
-  border: 1.5px solid rgba(214, 172, 84, 0.58) !important;
-  border-radius: 8px !important;
-  padding: 5px 6px 6px !important;
-  display: flex;
-  flex-direction: column;
-  gap: 4px;
-  box-shadow: 0 6px 18px rgba(0, 0, 0, 0.45) !important;
+.minimap-round-shell {
+  pointer-events: auto;
+  position: relative;
+  width: 126px;
+  height: 126px;
+  border-radius: 50%;
+  background: rgba(8, 12, 22, 0.56);
+  backdrop-filter: blur(7px);
+  -webkit-backdrop-filter: blur(7px);
+  border: 2px solid rgba(214, 172, 84, 0.72);
+  box-shadow: 0 6px 20px rgba(0, 0, 0, 0.52), inset 0 0 12px rgba(214, 172, 84, 0.14);
+  display: grid;
+  place-items: center;
+  padding: 2px;
 }
 
-.minimap-head {
-  display: flex;
-  align-items: center;
-  justify-content: space-between;
-  gap: 4px;
-  padding: 0 2px;
-}
-
-.minimap-compass {
+.minimap-round-shell .minimap-compass {
+  position: absolute;
+  top: -7px;
+  left: 50%;
+  transform: translateX(-50%);
+  z-index: 3;
   font-family: var(--font-pixel);
-  font-size: 0.68rem;
+  font-size: 0.65rem;
   font-weight: 700;
   color: #fde047;
-  background: rgba(251, 191, 36, 0.16);
-  border: 1px solid rgba(251, 191, 36, 0.45);
-  border-radius: 4px;
-  padding: 0 4px;
+  background: rgba(12, 16, 28, 0.92);
+  border: 1px solid rgba(251, 191, 36, 0.65);
+  border-radius: 999px;
+  padding: 0 5px;
   line-height: 1.3;
+  pointer-events: none;
 }
 
-.minimap-coords {
-  font-family: var(--font-pixel);
-  font-size: 0.66rem;
-  color: #cbd5e1;
-  text-shadow: 1px 1px 0 #000;
-}
-
-.minimap-zoom-btn {
+.minimap-round-shell .minimap-zoom-btn {
+  position: absolute;
+  bottom: -4px;
+  right: 2px;
+  z-index: 3;
   font-family: var(--font-pixel);
   font-size: 0.64rem;
   font-weight: 700;
   color: #e2e8f0;
-  background: rgba(30, 41, 59, 0.7);
-  border: 1px solid rgba(148, 163, 184, 0.42);
-  border-radius: 4px;
-  padding: 0 5px;
-  line-height: 1.35;
+  background: rgba(15, 23, 42, 0.92);
+  border: 1px solid rgba(214, 172, 84, 0.58);
+  border-radius: 999px;
+  padding: 1px 6px;
+  line-height: 1.3;
   cursor: pointer;
 }
 
-.minimap-zoom-btn:hover {
+.minimap-round-shell .minimap-zoom-btn:hover {
   border-color: #fde047;
   color: #fde047;
 }
 
 #minimap-canvas {
-  width: 144px;
-  height: 104px;
-  border-radius: 5px;
-  border: 1px solid rgba(148, 163, 184, 0.32);
-  background: rgba(5, 9, 16, 0.62);
+  width: 118px;
+  height: 118px;
+  border-radius: 50%;
+  background: rgba(5, 9, 16, 0.58);
   cursor: pointer;
   display: block;
-}
-
-.minimap-btn {
-  width: 100%;
-  font-size: 0.72rem !important;
-  padding: 2px 6px !important;
 }
 
 /* =========================================================
@@ -4216,13 +4232,38 @@ body.in-game .app-main {
   pointer-events: none;
 }
 
-/* Ventana Flotante Izquierda (Personaje) ligeramente más amplia para lucir Equipo, Habilidades y Talentos */
+/* Ventana Flotante Izquierda (Personaje): tamaño ajustado al contenido sin espacio vacío abajo */
 .modal-char-compact {
-  width: 462px !important;
-  height: 556px !important;
-  min-height: 540px !important;
-  max-height: calc(100vh - 20px) !important;
-  padding: 10px 12px !important;
+  width: 376px !important;
+  height: auto !important;
+  min-height: 0 !important;
+  max-height: calc(100vh - 110px) !important;
+  padding: 10px 10px !important;
+}
+
+.modal.floating-panel-center {
+  justify-content: center !important;
+  align-items: center !important;
+  padding-left: 52px !important;
+}
+
+.modal-forge-compact {
+  width: 332px !important;
+  max-width: calc(100vw - 24px) !important;
+  height: auto !important;
+  min-height: 0 !important;
+  max-height: calc(100vh - 110px) !important;
+  padding: 10px 10px !important;
+}
+
+.modal-forge-compact .modal-head h3 {
+  font-size: 0.96rem !important;
+  margin: 0 !important;
+}
+
+.modal-forge-compact .compact-tabs .tab-btn {
+  padding: 3px 8px !important;
+  font-size: 0.72rem !important;
 }
 
 #char-doll-canvas {
@@ -4232,24 +4273,127 @@ body.in-game .app-main {
   height: 172px !important;
 }
 
-.char-title-bar {
+.mount-center-slot-wrap {
   display: flex;
+  flex-direction: column;
   align-items: center;
-  gap: 6px;
-  width: 100%;
-  margin-top: 2px;
+  gap: 2px;
+  margin-top: 4px;
 }
 
-.char-title-select {
-  flex: 1;
-  min-width: 0;
-  padding: 4px 7px;
+.mount-center-slot {
+  width: 44px;
+  height: 40px;
+  border-radius: 6px;
+  background: var(--ui-glass-slot);
+  border: 1.5px solid rgba(251, 191, 36, 0.72);
+  box-shadow: 0 0 10px rgba(251, 191, 36, 0.22);
+  display: grid;
+  place-items: center;
+  cursor: pointer;
+  position: relative;
+  transition: transform 0.14s ease, border-color 0.14s ease;
+}
+
+.mount-center-slot:hover {
+  border-color: #fde047;
+  transform: translateY(-1px);
+}
+
+.mount-center-lbl {
   font-family: var(--font-pixel);
-  font-size: 0.73rem;
-  color: #fde047;
-  background: rgba(8, 12, 22, 0.66);
-  border: 1px solid rgba(214, 172, 84, 0.45);
+  font-size: 0.62rem;
+  color: #cbd5e1;
+}
+
+.doll-stage-box {
+  position: relative;
+  width: 100%;
+  max-width: 210px;
+}
+
+.doll-rot-btn {
+  position: absolute;
+  bottom: 7px;
+  width: 24px;
+  height: 22px;
+  padding: 0;
   border-radius: 5px;
+  background: rgba(12, 16, 28, 0.78);
+  border: 1px solid rgba(214, 172, 84, 0.55);
+  color: #fde047;
+  font-size: 0.72rem;
+  line-height: 20px;
+  cursor: pointer;
+  transition: all 0.14s ease;
+}
+
+.doll-rot-btn:hover {
+  background: rgba(48, 36, 14, 0.88);
+  border-color: #fde047;
+}
+
+.doll-rot-btn.left { left: 7px; }
+.doll-rot-btn.right { right: 7px; }
+
+.doll-dir-pill {
+  position: absolute;
+  bottom: 7px;
+  left: 50%;
+  transform: translateX(-50%);
+  font-family: var(--font-pixel);
+  font-size: 0.62rem;
+  color: #cbd5e1;
+  background: rgba(8, 12, 22, 0.72);
+  border: 1px solid rgba(148, 163, 184, 0.28);
+  border-radius: 999px;
+  padding: 1px 7px;
+  pointer-events: none;
+}
+
+.modal-quests-compact {
+  width: 316px !important;
+  max-width: calc(100vw - 24px) !important;
+  height: auto !important;
+  min-height: 0 !important;
+  max-height: calc(100vh - 110px) !important;
+  padding: 10px 12px !important;
+}
+
+.quest-card-compact {
+  background: rgba(8, 12, 22, 0.56);
+  border: 1px solid rgba(214, 172, 84, 0.36);
+  border-radius: 8px;
+  padding: 9px 10px;
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+}
+
+.quest-history-list {
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+  margin-top: 6px;
+  max-height: 150px;
+  overflow-y: auto;
+}
+
+.quest-history-row {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  font-size: 0.7rem;
+  padding: 4px 7px;
+  border-radius: 5px;
+  background: rgba(8, 12, 22, 0.42);
+  border: 1px solid rgba(148, 163, 184, 0.18);
+  color: #94a3b8;
+}
+
+.quest-history-row.done {
+  color: #4ade80;
+  border-color: rgba(74, 222, 128, 0.28);
 }
 
 .char-stats-strip {
@@ -4276,20 +4420,27 @@ body.in-game .app-main {
 
 .char-slot-actions-bar {
   display: flex;
-  align-items: center;
-  justify-content: space-between;
-  gap: 6px;
-  margin-top: 4px;
-  padding: 5px 8px;
+  flex-direction: column;
+  gap: 5px;
+  margin-top: 6px;
+  padding: 6px 8px;
   background: rgba(8, 12, 22, 0.48);
   border: 1px solid rgba(214, 172, 84, 0.28);
   border-radius: 6px;
 }
 
+.char-slot-actions-row {
+  display: flex;
+  align-items: center;
+  justify-content: flex-end;
+  gap: 6px;
+  flex-wrap: wrap;
+}
+
 /* Mochila Flotante Derecha */
 .modal-bag-compact {
-  width: 348px !important;
-  max-height: calc(100vh - 20px) !important;
+  width: 304px !important;
+  max-height: calc(100vh - 110px) !important;
 }
 
 .bag-filter-pills {
@@ -4493,6 +4644,10 @@ body.in-game .app-main {
 .talent-tree-col.baluarte { border-color: rgba(56, 189, 248, 0.38); }
 
 .talent-tree-head {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 6px;
   font-family: var(--font-pixel);
   font-size: 0.8rem;
   margin-bottom: 6px;
@@ -4503,7 +4658,7 @@ body.in-game .app-main {
   width: 100%;
   display: flex;
   align-items: center;
-  gap: 8px;
+  gap: 7px;
   padding: 5px 6px;
   border-radius: 7px;
   background: rgba(14, 20, 34, 0.56);
@@ -4523,8 +4678,8 @@ body.in-game .app-main {
 }
 
 .talent-node-ico {
-  width: 38px;
-  height: 38px;
+  width: 34px;
+  height: 34px;
   border-radius: 6px;
   background: rgba(6, 9, 16, 0.72);
   border: 1px solid rgba(214, 172, 84, 0.45);
@@ -4540,7 +4695,7 @@ body.in-game .app-main {
 
 .talent-node-name {
   font-family: var(--font-pixel);
-  font-size: 0.72rem;
+  font-size: 0.74rem;
   line-height: 1.15;
   color: #f8fafc;
 }
@@ -4549,6 +4704,10 @@ body.in-game .app-main {
   font-family: var(--font-pixel);
   font-size: 0.66rem;
   color: #fde047;
+  display: flex;
+  align-items: center;
+  gap: 4px;
+  flex-wrap: wrap;
 }
 
 .talent-connector-line {
@@ -4578,167 +4737,115 @@ body.in-game .app-main {
 }
 
 /* =========================================================
-   FORJA RÚNICA INTERACTIVA (RANURA OBJETO + RANURA GEMA)
+   FORJA COMPACTA: ALTAR DE FUNDICIÓN DE 3 CASILLAS (OBJETO + GEMA -> RESULTADO)
    ========================================================= */
-.forge-anvil-workspace {
-  display: grid;
-  grid-template-columns: 270px 1fr 270px;
-  gap: 12px;
-  align-items: stretch;
+.forge-compact-body {
+  display: flex;
+  flex-direction: column;
+  gap: 9px;
 }
 
-.forge-gear-tray,
-.forge-altar-chamber,
-.forge-preview-panel {
-  background: var(--ui-glass-subpanel);
-  border: 1px solid rgba(214, 172, 84, 0.32);
+.forge-altar-compact {
+  background: radial-gradient(circle at 50% 45%, rgba(245, 158, 11, 0.16), rgba(8, 12, 22, 0.56) 76%);
+  border: 1px solid rgba(214, 172, 84, 0.36);
   border-radius: 8px;
-  padding: 10px 12px;
+  padding: 10px 8px;
   display: flex;
   flex-direction: column;
-  gap: 8px;
-}
-
-.forge-tray-grid {
-  display: grid;
-  grid-template-columns: repeat(4, minmax(0, 1fr));
+  align-items: center;
   gap: 6px;
-  max-height: 290px;
-  overflow-y: auto;
-  padding-right: 2px;
 }
 
-.forge-tray-slot {
-  position: relative;
-  height: 52px;
-  border-radius: 6px;
-  background: rgba(8, 12, 20, 0.65);
-  border: 1.5px solid rgba(148, 163, 184, 0.35);
-  display: flex;
-  flex-direction: column;
-  align-items: center;
-  justify-content: center;
-  cursor: pointer;
-  transition: all 0.14s ease;
-}
-
-.forge-tray-slot:hover,
-.forge-tray-slot.selected {
-  border-color: #fde047 !important;
-  background: rgba(45, 36, 16, 0.62);
-  transform: translateY(-1px);
-}
-
-.forge-tray-lbl {
-  font-size: 0.58rem;
-  color: #94a3b8;
-  max-width: 92%;
-  overflow: hidden;
-  text-overflow: ellipsis;
-  white-space: nowrap;
-}
-
-.forge-altar-chamber {
-  align-items: center;
-  justify-content: space-between;
-  background: radial-gradient(circle at 50% 42%, rgba(245, 158, 11, 0.14), rgba(8, 12, 22, 0.52) 72%);
-}
-
-.forge-pedestal-row {
+.forge-three-sockets {
   display: flex;
   align-items: center;
   justify-content: center;
-  gap: 14px;
-  margin: 8px 0;
+  gap: 7px;
   width: 100%;
 }
 
 .forge-drop-socket {
-  width: 86px;
-  height: 86px;
-  border-radius: 10px;
+  width: 78px;
+  height: 82px;
+  border-radius: 8px;
   background: rgba(6, 9, 16, 0.72);
-  border: 2px dashed rgba(214, 172, 84, 0.58);
+  border: 2px dashed rgba(214, 172, 84, 0.52);
   display: flex;
   flex-direction: column;
   align-items: center;
   justify-content: center;
-  gap: 4px;
+  gap: 3px;
   position: relative;
-  cursor: pointer;
   transition: all 0.16s ease;
+  padding: 4px;
 }
 
 .forge-drop-socket.filled {
   border-style: solid;
   border-color: #fbbf24;
-  box-shadow: 0 0 18px rgba(251, 191, 36, 0.25), inset 0 0 12px rgba(251, 191, 36, 0.12);
+  box-shadow: 0 0 14px rgba(251, 191, 36, 0.24), inset 0 0 10px rgba(251, 191, 36, 0.10);
+}
+
+.forge-drop-socket.result-socket {
+  border-color: rgba(74, 222, 128, 0.55);
+  background: radial-gradient(circle at 50% 50%, rgba(34, 197, 94, 0.14), rgba(6, 9, 16, 0.76) 75%);
+}
+
+.forge-drop-socket.result-socket.just-forged {
+  border-color: #4ade80 !important;
+  box-shadow: 0 0 22px rgba(74, 222, 128, 0.65), inset 0 0 12px rgba(74, 222, 128, 0.25) !important;
 }
 
 .forge-drop-socket.drag-over {
   border-color: #4ade80 !important;
-  box-shadow: 0 0 18px rgba(74, 222, 128, 0.55) !important;
-  transform: scale(1.04);
+  box-shadow: 0 0 18px rgba(74, 222, 128, 0.65) !important;
+  transform: scale(1.05);
+}
+
+.forge-socket-clear {
+  position: absolute;
+  top: 2px;
+  left: 3px;
+  width: 15px;
+  height: 15px;
+  padding: 0;
+  border: none;
+  background: rgba(15, 23, 42, 0.85);
+  color: #94a3b8;
+  border-radius: 50%;
+  font-size: 0.6rem;
+  line-height: 15px;
+  cursor: pointer;
+}
+
+.forge-socket-clear:hover {
+  color: #f87171;
 }
 
 .forge-socket-caption {
   font-family: var(--font-pixel);
-  font-size: 0.66rem;
+  font-size: 0.56rem;
   color: #cbd5e1;
   text-align: center;
+  line-height: 1.05;
+  max-width: 100%;
+  word-break: break-word;
 }
 
 .forge-energy-plus {
   font-family: var(--font-pixel);
-  font-size: 1.45rem;
+  font-size: 1.15rem;
   color: #fde047;
-  text-shadow: 0 0 12px rgba(251, 191, 36, 0.8);
-}
-
-.forge-gem-picker {
-  display: grid;
-  grid-template-columns: repeat(4, minmax(0, 1fr));
-  gap: 6px;
-  width: 100%;
-}
-
-.forge-gem-btn {
-  display: flex;
-  flex-direction: column;
-  align-items: center;
-  gap: 3px;
-  padding: 6px 4px;
-  border-radius: 7px;
-  background: rgba(10, 15, 26, 0.68);
-  border: 1px solid rgba(148, 168, 206, 0.30);
-  cursor: pointer;
-  color: #e2e8f0;
-  transition: all 0.14s ease;
-}
-
-.forge-gem-btn.active,
-.forge-gem-btn:hover {
-  border-color: #fde047;
-  background: rgba(48, 36, 14, 0.62);
-}
-
-.forge-gem-btn strong {
-  font-family: var(--font-pixel);
-  font-size: 0.68rem;
-}
-
-.forge-gem-btn span {
-  font-size: 0.62rem;
-  color: #94a3b8;
+  text-shadow: 0 0 10px rgba(251, 191, 36, 0.75);
 }
 
 .forge-stat-diff-box {
   display: flex;
   flex-direction: column;
-  gap: 6px;
-  padding: 8px 10px;
+  gap: 4px;
+  padding: 7px 9px;
   border-radius: 7px;
-  background: rgba(6, 10, 18, 0.58);
+  background: rgba(6, 10, 18, 0.56);
   border: 1px solid rgba(148, 168, 206, 0.22);
 }
 
@@ -4746,7 +4853,7 @@ body.in-game .app-main {
   display: flex;
   align-items: center;
   justify-content: space-between;
-  font-size: 0.78rem;
+  font-size: 0.74rem;
 }
 
 .forge-diff-arrow {
