@@ -643,7 +643,7 @@ export class GameEngine {
         if (Math.hypot(p.x - pt.x, p.y - pt.y) < 38) {
           if (pt.isGuardedIcePortal && this.map.id === 'montanas') {
             const reqFaction = pt.guardFaction || (pt.targetMap === 'aldea_hierro' || pt.targetMap === 'fundicion_hierro' ? 'hierro' : 'alba');
-            const guard = this.map.npcs.find((n) => n.isPortalGuard && !n.fleeing && (!pt.guardFaction || n.faction === reqFaction));
+            const guard = this.map.npcs.find((n) => n.isPortalGuard && !n.dead && !n.fleeing && (!pt.guardFaction || n.faction === reqFaction));
             if (guard && !this.isPlayerAllowedAtFactionPortal(reqFaction)) {
               guard.hostile = true;
               guard.emotion = 'enojo';
@@ -1010,7 +1010,7 @@ export class GameEngine {
     let count = 0;
     for (const ally of this.map.npcs) {
       if (ally === sourceNpc || ally.kind === 'dummy') continue;
-      if (ally.faction && ally.faction === sourceNpc.faction && !ally.fleeing) {
+      if (ally.faction && ally.faction === sourceNpc.faction && !ally.dead && !ally.fleeing) {
         const dist = Math.hypot(ally.x - sourceNpc.x, ally.y - sourceNpc.y);
         if (dist < 520) {
           ally.targetX = sourceNpc.x + (Math.random() - 0.5) * 45;
@@ -1076,6 +1076,23 @@ export class GameEngine {
     for (const npc of this.map.npcs) {
       if (!npc.isAiHero && !npc.isPortalGuard) continue;
 
+      if (npc.dead) {
+        npc.respawnTimer = Math.max(0, (npc.respawnTimer || 0) - dt);
+        if (npc.respawnTimer <= 0) {
+          npc.dead = false;
+          npc.fleeing = false;
+          npc.hostile = false;
+          npc.hp = npc.maxHp || 420;
+          npc.x = npc.homeX ?? npc.x;
+          npc.y = npc.homeY ?? npc.y;
+          npc.vx = 0;
+          npc.vy = 0;
+          npc.emotion = 'neutral';
+          this.addEffect('level_up', npc.x, npc.y, 44, npc.faction === 'hierro' ? '#F97316' : '#38BDF8', 0.45);
+        }
+        continue;
+      }
+
       if (npc.workAnimTimer > 0) npc.workAnimTimer = Math.max(0, npc.workAnimTimer - dt);
       if (npc.attackCd > 0) npc.attackCd = Math.max(0, npc.attackCd - dt);
 
@@ -1086,12 +1103,6 @@ export class GameEngine {
         npc.isCompanion = (mem.companionUntil || 0) > nowMs && !npc.hostile;
       }
 
-      // A) Huida si la vida baja de 25%
-      if ((npc.hp || npc.maxHp) < (npc.maxHp || 400) * 0.25) {
-        npc.fleeing = true;
-        npc.hostile = false;
-        npc.emotion = 'ayuda';
-      }
       if (npc.fleeing) {
         const fire = this.map.campfires?.[0] || { x: npc.homeX || 800, y: npc.homeY || 690 };
         const dx = fire.x - npc.x;
@@ -1175,7 +1186,7 @@ export class GameEngine {
         let nearestRivalNpc = null;
         let rivalDist = 285;
         for (const other of this.map.npcs) {
-          if (other === npc || (!other.isPortalGuard && !other.isAiHero) || other.fleeing) continue;
+          if (other === npc || (!other.isPortalGuard && !other.isAiHero) || other.dead || other.fleeing) continue;
           if (other.faction && other.faction !== npc.faction) {
             const d = Math.hypot(other.x - npc.x, other.y - npc.y);
             if (d < rivalDist) {
@@ -1203,7 +1214,7 @@ export class GameEngine {
               npc.workAnimTimer = 0.35;
               const rawDmg = npc.atk || 36;
               const effDmg = Math.max(12, Math.round(rawDmg - (nearestRivalNpc.def || 16) * 0.35));
-              nearestRivalNpc.hp = Math.max(15, (nearestRivalNpc.hp || nearestRivalNpc.maxHp || 420) - effDmg);
+              nearestRivalNpc.hp = Math.max(0, (nearestRivalNpc.hp ?? nearestRivalNpc.maxHp ?? 420) - effDmg);
               nearestRivalNpc.hitFlash = 0.22;
               const hitAng = Math.atan2(dy, dx);
               this.addEffect(
@@ -1221,11 +1232,15 @@ export class GameEngine {
                 `-${effDmg}`,
                 npc.faction === 'hierro' ? '#F97316' : '#38BDF8'
               );
-              if (nearestRivalNpc.hp < (nearestRivalNpc.maxHp || 420) * 0.25) {
-                nearestRivalNpc.fleeing = true;
+              if (nearestRivalNpc.hp <= 0) {
+                nearestRivalNpc.dead = true;
+                nearestRivalNpc.respawnTimer = 10;
                 nearestRivalNpc.hostile = false;
-                nearestRivalNpc.emotion = 'ayuda';
-                this.addFloatingText(nearestRivalNpc.x, nearestRivalNpc.y - 34, '¡Retirada táctica!', '#FDE047');
+                nearestRivalNpc.fleeing = false;
+                nearestRivalNpc.vx = 0;
+                nearestRivalNpc.vy = 0;
+                this.addEffect('slash', nearestRivalNpc.x, nearestRivalNpc.y, 38, '#EF4444', 0.35);
+                this.addFloatingText(nearestRivalNpc.x, nearestRivalNpc.y - 34, '¡Derrotado!', '#F87171');
               }
             }
           }
@@ -1700,14 +1715,14 @@ export class GameEngine {
             if (q.dummyHits >= 3) this.completeQuest(2);
           }
         }
-      } else if ((dummy.isAiHero || dummy.isPortalGuard) && !dummy.isCompanion && !dummy.fleeing && (!hasNearbyMonster || dummy.hostile)) {
+      } else if ((dummy.isAiHero || dummy.isPortalGuard) && !dummy.isCompanion && !dummy.dead && !dummy.fleeing && (!hasNearbyMonster || dummy.hostile)) {
         if (Math.hypot(dummy.x - x, dummy.y - y) <= radius + (dummy.radius || 18)) {
           const effDmg = Math.max(8, Math.round(dmg * 0.42));
-          dummy.hp = Math.max(15, (dummy.hp || dummy.maxHp || 400) - effDmg);
+          dummy.hp = Math.max(0, (dummy.hp ?? dummy.maxHp ?? 400) - effDmg);
           dummy.hitFlash = 0.25;
           sfx.playHit();
           this.addFloatingText(dummy.x, dummy.y - 26, `-${effDmg}`, '#F87171');
-          if (!dummy.hostile) {
+          if (!dummy.hostile && dummy.hp > 0) {
             dummy.hostile = true;
             dummy.emotion = 'enojo';
             this.callFactionReinforcements(dummy);
@@ -1715,11 +1730,14 @@ export class GameEngine {
               spreadFactionGossip(dummy.aiId, dummy.faction, `${this.player.name} atacó a ${dummy.shortName || dummy.name}.`, -15);
             }
           }
-          if (dummy.hp < (dummy.maxHp || 400) * 0.25) {
-            dummy.fleeing = true;
+          if (dummy.hp <= 0) {
+            dummy.dead = true;
+            dummy.respawnTimer = 10;
             dummy.hostile = false;
-            dummy.emotion = 'ayuda';
-            this.addFloatingText(dummy.x, dummy.y - 34, '¡Me retiro a curarme!', '#FDE047');
+            dummy.fleeing = false;
+            dummy.vx = 0;
+            dummy.vy = 0;
+            this.addFloatingText(dummy.x, dummy.y - 34, '¡Derrotado!', '#F87171');
             // Disputa de territorio: si el jugador vence al defensor del bando contrario, disputa la bandera de la zona
             if (dummy.faction && dummy.faction !== this.player.faction) {
               const st = getAiState();
@@ -2161,7 +2179,7 @@ export class GameEngine {
   getNearestInteractable() {
     const p = this.player;
     for (const npc of this.map.npcs) {
-      if (npc.kind === 'dummy' || (npc.kind.startsWith('guardia') && !npc.isAiHero && !npc.isPortalGuard)) continue;
+      if (npc.dead || npc.kind === 'dummy' || (npc.kind.startsWith('guardia') && !npc.isAiHero && !npc.isPortalGuard)) continue;
       if (Math.hypot(npc.x - p.x, npc.y - p.y) < 74) {
         return { type: 'npc', target: npc, label: `Hablar con ${npc.shortName || npc.name} (E)` };
       }

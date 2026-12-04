@@ -546,6 +546,20 @@ export function drawGroundDrop(ctx, drop, time) {
 export function drawNpc(ctx, npc, time) {
   const x = Math.round(npc.x);
   const y = Math.round(npc.y);
+  if (npc.dead) {
+    drawShadow(ctx, x, y + 12, 11, 4);
+    px(ctx, x - 6, y - 6, 12, 14, '#0D0A14');
+    px(ctx, x - 4, y - 4, 8, 10, '#475569');
+    px(ctx, x - 2, y - 2, 4, 6, '#94A3B8');
+    const sec = Math.max(1, Math.ceil(npc.respawnTimer || 0));
+    ctx.font = 'bold 9px "Pixelify Sans", monospace';
+    ctx.textAlign = 'center';
+    ctx.fillStyle = '#0D0A14';
+    ctx.fillText(`${sec}s`, x + 1, y - 9);
+    ctx.fillStyle = '#FDE047';
+    ctx.fillText(`${sec}s`, x, y - 10);
+    return;
+  }
   const footY = y + 15;
   drawShadow(ctx, x, footY, 13, 6);
 
