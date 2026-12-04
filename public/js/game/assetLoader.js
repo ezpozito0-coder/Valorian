@@ -72,7 +72,7 @@ export const ASSET_MANIFEST = {
   npc_mercader: { path: './assets/npc_mercader.png', grid3x5: true },
   npc_guardia_alba: { path: './assets/npc_guardia_alba.png', grid3x5: true },
   npc_guardia_hierro: { path: './assets/npc_guardia_hierro.png', grid3x5: true },
-  prop_muneco: { path: './assets/prop_muneco.png', floodFill: true },
+  prop_muneco: { path: './assets/prop_muneco.png', floodFill: false, grid3x5: true },
 
   // Los 4 Héroes Principales con IA en Cuadrícula 3x5 (Frente, Perfil, Espalda x 5 acciones)
   ai_lyra_alba: { path: './assets/ai_lyra_alba.png', grid3x5: true },
@@ -80,13 +80,13 @@ export const ASSET_MANIFEST = {
   ai_grommash_hierro: { path: './assets/ai_grommash_hierro.png', grid3x5: true },
   ai_zuljinra_hierro: { path: './assets/ai_zuljinra_hierro.png', grid3x5: true },
 
-  // Enemigos Comunes y Regionales en Spritesheets de 4 Cuadros (10)
-  enemigo_lobo: { path: './assets/enemigo_lobo.png', floodFill: true },
+  // Enemigos Comunes y Regionales (3x5 RGBA sin bordes blancos)
+  enemigo_lobo: { path: './assets/enemigo_lobo.png', floodFill: false, grid3x5: true },
   enemigo_lobo_invernal: { path: './assets/enemigo_lobo_invernal.png', floodFill: false },
-  enemigo_trasgo: { path: './assets/enemigo_trasgo.png', floodFill: true },
-  enemigo_esqueleto: { path: './assets/enemigo_esqueleto.png', floodFill: true },
+  enemigo_trasgo: { path: './assets/enemigo_trasgo.png', floodFill: false, grid3x5: true },
+  enemigo_esqueleto: { path: './assets/enemigo_esqueleto.png', floodFill: false, grid3x5: true },
   enemigo_caballero_vacio: { path: './assets/enemigo_caballero_vacio.png', floodFill: false },
-  enemigo_elemental: { path: './assets/enemigo_elemental.png', floodFill: true },
+  enemigo_elemental: { path: './assets/enemigo_elemental.png', floodFill: false, grid3x5: true },
   enemigo_golem_hielo: { path: './assets/enemigo_golem_hielo.png', floodFill: false },
   enemigo_mago_sombrio: { path: './assets/enemigo_mago_sombrio.png', floodFill: false },
   enemigo_nomada: { path: './assets/enemigo_nomada.png', floodFill: false },
