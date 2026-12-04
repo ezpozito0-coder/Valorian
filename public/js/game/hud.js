@@ -1127,7 +1127,7 @@ export function renderCharacterModal(engine, activeTab, { onToast, onSave, onOpe
 
       row.innerHTML = `
         <div class="talent-node-ico" style="border-color:${lvl > 0 ? tColor : 'rgba(148,163,184,0.35)'}">
-          ${pixelIcon(node.icon, 24)}
+          ${pixelIcon(node.id, 26)}
         </div>
         <div class="talent-node-meta">
           <div class="talent-node-name">${node.name}</div>

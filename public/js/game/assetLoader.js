@@ -224,6 +224,24 @@ export const ASSET_MANIFEST = {
   icon_star_medal: { path: './assets/icons/icon_star_medal.png', floodFill: false },
   icon_chest_gold: { path: './assets/icons/icon_chest_gold.png', floodFill: false },
 
+  // Iconos dedicados de Habilidades y Talentos (Nano Banana RGBA)
+  skill_guerrero_0: { path: './assets/icons/skill_guerrero_0.png', floodFill: false },
+  skill_corte_pesado: { path: './assets/icons/skill_corte_pesado.png', floodFill: false },
+  skill_grito_escudo: { path: './assets/icons/skill_grito_escudo.png', floodFill: false },
+  skill_embestida: { path: './assets/icons/skill_embestida.png', floodFill: false },
+  skill_mago_0: { path: './assets/icons/skill_mago_0.png', floodFill: false },
+  skill_bola_fuego: { path: './assets/icons/skill_bola_fuego.png', floodFill: false },
+  skill_escarcha: { path: './assets/icons/skill_escarcha.png', floodFill: false },
+  skill_destello: { path: './assets/icons/skill_destello.png', floodFill: false },
+  skill_arquero_0: { path: './assets/icons/skill_arquero_0.png', floodFill: false },
+  skill_flecha_rapida: { path: './assets/icons/skill_flecha_rapida.png', floodFill: false },
+  skill_trampa_raices: { path: './assets/icons/skill_trampa_raices.png', floodFill: false },
+  skill_lluvia_flechas: { path: './assets/icons/skill_lluvia_flechas.png', floodFill: false },
+  talent_fuerza_bruta: { path: './assets/icons/talent_fuerza_bruta.png', floodFill: false },
+  talent_impetu: { path: './assets/icons/talent_impetu.png', floodFill: false },
+  talent_golpe_letal: { path: './assets/icons/talent_golpe_letal.png', floodFill: false },
+  talent_determinacion: { path: './assets/icons/talent_determinacion.png', floodFill: false },
+
   // Hoja 4x4 (16 iconos/sprites 16-bit Nano Banana sobre fondo magenta #FF00FF): Emociones, Herramientas, Disfraces y Portal de Hielo
   ai_systems_sheet: { path: './assets/ai_systems_sheet.png', floodFill: false, magentaKey: true },
 
@@ -484,34 +502,40 @@ export const MAP_SHEET_ATLAS = {
 // Mapeo directo de claves de habilidades, equipo, objetos, talentos y HUD a iconos 32x32 individuales
 export const ICON_ASSET_MAP = {
   // Clases y habilidades de Guerrero
-  guerrero: 'icon_sword',
-  guerrero_0: 'icon_sword',
-  guerrero_1: 'icon_fury_strike',
-  corte_pesado: 'icon_fury_strike',
-  guerrero_2: 'icon_shield',
-  grito_escudo: 'icon_shield',
-  guerrero_3: 'icon_charge',
-  embestida: 'icon_charge',
+  guerrero: 'skill_guerrero_0',
+  guerrero_0: 'skill_guerrero_0',
+  guerrero_1: 'skill_corte_pesado',
+  corte_pesado: 'skill_corte_pesado',
+  guerrero_2: 'skill_grito_escudo',
+  grito_escudo: 'skill_grito_escudo',
+  guerrero_3: 'skill_embestida',
+  embestida: 'skill_embestida',
 
   // Clases y habilidades de Mago
-  mago: 'icon_staff',
-  mago_0: 'icon_staff',
-  mago_1: 'icon_fireball',
-  bola_fuego: 'icon_fireball',
-  mago_2: 'icon_frost',
-  escarcha: 'icon_frost',
-  mago_3: 'icon_blink',
-  destello: 'icon_blink',
+  mago: 'skill_mago_0',
+  mago_0: 'skill_mago_0',
+  mago_1: 'skill_bola_fuego',
+  bola_fuego: 'skill_bola_fuego',
+  mago_2: 'skill_escarcha',
+  escarcha: 'skill_escarcha',
+  mago_3: 'skill_destello',
+  destello: 'skill_destello',
 
   // Clases y habilidades de Arquero
-  arquero: 'icon_bow',
-  arquero_0: 'icon_bow',
-  arquero_1: 'icon_quick_arrow',
-  flecha_rapida: 'icon_quick_arrow',
-  arquero_2: 'icon_root_trap',
-  trampa_raices: 'icon_root_trap',
-  arquero_3: 'icon_arrow_rain',
-  lluvia_flechas: 'icon_arrow_rain',
+  arquero: 'skill_arquero_0',
+  arquero_0: 'skill_arquero_0',
+  arquero_1: 'skill_flecha_rapida',
+  flecha_rapida: 'skill_flecha_rapida',
+  arquero_2: 'skill_trampa_raices',
+  trampa_raices: 'skill_trampa_raices',
+  arquero_3: 'skill_lluvia_flechas',
+  lluvia_flechas: 'skill_lluvia_flechas',
+
+  // Talentos pasivos
+  fuerza_bruta: 'talent_fuerza_bruta',
+  impetu: 'talent_impetu',
+  golpe_letal: 'talent_golpe_letal',
+  determinacion: 'talent_determinacion',
 
   // Consumibles, gemas y materiales
   pocion_vida: 'icon_potion_hp',
