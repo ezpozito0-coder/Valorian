@@ -5361,6 +5361,155 @@ body.in-game .app-main {
   }
 }
 
+@media (max-width: 920px), (max-height: 520px), (pointer: coarse) {
+  .hud-hero-card {
+    min-width: 160px !important;
+    max-width: 192px !important;
+    padding: 4px 7px !important;
+    gap: 6px !important;
+  }
+  .hud-class-emblem {
+    width: 38px !important;
+    height: 38px !important;
+  }
+  #hud-hero-portrait {
+    width: 34px !important;
+    height: 34px !important;
+  }
+  .hud-pet-card {
+    max-width: 174px !important;
+    padding: 3px 6px !important;
+  }
+  .hud-quest-strip {
+    top: calc(max(6px, env(safe-area-inset-top)) + 96px) !important;
+    max-width: 185px !important;
+    font-size: 0.66rem !important;
+    padding: 3px 8px !important;
+  }
+  .hud-right {
+    gap: 5px !important;
+    align-items: flex-start !important;
+  }
+  .hud-clock-badge {
+    padding: 3px 7px !important;
+    font-size: 0.7rem !important;
+  }
+  .hud-top-mini-btns .hud-sq-btn {
+    width: 28px !important;
+    height: 28px !important;
+  }
+  .minimap-round-shell {
+    width: 82px !important;
+    height: 82px !important;
+    padding: 2px !important;
+  }
+  #minimap-canvas {
+    width: 76px !important;
+    height: 76px !important;
+    border-radius: 50% !important;
+  }
+  .minimap-round-shell .minimap-zoom-btn {
+    bottom: -3px !important;
+    right: 0 !important;
+    font-size: 0.58rem !important;
+    padding: 0 5px !important;
+  }
+  .dock-key-hint {
+    display: none !important;
+  }
+  .hud-side-dock.vertical-dock {
+    grid-template-columns: repeat(2, 32px) !important;
+    gap: 5px !important;
+    top: calc(max(6px, env(safe-area-inset-top)) + 90px) !important;
+    right: max(8px, env(safe-area-inset-right)) !important;
+  }
+  .hud-side-dock.vertical-dock .hud-sq-btn {
+    width: 32px !important;
+    height: 32px !important;
+  }
+  .hud-side-dock.vertical-dock .dock-badge {
+    font-size: 0.52rem !important;
+    padding: 0 3px !important;
+  }
+  .touch-controls {
+    left: max(10px, env(safe-area-inset-left)) !important;
+    right: max(10px, env(safe-area-inset-right)) !important;
+    bottom: max(10px, env(safe-area-inset-bottom)) !important;
+  }
+  .joystick-zone {
+    width: 96px !important;
+    height: 96px !important;
+  }
+  .joystick-base {
+    width: 82px !important;
+    height: 82px !important;
+  }
+  .joystick-thumb {
+    width: 34px !important;
+    height: 34px !important;
+  }
+  .combat-pad {
+    position: relative !important;
+    grid-template-columns: repeat(2, 50px) !important;
+    grid-template-rows: repeat(2, 50px) !important;
+    gap: 6px !important;
+  }
+  #btn-touch-stealth {
+    position: absolute !important;
+    left: -48px !important;
+    bottom: 4px !important;
+    width: 42px !important;
+    min-width: 42px !important;
+    height: 42px !important;
+    padding: 2px !important;
+    font-size: 0.6rem !important;
+  }
+  #btn-touch-stealth .skill-name {
+    display: block !important;
+    font-size: 0.58rem !important;
+    line-height: 1 !important;
+  }
+  .hud-chat-panel {
+    bottom: max(6px, env(safe-area-inset-bottom)) !important;
+    width: min(260px, calc(100vw - 290px)) !important;
+    padding: 3px 5px !important;
+    gap: 2px !important;
+  }
+  .hud-chat-title {
+    font-size: 0.58rem !important;
+  }
+  .hud-chat-log {
+    height: 28px !important;
+    font-size: 0.6rem !important;
+    line-height: 1.15 !important;
+  }
+  .hud-chat-input {
+    font-size: 0.62rem !important;
+    padding: 2px 5px !important;
+    height: 22px !important;
+  }
+  .hud-chat-send {
+    font-size: 0.6rem !important;
+    padding: 2px 7px !important;
+    height: 22px !important;
+  }
+  .interact-prompt {
+    bottom: 102px !important;
+    padding: 6px 14px !important;
+    font-size: 0.78rem !important;
+  }
+}
+
+@media (max-width: 560px) and (orientation: portrait) {
+  .hud-chat-panel {
+    width: min(250px, calc(100vw - 20px)) !important;
+    bottom: 118px !important;
+  }
+  .interact-prompt {
+    bottom: 205px !important;
+  }
+}
+
 /* =========================================================
    CURSOR PROPIO RPG 16-BIT REDISEÑADO
    ========================================================= */
