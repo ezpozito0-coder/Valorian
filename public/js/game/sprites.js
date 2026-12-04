@@ -148,17 +148,6 @@ export function drawHero(ctx, p, time) {
   // Aura visual unificada por puntaje de equipo y mejora (Calidad Normal..Legendario + Grado +1..+12)
   const gearAuraInfo = computeGearAuraScore(p);
   const weaponAuraInfo = computeWeaponAuraScore(p);
-  if (gearAuraInfo.tier.level >= 4) {
-    const isMythic = gearAuraInfo.tier.level >= 5;
-    const auraSheet = getAsset('fx_aura_legendaria');
-    if (auraSheet) {
-      const frameIndex = Math.floor(time * (isMythic ? 10 : 7)) % 4;
-      drawFootAnchoredSprite(ctx, auraSheet, x, y + 18, isMythic ? 64 : 52, {
-        frameIndex,
-        alpha: isMythic ? 0.85 : 0.6
-      });
-    }
-  }
 
   if (p.speedBuffTimer > 0 || p.mounted) {
     const speedAuraSheet = getAsset('fx_halo_calido');
