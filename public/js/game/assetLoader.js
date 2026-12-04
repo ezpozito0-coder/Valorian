@@ -82,7 +82,7 @@ export const ASSET_MANIFEST = {
 
   // Enemigos Comunes y Regionales (3x5 RGBA sin bordes blancos)
   enemigo_lobo: { path: './assets/enemigo_lobo.png', floodFill: false, grid3x5: true },
-  enemigo_lobo_invernal: { path: './assets/enemigo_lobo_invernal.png', floodFill: false },
+  enemigo_lobo_invernal: { path: './assets/enemigo_lobo_invernal.png', floodFill: false, grid3x5: true },
   enemigo_trasgo: { path: './assets/enemigo_trasgo.png', floodFill: false, grid3x5: true },
   enemigo_esqueleto: { path: './assets/enemigo_esqueleto.png', floodFill: false, grid3x5: true },
   enemigo_caballero_vacio: { path: './assets/enemigo_caballero_vacio.png', floodFill: false },
