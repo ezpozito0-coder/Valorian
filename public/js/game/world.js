@@ -476,33 +476,60 @@ export function buildMapInstance(mapId, { faction = 'alba', defeatedBosses = [],
       { x: 956, y: 320, w: 68, h: 36 }
     );
   } else if (mapId === 'montanas') {
-    base.safeBoxes.push({ x: 450, y: 970, w: 700, h: 290 });
-    base.buildings.push({
-      id: 'refugio',
-      label: 'REFUGIO',
-      x: 470,
-      y: 1010,
-      w: 150,
-      h: 95,
-      wallColor: '#CBD5E1',
-      roofColor: '#0369A1',
-      roofHighlight: '#BAE6FD',
-      chimney: true
-    });
-    base.campfires.push({ x: 700, y: 1090, radius: 80 });
+    base.safeBoxes.push({ x: 420, y: 960, w: 820, h: 300 });
+    base.buildings.push(
+      {
+        id: 'refugio',
+        label: 'REFUGIO DEL ALBA',
+        x: 470,
+        y: 1010,
+        w: 150,
+        h: 95,
+        wallColor: '#CBD5E1',
+        roofColor: '#0369A1',
+        roofHighlight: '#BAE6FD',
+        chimney: true
+      },
+      {
+        id: 'taberna',
+        label: 'CAMPAMENTO HIERRO',
+        x: 1010,
+        y: 1005,
+        w: 168,
+        h: 108,
+        isHierro: true,
+        wallColor: '#78716C',
+        roofColor: '#9E2A2B',
+        roofHighlight: '#C97A32',
+        chimney: true
+      }
+    );
+    base.campfires.push(
+      { x: 690, y: 1090, radius: 80 },
+      { x: 930, y: 1090, radius: 80 }
+    );
 
     // Lago congelado resbaladizo
     base.iceZones.push({ x: 280, y: 420, w: 1040, h: 310 });
 
     base.trees.push(
       { x: 220, y: 960, style: 'snow_pine' },
-      { x: 1180, y: 960, style: 'snow_pine' },
+      { x: 1275, y: 965, style: 'snow_pine' },
       { x: 1320, y: 810, style: 'snow_pine' }, // pino ocultando Cofre 5
       { x: 190, y: 540, style: 'snow_pine' },
       { x: 1410, y: 540, style: 'snow_pine' }
     );
 
     base.props.push(
+      { kind: 'banner_alba', x: 455, y: 1095 },
+      { kind: 'banner_alba', x: 635, y: 1095 },
+      { kind: 'torch', x: 645, y: 1030 },
+      { kind: 'banner_hierro', x: 990, y: 1095 },
+      { kind: 'banner_hierro', x: 1195, y: 1095 },
+      { kind: 'torch', x: 970, y: 1030 },
+      { kind: 'torch', x: 1195, y: 1030 },
+      { kind: 'anvil', x: 1145, y: 1125 },
+      { kind: 'barrel', x: 1010, y: 1125 },
       { kind: 'ice_crystal', x: 350, y: 780 },
       { kind: 'ice_crystal', x: 1250, y: 380 },
       { kind: 'ice_crystal', x: 360, y: 370 }
