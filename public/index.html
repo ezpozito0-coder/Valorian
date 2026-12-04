@@ -21,7 +21,7 @@
   <link rel="preconnect" href="https://fonts.googleapis.com" />
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
   <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=Pixelify+Sans:wght@600;700&display=swap" rel="stylesheet" />
-  <link rel="stylesheet" href="./css/styles.css?v=74" />
+  <link rel="stylesheet" href="./css/styles.css?v=75" />
 </head>
 <body>
   <!-- Barra superior metálica para pantallas fuera del mapa -->
@@ -298,8 +298,9 @@
             <span class="skill-key">ESP</span><span class="skill-icon" id="ico-skill-0"></span>
             <span class="skill-name">Atacar</span><span class="skill-cd" id="cd-skill-0"></span>
           </button>
-          <button type="button" id="btn-touch-stealth" class="skill-btn" style="min-width:52px;height:44px;font-size:10px;" title="Sigilo / Esconderse (Tecla X)">
+          <button type="button" id="btn-touch-stealth" class="skill-btn skill-stealth" title="Sigilo / Esconderse (Tecla X)" aria-label="Sigilo">
             <span class="skill-key">X</span>
+            <span class="skill-icon" id="ico-skill-stealth"></span>
             <span class="skill-name">Sigilo</span>
           </button>
         </div>
@@ -635,7 +636,7 @@
   <script>
     // Purga automática de cachés antiguas sin provocar doble recarga tras iniciar el juego
     (function () {
-      var CURRENT_VER = 'cronicas-fractura-v74';
+      var CURRENT_VER = 'cronicas-fractura-v75';
       try {
         var storedVer = localStorage.getItem('valoria_app_ver');
         if (storedVer !== CURRENT_VER) {
@@ -651,7 +652,7 @@
       } catch (e) {}
     })();
   </script>
-  <script type="module" src="./js/app.js?v=74"></script>
-  <script src="./js/wow-actionbar.js?v=74"></script>
+  <script type="module" src="./js/app.js?v=75"></script>
+  <script src="./js/wow-actionbar.js?v=75"></script>
 </body>
 </html>

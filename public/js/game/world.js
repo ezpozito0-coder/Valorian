@@ -453,7 +453,7 @@ export function buildMapInstance(mapId, { faction = 'alba', defeatedBosses = [],
 
     base.portals.push(
       { id: 'back_cueva', x: 800, y: 1225, targetMap: 'cueva', targetX: 800, targetY: 190, label: 'Cueva del Vacío', color: '#9333EA', reqLevel: 1 },
-      { id: 'to_montanas', x: 800, y: 105, targetMap: 'montanas', targetX: 800, targetY: 1140, label: 'Montañas Heladas', color: '#38BDF8', reqLevel: 50, reqBoss: 'ignis' }
+      { id: 'to_montanas', x: 800, y: 105, targetMap: 'montanas', targetX: 225, targetY: 1135, label: 'Montañas Heladas', color: '#38BDF8', reqLevel: 50, reqBoss: 'ignis' }
     );
     addTerrainZone('lava', 200, 430, 192, 120, 'trans_arena_lava');
     addTerrainZone('lava', 1200, 430, 192, 120, 'trans_arena_lava');
@@ -566,7 +566,7 @@ export function buildMapInstance(mapId, { faction = 'alba', defeatedBosses = [],
     }
 
     base.portals.push(
-      { id: 'back_desierto', x: 800, y: 1225, targetMap: 'desierto', targetX: 800, targetY: 190, label: 'Desierto de Ceniza', color: '#EA580C', reqLevel: 30 },
+      { id: 'back_desierto', x: 225, y: 1185, targetMap: 'desierto', targetX: 800, targetY: 190, label: 'Desierto de Ceniza', color: '#EA580C', reqLevel: 30 },
       { id: 'to_fortaleza', x: 800, y: 105, targetMap: 'fortaleza', targetX: 800, targetY: 1140, label: 'Fortaleza del Vacío', color: '#A855F7', reqLevel: 70, reqBoss: 'boreas' }
     );
     addTerrainZone('lava', 1190, 240, 168, 108, 'trans_nieve_lava');
@@ -872,20 +872,20 @@ export function buildMapInstance(mapId, { faction = 'alba', defeatedBosses = [],
           x: 800,
           y: 110,
           targetMap: 'montanas',
-          targetX: 920,
-          targetY: 900,
+          targetX: 1410,
+          targetY: 1135,
           label: 'Montañas Heladas (Frontera de Hielo)',
           color: '#38BDF8',
           reqLevel: 1
         }
       );
     } else if (mapId === 'montanas') {
-      // En el Mapa de Hielo se eliminó el portal directo hacia Villa Alba; únicamente conecta al sur con el Desierto de Ceniza,
-      // al oriente con el Cañón de la Fundición (ruta hacia las Estepas de Sangre y Bastión de Hierro) y al norte con la Fortaleza del Vacío.
+      // En el Mapa de Hielo se eliminó el portal directo hacia Villa Alba; únicamente conecta en el campamento del Alba con el Desierto de Ceniza,
+      // en el campamento de Hierro con el Cañón de la Fundición y al norte con la Fortaleza del Vacío.
       base.portals.push({
         id: 'portal_cruce_hierro',
-        x: 1380,
-        y: 170,
+        x: 1410,
+        y: 1185,
         targetMap: 'fundicion_hierro',
         targetX: 800,
         targetY: 200,
@@ -895,7 +895,7 @@ export function buildMapInstance(mapId, { faction = 'alba', defeatedBosses = [],
         guardFaction: 'hierro',
         isGuardedIcePortal: true
       });
-      // Guardias permanentes de ambos bandos en la frontera del Mapa de Hielo (patrullando a distancia de choque en x=745 vs x=855)
+      // Guardias permanentes de ambos bandos custodiando el portal de su respectivo campamento
       base.npcs.push(
         {
           id: 'guard_portal_1',
@@ -903,10 +903,10 @@ export function buildMapInstance(mapId, { faction = 'alba', defeatedBosses = [],
           name: 'Centinela del Portal (Alba)',
           faction: 'alba',
           isPortalGuard: true,
-          x: 745,
-          y: 845,
-          homeX: 745,
-          homeY: 845,
+          x: 280,
+          y: 1165,
+          homeX: 280,
+          homeY: 1165,
           hp: 420,
           maxHp: 420,
           atk: 36,
@@ -922,10 +922,10 @@ export function buildMapInstance(mapId, { faction = 'alba', defeatedBosses = [],
           name: 'Centinela del Portal (Hierro)',
           faction: 'hierro',
           isPortalGuard: true,
-          x: 855,
-          y: 845,
-          homeX: 855,
-          homeY: 845,
+          x: 1350,
+          y: 1165,
+          homeX: 1350,
+          homeY: 1165,
           hp: 420,
           maxHp: 420,
           atk: 36,

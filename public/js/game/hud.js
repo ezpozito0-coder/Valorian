@@ -137,6 +137,22 @@ function ensureStaticHudIcons() {
     const el = document.getElementById(id);
     if (el) el.innerHTML = pixelIcon(key, size);
   }
+  const stealthIco = document.getElementById('ico-skill-stealth');
+  if (stealthIco) {
+    stealthIco.innerHTML = `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 16 16" width="28" height="28" shape-rendering="crispEdges" class="pixel-icon-svg">
+      <rect x="5" y="1" width="6" height="2" fill="#4c1d95"/>
+      <rect x="4" y="3" width="8" height="2" fill="#6d28d9"/>
+      <rect x="3" y="5" width="10" height="4" fill="#312e81"/>
+      <rect x="5" y="5" width="6" height="3" fill="#0f172a"/>
+      <rect x="5" y="6" width="2" height="1" fill="#38bdf8"/>
+      <rect x="9" y="6" width="2" height="1" fill="#38bdf8"/>
+      <rect x="2" y="9" width="12" height="4" fill="#1e1b4b"/>
+      <rect x="4" y="9" width="8" height="5" fill="#4c1d95"/>
+      <rect x="6" y="11" width="4" height="2" fill="#a78bfa"/>
+      <rect x="1" y="12" width="3" height="2" fill="#0f172a" opacity="0.65"/>
+      <rect x="12" y="12" width="3" height="2" fill="#0f172a" opacity="0.65"/>
+    </svg>`;
+  }
   staticHudIconsMounted = true;
 }
 

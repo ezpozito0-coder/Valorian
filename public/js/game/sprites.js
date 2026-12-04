@@ -646,27 +646,8 @@ export function drawNpc(ctx, npc, time) {
     ctx.fillStyle = npc.hostile ? '#FCA5A5' : npc.isCompanion ? '#4ADE80' : '#FDE047';
     ctx.fillText(titleStr, x, y - 43);
 
-    // Burbuja de Emoción 16-bit (Nano Banana) sobre la cabeza
-    const emoKey = npc.hostile
-      ? 'enojo'
-      : npc.fleeing
-      ? 'ayuda'
-      : npc.isCompanion
-      ? 'siguiendo'
-      : npc.emotion === 'trabajo'
-      ? (npc.goal === 'talar' ? 'talar' : npc.goal === 'minar' ? 'minar' : 'reparar')
-      : (npc.emotion || 'feliz');
-    const floatY = Math.round(Math.sin(time * 4.5 + x * 0.1) * 2);
-    const bx = x;
-    const by = y - 61 + floatY;
-    // Fondo circular pixel art para el icono de emoción
-    px(ctx, bx - 11, by - 11, 22, 22, '#0D0A14');
-    px(ctx, bx - 10, by - 10, 20, 20, 'rgba(15, 23, 42, 0.92)');
-    if (!drawAiSystemIcon(ctx, emoKey, bx, by, 18)) {
-      px(ctx, bx - 4, by - 4, 8, 8, barColor);
-    }
     if (npc.chatBubble && npc.chatBubble.timer > 0) {
-      drawSpeechBubble(ctx, x, by - 14, npc.chatBubble.text, npc.chatBubble.timer, true);
+      drawSpeechBubble(ctx, x, y - 56, npc.chatBubble.text, npc.chatBubble.timer, true);
     }
     return;
   }
