@@ -1760,110 +1760,208 @@ export function drawWeatherOverlay(ctx, map, vw, vh, time, camX = 0, camY = 0) {
 }
 
 /**
- * Dibuja el Minimapa real del mapa actual en la esquina superior derecha.
- * Colores: Jugador (blanco), Aliados (amarillo), Enemigos (rojo), Cofres (dorado), Portales (azul).
+ * Minimapa Táctico 2.0:
+ * - Soporta modo Radar Cercano (zoom 2x centrado en el jugador) y Zona Completa (1x).
+ * - Fondo semitransparente con rejilla táctica, rectángulo de cámara, portales romboidales,
+ *   jefes pulsantes, cofres, mercaderes/aliados y cono direccional del héroe.
  */
-export function drawMinimap(mmCanvas, map, player) {
+export function drawMinimap(mmCanvas, map, player, opts = {}) {
   if (!mmCanvas || !map || !player) return;
   const ctx = mmCanvas.getContext('2d');
   const w = mmCanvas.width;
   const h = mmCanvas.height;
-  const sx = w / map.width;
-  const sy = h / map.height;
+  const zoom = opts.zoom && opts.zoom > 1.05 ? opts.zoom : 1;
+  const t = opts.elapsed || 0;
+
+  // Región del mapa visible en el minimapa según el nivel de zoom
+  const viewW = map.width / zoom;
+  const viewH = map.height / zoom;
+  const viewX = zoom > 1
+    ? Math.max(0, Math.min(map.width - viewW, player.x - viewW / 2))
+    : 0;
+  const viewY = zoom > 1
+    ? Math.max(0, Math.min(map.height - viewH, player.y - viewH / 2))
+    : 0;
+
+  const sx = w / viewW;
+  const sy = h / viewH;
+  const toX = (wx) => (wx - viewX) * sx;
+  const toY = (wy) => (wy - viewY) * sy;
 
   ctx.clearRect(0, 0, w, h);
+
+  // Fondo táctico traslúcido acorde al bioma
   ctx.fillStyle =
-    map.id === 'aldea' ? '#244C26' :
-    map.id === 'aldea_hierro' || map.id === 'estepas_hierro' ? '#451A03' :
-    map.id === 'fundicion_hierro' ? '#573625' :
-    map.id === 'bosque' ? '#1E3E29' :
-    map.id === 'cueva' ? '#1A1326' :
-    map.id === 'desierto' ? '#44403C' :
-    map.id === 'montanas' ? '#94A3B8' : '#150E24';
+    map.id === 'aldea' ? 'rgba(22, 56, 34, 0.72)' :
+    map.id === 'aldea_hierro' || map.id === 'estepas_hierro' ? 'rgba(58, 22, 14, 0.74)' :
+    map.id === 'fundicion_hierro' ? 'rgba(66, 36, 20, 0.74)' :
+    map.id === 'bosque' ? 'rgba(18, 48, 32, 0.72)' :
+    map.id === 'cueva' ? 'rgba(22, 15, 38, 0.78)' :
+    map.id === 'desierto' ? 'rgba(64, 52, 36, 0.74)' :
+    map.id === 'montanas' ? 'rgba(56, 78, 104, 0.74)' : 'rgba(20, 12, 36, 0.78)';
   ctx.fillRect(0, 0, w, h);
 
-  // Caminos y plaza en el minimapa táctico
+  // Rejilla táctica sutil
+  ctx.strokeStyle = 'rgba(148, 163, 184, 0.09)';
+  ctx.lineWidth = 1;
+  for (let gx = 24; gx < w; gx += 24) {
+    ctx.beginPath(); ctx.moveTo(gx + 0.5, 0); ctx.lineTo(gx + 0.5, h); ctx.stroke();
+  }
+  for (let gy = 24; gy < h; gy += 24) {
+    ctx.beginPath(); ctx.moveTo(0, gy + 0.5); ctx.lineTo(w, gy + 0.5); ctx.stroke();
+  }
+
+  ctx.save();
+  ctx.beginPath();
+  ctx.rect(0, 0, w, h);
+  ctx.clip();
+
+  // Caminos y plazas principales
   if (map.id === 'aldea' || map.id === 'aldea_hierro') {
-    ctx.fillStyle = map.id === 'aldea_hierro' ? '#78350F' : '#64748B';
-    ctx.fillRect(340 * sx, 420 * sy, 920 * sx, 480 * sy);
-    ctx.fillRect(735 * sx, 100 * sy, 130 * sx, 330 * sy);
+    ctx.fillStyle = map.id === 'aldea_hierro' ? 'rgba(146, 64, 14, 0.58)' : 'rgba(100, 116, 139, 0.55)';
+    ctx.fillRect(toX(340), toY(420), 920 * sx, 480 * sy);
+    ctx.fillRect(toX(735), toY(100), 130 * sx, 330 * sy);
   } else if (map.id === 'estepas_hierro' || map.id === 'fundicion_hierro') {
-    ctx.fillStyle = '#8C6D49';
-    ctx.fillRect(735 * sx, 90 * sy, 130 * sx, 1130 * sy);
+    ctx.fillStyle = 'rgba(140, 109, 73, 0.52)';
+    ctx.fillRect(toX(735), toY(90), 130 * sx, 1130 * sy);
   } else if (map.id === 'bosque') {
-    ctx.fillStyle = '#312E3F';
-    ctx.fillRect(0, 0, w, 540 * sy);
-    ctx.fillStyle = '#8C6D49';
-    ctx.fillRect(745 * sx, 160 * sy, 110 * sx, 1080 * sy);
+    ctx.fillStyle = 'rgba(140, 109, 73, 0.50)';
+    ctx.fillRect(toX(745), toY(160), 110 * sx, 1080 * sy);
   } else if (map.id === 'fortaleza') {
-    ctx.fillStyle = '#4C1D95';
-    ctx.fillRect(746 * sx, 275 * sy, 108 * sx, 960 * sy);
+    ctx.fillStyle = 'rgba(109, 40, 217, 0.45)';
+    ctx.fillRect(toX(746), toY(275), 108 * sx, 960 * sy);
   }
 
   // Agua / hielo / sólidos / puentes / edificios
-  ctx.fillStyle = '#1D4ED8';
-  for (const r of map.waterRects) ctx.fillRect(r.x * sx, r.y * sy, r.w * sx, r.h * sy);
-  ctx.fillStyle = '#7DD3FC';
-  for (const r of map.iceZones) ctx.fillRect(r.x * sx, r.y * sy, r.w * sx, r.h * sy);
-  ctx.fillStyle = 'rgba(15, 23, 42, 0.72)';
-  for (const r of map.solids) ctx.fillRect(r.x * sx, r.y * sy, r.w * sx, r.h * sy);
-  ctx.fillStyle = '#B45309';
-  for (const b of map.bridges) ctx.fillRect(b.x * sx, b.y * sy, b.w * sx, b.h * sy);
+  ctx.fillStyle = 'rgba(37, 99, 235, 0.68)';
+  for (const r of map.waterRects) ctx.fillRect(toX(r.x), toY(r.y), r.w * sx, r.h * sy);
+  ctx.fillStyle = 'rgba(125, 211, 252, 0.58)';
+  for (const r of map.iceZones) ctx.fillRect(toX(r.x), toY(r.y), r.w * sx, r.h * sy);
+  ctx.fillStyle = 'rgba(10, 15, 28, 0.62)';
+  for (const r of map.solids) ctx.fillRect(toX(r.x), toY(r.y), r.w * sx, r.h * sy);
+  ctx.fillStyle = '#D97706';
+  for (const b of map.bridges) ctx.fillRect(toX(b.x), toY(b.y), b.w * sx, b.h * sy);
   for (const b of map.buildings) {
     ctx.fillStyle = b.roofColor || '#3B82F6';
-    ctx.fillRect(b.x * sx, b.y * sy, b.w * sx, b.h * sy);
-    ctx.strokeStyle = '#F2B63D';
+    ctx.fillRect(toX(b.x), toY(b.y), b.w * sx, b.h * sy);
+    ctx.strokeStyle = 'rgba(253, 224, 71, 0.72)';
     ctx.lineWidth = 1;
-    ctx.strokeRect(b.x * sx, b.y * sy, b.w * sx, b.h * sy);
+    ctx.strokeRect(toX(b.x), toY(b.y), b.w * sx, b.h * sy);
+  }
+
+  // Rectángulo tenue de cámara visible (especialmente útil en vista 1x)
+  if (opts.camera && opts.vw && opts.vh) {
+    ctx.strokeStyle = 'rgba(255, 255, 255, 0.22)';
+    ctx.lineWidth = 1;
+    ctx.strokeRect(toX(opts.camera.x), toY(opts.camera.y), opts.vw * sx, opts.vh * sy);
   }
 
   // Fogatas (naranja cálido)
-  ctx.fillStyle = '#F97316';
+  ctx.fillStyle = '#FB923C';
   for (const f of map.campfires || []) {
-    ctx.fillRect(f.x * sx - 2, f.y * sy - 2, 4, 4);
+    ctx.fillRect(toX(f.x) - 2, toY(f.y) - 2, 4, 4);
   }
 
-  // Portales (azul celeste)
-  ctx.fillStyle = '#38BDF8';
+  // Portales (rombos cian pulsantes)
+  const pulse = 0.8 + Math.sin(t * 4.5) * 0.2;
   for (const pt of map.portals) {
+    const px = toX(pt.x);
+    const py = toY(pt.y);
+    const pr = 4.4 * pulse;
+    ctx.fillStyle = pt.color || '#38BDF8';
     ctx.beginPath();
-    ctx.arc(pt.x * sx, pt.y * sy, 3.5, 0, Math.PI * 2);
+    ctx.moveTo(px, py - pr);
+    ctx.lineTo(px + pr, py);
+    ctx.lineTo(px, py + pr);
+    ctx.lineTo(px - pr, py);
+    ctx.closePath();
+    ctx.fill();
+    ctx.strokeStyle = '#FFFFFF';
+    ctx.lineWidth = 0.8;
+    ctx.stroke();
+  }
+
+  // Cofres sin abrir (cuadro dorado con borde oscuro)
+  for (const ch of map.chests) {
+    if (ch.opened) continue;
+    const cx = toX(ch.x);
+    const cy = toY(ch.y);
+    ctx.fillStyle = '#0A0D12';
+    ctx.fillRect(cx - 3, cy - 3, 6, 6);
+    ctx.fillStyle = '#FDE047';
+    ctx.fillRect(cx - 2, cy - 2, 4, 4);
+  }
+
+  // Aliados / NPCs diferenciados (Mercader y Herrero en verde esmeralda, resto en ámbar/azul)
+  for (const npc of map.npcs) {
+    if (npc.kind === 'dummy') continue;
+    const nx = toX(npc.x);
+    const ny = toY(npc.y);
+    const isService = npc.kind === 'mercader' || npc.kind === 'herrero' || npc.kind === 'tabernero';
+    ctx.fillStyle = isService ? '#4ADE80' : npc.faction === 'hierro' ? '#F87171' : '#60A5FA';
+    ctx.beginPath();
+    ctx.arc(nx, ny, isService ? 2.8 : 2.1, 0, Math.PI * 2);
     ctx.fill();
   }
 
-  // Cofres sin abrir (dorado)
-  ctx.fillStyle = '#FDE047';
-  for (const ch of map.chests) {
-    if (ch.opened) continue;
-    ctx.fillRect(ch.x * sx - 2, ch.y * sy - 2, 4, 4);
-  }
-
-  // Aliados / NPCs (amarillo)
-  ctx.fillStyle = '#EAB308';
-  for (const npc of map.npcs) {
-    if (npc.kind === 'dummy') continue;
-    ctx.fillRect(npc.x * sx - 2, npc.y * sy - 2, 4, 4);
-  }
-
-  // Enemigos vivos (rojo)
-  ctx.fillStyle = '#EF4444';
+  // Enemigos vivos y Jefes
   for (const e of map.enemies) {
     if (!e.alive) continue;
-    ctx.fillRect(e.x * sx - (e.isBoss ? 3.2 : 1.8), e.y * sy - (e.isBoss ? 3.2 : 1.8), e.isBoss ? 6.4 : 3.6, e.isBoss ? 6.4 : 3.6);
+    const ex = toX(e.x);
+    const ey = toY(e.y);
+    if (e.isBoss) {
+      const br = 5.2 * pulse;
+      ctx.fillStyle = 'rgba(239, 68, 68, 0.34)';
+      ctx.beginPath(); ctx.arc(ex, ey, br + 2.5, 0, Math.PI * 2); ctx.fill();
+      ctx.fillStyle = '#EF4444';
+      ctx.beginPath();
+      ctx.moveTo(ex, ey - br); ctx.lineTo(ex + br, ey); ctx.lineTo(ex, ey + br); ctx.lineTo(ex - br, ey);
+      ctx.closePath(); ctx.fill();
+      ctx.fillStyle = '#FEF08A';
+      ctx.fillRect(ex - 1.2, ey - 1.2, 2.4, 2.4);
+    } else {
+      ctx.fillStyle = '#F87171';
+      ctx.fillRect(ex - 1.7, ey - 1.7, 3.4, 3.4);
+    }
   }
 
-  // Jugador (blanco con borde dorado)
-  ctx.fillStyle = '#FDE047';
+  // Jugador: Cono luminoso de dirección + flecha blanca/dorada
+  const hx = toX(player.x);
+  const hy = toY(player.y);
+  const ang = Math.atan2(player.dirY || 1, player.dirX || 0);
+
+  ctx.save();
+  ctx.translate(hx, hy);
+  ctx.rotate(ang);
+  // Cono táctico de visión
+  const coneGrad = ctx.createRadialGradient(0, 0, 1, 0, 0, 18);
+  coneGrad.addColorStop(0, 'rgba(253, 224, 71, 0.42)');
+  coneGrad.addColorStop(1, 'rgba(253, 224, 71, 0)');
+  ctx.fillStyle = coneGrad;
   ctx.beginPath();
-  ctx.arc(player.x * sx, player.y * sy, 4.2, 0, Math.PI * 2);
-  ctx.fill();
-  ctx.fillStyle = '#FFFFFF';
-  ctx.beginPath();
-  ctx.arc(player.x * sx, player.y * sy, 2.8, 0, Math.PI * 2);
+  ctx.moveTo(0, 0);
+  ctx.arc(0, 0, 18, -0.52, 0.52);
+  ctx.closePath();
   ctx.fill();
 
-  // Marco interior táctico + indicador Norte "N"
-  ctx.strokeStyle = 'rgba(242, 182, 61, 0.45)';
+  // Puntero direccional del héroe
+  ctx.fillStyle = '#FDE047';
+  ctx.beginPath();
+  ctx.moveTo(5.6, 0);
+  ctx.lineTo(-3.8, -3.8);
+  ctx.lineTo(-2.0, 0);
+  ctx.lineTo(-3.8, 3.8);
+  ctx.closePath();
+  ctx.fill();
+  ctx.strokeStyle = '#0A0D12';
   ctx.lineWidth = 1;
-  ctx.strokeRect(0.5, 0.5, w - 1, h - 1);
+  ctx.stroke();
+
+  ctx.fillStyle = '#FFFFFF';
+  ctx.beginPath();
+  ctx.arc(0, 0, 1.9, 0, Math.PI * 2);
+  ctx.fill();
+  ctx.restore();
+
+  ctx.restore();
 }

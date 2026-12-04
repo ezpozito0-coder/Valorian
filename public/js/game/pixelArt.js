@@ -352,6 +352,16 @@ const PIXEL_ICON_DEFS = {
   pause: `
     <rect x="4" y="3" width="3" height="10" fill="#E2E8F0"/>
     <rect x="9" y="3" width="3" height="10" fill="#E2E8F0"/>
+  `,
+  montura: `
+    <rect x="2" y="4" width="12" height="9" fill="#141018"/>
+    <rect x="9" y="2" width="4" height="5" fill="#92400E"/>
+    <rect x="10" y="3" width="3" height="3" fill="#B45309"/>
+    <rect x="4" y="6" width="7" height="4" fill="#92400E"/>
+    <rect x="6" y="5" width="3" height="3" fill="#F2B63D"/>
+    <rect x="4" y="10" width="2" height="4" fill="#78350F"/>
+    <rect x="9" y="10" width="2" height="4" fill="#78350F"/>
+    <rect x="11" y="3" width="1" height="1" fill="#FDE047"/>
   `
 };
 
@@ -369,6 +379,33 @@ const EMOJI_TO_KEY = {
   '📿': 'collar',
   '💍': 'anillo',
   '🐾': 'mascota',
+  '🐎': 'montura',
+  '🐲': 'dragon_negro',
+  '❄️': 'gema_zafiro',
+  '🌿': 'gema_esmeralda',
+  casco_acero: 'casco',
+  casco_escarcha: 'casco',
+  guanteletes_acero: 'guanteletes',
+  guantes_cuero: 'guantes',
+  pierneras_forja: 'pierneras',
+  botas_explorador: 'botas',
+  capa_viajero: 'alas',
+  collar_runico: 'collar',
+  collar_sombras: 'collar',
+  anillo_valor: 'anillo',
+  anillo_sabiduria: 'anillo_lava',
+  anillo1: 'anillo',
+  anillo2: 'anillo',
+  disfraz_alba: 'pechera',
+  disfraz_hierro: 'pechera',
+  elixir_forja: 'pocion_grande',
+  gema_fuego: 'flame',
+  gema_hielo: 'gema_zafiro',
+  gema_naturaleza: 'gema_esmeralda',
+  corcel_guerra: 'montura',
+  huargo_escarcha: 'lobo_blanco',
+  destrero_ceniza: 'montura',
+  draco_asalto: 'dragon_negro',
   '🐺': 'lobo_blanco',
   '👻': 'fantasma_hoz',
   '🐱': 'gato_volador',

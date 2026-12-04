@@ -1950,7 +1950,7 @@ body.in-game .app-main {
   image-rendering: pixelated;
 }
 
-/* Marcos biselados estilo SNES/GBA: fondo hierro oscuro (#181d27), doble borde plateado (#7c8da6) y oscuro (#0a0d12), detalles dorados (#f2b63d) */
+/* Marcos biselados estilo Cristal Oscuro RPG: fondo traslúcido, bisel dorado/acero fino y mundo visible detrás */
 .metallic-frame,
 .modal-card,
 .equip-doll-panel,
@@ -1961,21 +1961,24 @@ body.in-game .app-main {
 .equip-summary-card,
 .forge-item,
 .skill-upgrade-row {
-  background: #181d27 !important;
-  border-radius: 2px !important;
-  border: 2px solid #7c8da6 !important;
-  outline: 2px solid #0a0d12;
+  background: rgba(12, 16, 28, 0.58) !important;
+  backdrop-filter: blur(8px);
+  -webkit-backdrop-filter: blur(8px);
+  border-radius: 6px !important;
+  border: 1.5px solid rgba(180, 142, 68, 0.52) !important;
+  outline: none;
   box-shadow:
-    inset 0 0 0 2px #0a0d12,
-    inset 2px 2px 0 0 rgba(255, 255, 255, 0.14),
-    0 6px 18px rgba(0, 0, 0, 0.65) !important;
+    inset 0 1px 0 rgba(255, 255, 255, 0.12),
+    0 8px 24px rgba(0, 0, 0, 0.46) !important;
 }
 
 .metallic-bar,
 .app-header {
-  background: #181d27 !important;
-  border-bottom: 2px solid #7c8da6 !important;
-  box-shadow: 0 2px 0 #0a0d12, 0 4px 12px rgba(0, 0, 0, 0.5);
+  background: rgba(10, 14, 24, 0.72) !important;
+  backdrop-filter: blur(8px);
+  -webkit-backdrop-filter: blur(8px);
+  border-bottom: 1.5px solid rgba(180, 142, 68, 0.45) !important;
+  box-shadow: 0 4px 14px rgba(0, 0, 0, 0.42);
 }
 
 /* Tipografía Pixelify Sans con sombra dura 1px (#000) */
@@ -3886,117 +3889,1093 @@ body.in-game .app-main {
 }
 
 /* =========================================================
-   SKIN RPG 16-BIT PIXEL ART (NANO BANANA UI FRAMES & PANELS)
+   SISTEMA VISUAL: CRISTAL OSCURO DE VALORIA (GLASSMORPHISM RPG)
    ========================================================= */
-.modal-card {
-  background-image: url('../assets/ui/ui_window_panel.png') !important;
-  background-size: 100% 100% !important;
-  background-repeat: no-repeat !important;
-  background-color: #121722 !important;
-  image-rendering: pixelated;
-  border: 2px solid #d9a441 !important;
-  box-shadow: 0 12px 32px rgba(0, 0, 0, 0.78), inset 0 0 14px rgba(0, 0, 0, 0.55) !important;
+:root {
+  --ui-glass-hud: rgba(10, 14, 24, 0.44);
+  --ui-glass-hud-hover: rgba(14, 20, 34, 0.72);
+  --ui-glass-window: rgba(12, 16, 28, 0.66);
+  --ui-glass-subpanel: rgba(8, 12, 22, 0.42);
+  --ui-glass-slot: rgba(8, 11, 18, 0.50);
+  --ui-border-gold: rgba(214, 172, 84, 0.62);
+  --ui-border-subtle: rgba(148, 168, 206, 0.28);
+  --q-normal: #94a3b8;
+  --q-raro: #38bdf8;
+  --q-epico: #c084fc;
+  --q-legendario: #fbbf24;
 }
 
+/* Fondo traslúcido ligero en modales para seguir viendo el mundo vivo */
+.modal {
+  z-index: 120 !important;
+  background: rgba(5, 8, 15, 0.24) !important;
+  backdrop-filter: blur(2px) !important;
+  -webkit-backdrop-filter: blur(2px) !important;
+}
+
+.modal.floating-side-modal {
+  z-index: 110 !important;
+}
+
+.modal-card {
+  background-image: none !important;
+  background: var(--ui-glass-window) !important;
+  backdrop-filter: blur(12px) saturate(1.15) !important;
+  -webkit-backdrop-filter: blur(12px) saturate(1.15) !important;
+  border: 1.5px solid var(--ui-border-gold) !important;
+  border-radius: 10px !important;
+  box-shadow:
+    0 16px 42px rgba(0, 0, 0, 0.62),
+    inset 0 1px 0 rgba(255, 255, 255, 0.16),
+    inset 0 0 24px rgba(214, 172, 84, 0.05) !important;
+  overflow-y: auto !important;
+}
+
+.modal-head {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 10px;
+  padding-bottom: 8px;
+  border-bottom: 1px solid rgba(214, 172, 84, 0.26) !important;
+}
+
+.modal-head-right {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  flex-wrap: wrap;
+}
+
+/* Tarjetas permanentes del HUD: muy ligeras en reposo, más intensas al interactuar */
 .hud-hero-card,
-.hud-pet-strip,
+.hud-pet-card,
 .hud-quest-strip,
 .hud-zone-pill,
 .hud-clock-badge,
 .hud-boss-bar,
 .hud-chat-panel {
-  background-image: url('../assets/ui/ui_hud_plate.png') !important;
-  background-size: 100% 100% !important;
-  background-repeat: no-repeat !important;
-  image-rendering: pixelated;
+  background-image: none !important;
+  background: var(--ui-glass-hud) !important;
+  backdrop-filter: blur(6px) !important;
+  -webkit-backdrop-filter: blur(6px) !important;
+  border: 1px solid rgba(214, 172, 84, 0.45) !important;
+  border-radius: 8px !important;
+  outline: none !important;
+  box-shadow: 0 4px 16px rgba(0, 0, 0, 0.36), inset 0 1px 0 rgba(255, 255, 255, 0.12) !important;
+  transition: background 0.18s ease, border-color 0.18s ease, transform 0.14s ease;
 }
 
+.hud-hero-card:hover,
+.hud-pet-card:hover,
+.hud-quest-strip:hover,
+.hud-clock-badge:hover,
+.hud-chat-panel:hover,
+.hud-chat-panel:focus-within {
+  background: var(--ui-glass-hud-hover) !important;
+  border-color: rgba(251, 191, 36, 0.82) !important;
+}
+
+.hud-hero-head {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+}
+
+.hud-gold-inline {
+  font-family: var(--font-pixel);
+  font-size: 0.78rem;
+  font-weight: 700;
+  color: #fde047;
+  text-shadow: 1px 1px 0 #000;
+  white-space: nowrap;
+}
+
+.hud-class-emblem {
+  background: rgba(8, 12, 20, 0.62) !important;
+  border: 1.5px solid rgba(242, 182, 61, 0.75) !important;
+  border-radius: 6px !important;
+  outline: none !important;
+}
+
+.hud-bar-wrap,
+.hud-bar-wrap.mp-wrap {
+  background: rgba(6, 9, 15, 0.62) !important;
+  border: 1px solid rgba(148, 163, 184, 0.34) !important;
+  border-radius: 4px !important;
+}
+
+.hud-xp-wrap {
+  background: rgba(6, 9, 15, 0.58) !important;
+  border: 1px solid rgba(148, 163, 184, 0.25) !important;
+  border-radius: 999px !important;
+  overflow: hidden;
+}
+
+.hud-chat-input {
+  background: rgba(6, 10, 18, 0.52) !important;
+  border: 1px solid rgba(148, 163, 184, 0.3) !important;
+  border-radius: 5px !important;
+}
+
+/* Botones y casillas traslúcidas */
+.btn,
+.tab-btn,
+.icon-btn,
+.hud-sq-btn,
+.minimap-btn {
+  background-image: none !important;
+  background: rgba(18, 25, 42, 0.62) !important;
+  backdrop-filter: blur(5px);
+  border: 1px solid rgba(148, 168, 206, 0.42) !important;
+  border-radius: 6px !important;
+  outline: none !important;
+  color: #f1f5f9 !important;
+  box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.14), 0 3px 10px rgba(0, 0, 0, 0.32) !important;
+  transition: all 0.15s ease;
+}
+
+.btn:hover:not(:disabled),
+.tab-btn:hover,
+.icon-btn:hover,
+.hud-sq-btn:hover,
+.minimap-btn:hover {
+  background: rgba(30, 41, 66, 0.82) !important;
+  border-color: #fbbf24 !important;
+  transform: translateY(-1px);
+}
+
+.btn-gold,
+.tab-btn.active {
+  background-image: none !important;
+  background: linear-gradient(180deg, rgba(217, 155, 38, 0.88) 0%, rgba(146, 88, 14, 0.90) 100%) !important;
+  border: 1px solid #fde047 !important;
+  color: #fffbeb !important;
+  text-shadow: 0 1px 2px rgba(0, 0, 0, 0.85) !important;
+  font-weight: 700 !important;
+  box-shadow: 0 0 14px rgba(251, 191, 36, 0.28), inset 0 1px 0 rgba(255, 255, 255, 0.35) !important;
+}
+
+/* Accesos rápidos derechos (4 botones limpios: Forja, Tienda, Monturas, Mochila) */
+.hud-side-dock.grid-2x2 {
+  display: grid !important;
+  grid-template-columns: repeat(4, 38px) !important;
+  gap: 6px !important;
+  top: calc(max(10px, env(safe-area-inset-top)) + 166px) !important;
+  right: max(10px, env(safe-area-inset-right)) !important;
+}
+
+.hud-side-dock.grid-2x2 .hud-sq-btn {
+  width: 38px !important;
+  height: 38px !important;
+  position: relative;
+}
+
+.dock-key-hint {
+  position: absolute;
+  top: 2px;
+  left: 4px;
+  font-family: var(--font-pixel);
+  font-size: 0.58rem;
+  color: rgba(226, 232, 240, 0.78);
+  text-shadow: 1px 1px 0 #000;
+  pointer-events: none;
+}
+
+/* =========================================================
+   MINIMAPA TÁCTICO 2.0
+   ========================================================= */
 .minimap-wrap {
-  background-image: url('../assets/ui/ui_minimap_frame.png') !important;
-  background-size: 100% 100% !important;
-  background-repeat: no-repeat !important;
-  image-rendering: pixelated;
-  padding: 7px !important;
-  border: 1px solid #d9a441 !important;
+  background-image: none !important;
+  background: rgba(8, 12, 22, 0.52) !important;
+  backdrop-filter: blur(7px) !important;
+  -webkit-backdrop-filter: blur(7px) !important;
+  border: 1.5px solid rgba(214, 172, 84, 0.58) !important;
+  border-radius: 8px !important;
+  padding: 5px 6px 6px !important;
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+  box-shadow: 0 6px 18px rgba(0, 0, 0, 0.45) !important;
 }
 
+.minimap-head {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 4px;
+  padding: 0 2px;
+}
+
+.minimap-compass {
+  font-family: var(--font-pixel);
+  font-size: 0.68rem;
+  font-weight: 700;
+  color: #fde047;
+  background: rgba(251, 191, 36, 0.16);
+  border: 1px solid rgba(251, 191, 36, 0.45);
+  border-radius: 4px;
+  padding: 0 4px;
+  line-height: 1.3;
+}
+
+.minimap-coords {
+  font-family: var(--font-pixel);
+  font-size: 0.66rem;
+  color: #cbd5e1;
+  text-shadow: 1px 1px 0 #000;
+}
+
+.minimap-zoom-btn {
+  font-family: var(--font-pixel);
+  font-size: 0.64rem;
+  font-weight: 700;
+  color: #e2e8f0;
+  background: rgba(30, 41, 59, 0.7);
+  border: 1px solid rgba(148, 163, 184, 0.42);
+  border-radius: 4px;
+  padding: 0 5px;
+  line-height: 1.35;
+  cursor: pointer;
+}
+
+.minimap-zoom-btn:hover {
+  border-color: #fde047;
+  color: #fde047;
+}
+
+#minimap-canvas {
+  width: 144px;
+  height: 104px;
+  border-radius: 5px;
+  border: 1px solid rgba(148, 163, 184, 0.32);
+  background: rgba(5, 9, 16, 0.62);
+  cursor: pointer;
+  display: block;
+}
+
+.minimap-btn {
+  width: 100%;
+  font-size: 0.72rem !important;
+  padding: 2px 6px !important;
+}
+
+/* =========================================================
+   CASILLAS TRANSPARENTES, EQUIPO Y MOCHILA MEJORADOS
+   ========================================================= */
 .gear-slot-btn,
 .bag-slot,
 .icon-slot-box,
-.wow-slot,
-.hud-sq-btn {
-  background-image: url('../assets/ui/ui_slot_stone.png') !important;
-  background-size: 100% 100% !important;
-  background-repeat: no-repeat !important;
-  image-rendering: pixelated;
+.wow-slot {
+  background-image: none !important;
+  background: var(--ui-glass-slot) !important;
+  border: 1.5px solid rgba(148, 168, 206, 0.36) !important;
+  border-radius: 6px !important;
+  outline: none !important;
+  box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.08), 0 3px 8px rgba(0, 0, 0, 0.34) !important;
 }
 
-.gear-slot-btn.legendary,
+/* Bordes de calidad universales */
+.q-normal { border-color: rgba(148, 163, 184, 0.55) !important; }
+.q-raro { border-color: rgba(56, 189, 248, 0.82) !important; box-shadow: 0 0 8px rgba(56, 189, 248, 0.22) !important; }
+.q-epico { border-color: rgba(192, 132, 252, 0.88) !important; box-shadow: 0 0 10px rgba(192, 132, 252, 0.28) !important; }
+.q-legendario,
+.gear-slot-btn.legendary {
+  border-color: rgba(251, 191, 36, 0.92) !important;
+  box-shadow: 0 0 12px rgba(251, 191, 36, 0.36), inset 0 0 8px rgba(251, 191, 36, 0.14) !important;
+}
+
 .gear-slot-btn.active-slot,
-.bag-slot.selected-bag,
-.icon-slot-card.active-talent .icon-slot-box,
-.pet-switch-ico.is-active {
-  background-image: url('../assets/ui/ui_slot_legendary.png') !important;
-  background-size: 100% 100% !important;
-  background-repeat: no-repeat !important;
+.bag-slot.selected-bag {
+  border-color: #fde047 !important;
+  box-shadow: 0 0 12px rgba(253, 224, 71, 0.48) !important;
+}
+
+.slot-plus-tag {
+  position: absolute;
+  top: 1px;
+  right: 3px;
+  font-family: var(--font-pixel);
+  font-size: 0.62rem;
+  font-weight: 700;
+  color: #fde047;
+  text-shadow: 1px 1px 0 #000, -1px -1px 0 #000;
+  pointer-events: none;
+  line-height: 1;
+}
+
+.slot-enchant-dot {
+  position: absolute;
+  bottom: 3px;
+  left: 3px;
+  width: 6px;
+  height: 6px;
+  border-radius: 50%;
+  box-shadow: 0 0 5px currentColor;
+  pointer-events: none;
+}
+
+/* Ventana Flotante Izquierda (Personaje) ligeramente más amplia para lucir Equipo, Habilidades y Talentos */
+.modal-char-compact {
+  width: 462px !important;
+  height: 556px !important;
+  min-height: 540px !important;
+  max-height: calc(100vh - 20px) !important;
+  padding: 10px 12px !important;
+}
+
+#char-doll-canvas {
+  background: radial-gradient(circle at 50% 62%, rgba(56, 189, 248, 0.14), rgba(8, 12, 22, 0.34) 72%) !important;
+  border: 1px solid rgba(214, 172, 84, 0.38) !important;
+  border-radius: 8px !important;
+  height: 172px !important;
+}
+
+.char-title-bar {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  width: 100%;
+  margin-top: 2px;
+}
+
+.char-title-select {
+  flex: 1;
+  min-width: 0;
+  padding: 4px 7px;
+  font-family: var(--font-pixel);
+  font-size: 0.73rem;
+  color: #fde047;
+  background: rgba(8, 12, 22, 0.66);
+  border: 1px solid rgba(214, 172, 84, 0.45);
+  border-radius: 5px;
+}
+
+.char-stats-strip {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: 5px;
+  width: 100%;
+  margin-top: 4px;
+}
+
+.char-stat-pill {
+  background: rgba(8, 12, 22, 0.48);
+  border: 1px solid rgba(148, 168, 206, 0.24);
+  border-radius: 5px;
+  padding: 3px 6px;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  font-size: 0.7rem;
+}
+
+.char-stat-pill span { color: #94a3b8; }
+.char-stat-pill strong { font-family: var(--font-pixel); color: #f8fafc; font-size: 0.76rem; }
+
+.char-slot-actions-bar {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 6px;
+  margin-top: 4px;
+  padding: 5px 8px;
+  background: rgba(8, 12, 22, 0.48);
+  border: 1px solid rgba(214, 172, 84, 0.28);
+  border-radius: 6px;
+}
+
+/* Mochila Flotante Derecha */
+.modal-bag-compact {
+  width: 348px !important;
+  max-height: calc(100vh - 20px) !important;
+}
+
+.bag-filter-pills {
+  display: flex;
+  gap: 4px;
+  margin-bottom: 7px;
+  flex-wrap: wrap;
+}
+
+.bag-filter-pill {
+  flex: 1;
+  padding: 3px 6px;
+  font-family: var(--font-pixel);
+  font-size: 0.68rem;
+  text-align: center;
+  color: #cbd5e1;
+  background: rgba(15, 23, 42, 0.52);
+  border: 1px solid rgba(148, 163, 184, 0.28);
+  border-radius: 5px;
+  cursor: pointer;
+}
+
+.bag-filter-pill.active {
+  color: #fde047;
+  border-color: #fbbf24;
+  background: rgba(180, 120, 24, 0.34);
+}
+
+.bag-gems-strip {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 6px;
+  margin-top: 8px;
+  padding: 5px 8px;
+  background: rgba(8, 12, 22, 0.48);
+  border: 1px solid rgba(148, 168, 206, 0.24);
+  border-radius: 6px;
+  font-family: var(--font-pixel);
+  font-size: 0.72rem;
+}
+
+.bag-quick-bar {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 6px;
+  margin-top: 6px;
+  padding: 6px 8px;
+  background: rgba(12, 18, 32, 0.6);
+  border: 1px solid rgba(214, 172, 84, 0.35);
+  border-radius: 6px;
+}
+
+/* =========================================================
+   HABILIDADES Y ÁRBOL DE TALENTOS CONECTADO
+   ========================================================= */
+.skills-glass-list {
+  display: flex;
+  flex-direction: column;
+  gap: 7px;
+  padding: 4px 2px;
+}
+
+.skill-glass-card {
+  display: grid;
+  grid-template-columns: 52px 1fr auto;
+  align-items: center;
+  gap: 10px;
+  padding: 7px 9px;
+  background: rgba(10, 15, 28, 0.52);
+  border: 1px solid rgba(148, 168, 206, 0.30);
+  border-radius: 8px;
+  transition: border-color 0.14s ease, background 0.14s ease;
+}
+
+.skill-glass-card:hover {
+  background: rgba(18, 26, 44, 0.72);
+  border-color: rgba(251, 191, 36, 0.65);
+}
+
+.skill-medallion-box {
+  width: 50px;
+  height: 50px;
+  border-radius: 7px;
+  background: rgba(6, 9, 16, 0.72);
+  border: 1.5px solid rgba(214, 172, 84, 0.58);
+  display: grid;
+  place-items: center;
+  cursor: grab;
+}
+
+.skill-card-info {
+  min-width: 0;
+  display: flex;
+  flex-direction: column;
+  gap: 3px;
+}
+
+.skill-card-title-row {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+}
+
+.skill-card-title {
+  font-family: var(--font-pixel);
+  font-size: 0.84rem;
+  color: #f8fafc;
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+
+.skill-meta-tags {
+  display: flex;
+  gap: 6px;
+  font-size: 0.68rem;
+  color: #94a3b8;
+}
+
+.skill-meta-pill {
+  padding: 1px 5px;
+  border-radius: 4px;
+  background: rgba(15, 23, 42, 0.65);
+  border: 1px solid rgba(148, 163, 184, 0.22);
+}
+
+.skill-rank-pips {
+  display: flex;
+  gap: 3px;
+  margin-top: 2px;
+}
+
+.rank-pip {
+  width: 12px;
+  height: 5px;
+  border-radius: 2px;
+  background: rgba(51, 65, 85, 0.65);
+  border: 1px solid rgba(148, 163, 184, 0.3);
+}
+
+.rank-pip.filled {
+  background: linear-gradient(90deg, #f59e0b, #fde047);
+  border-color: #fef08a;
+  box-shadow: 0 0 5px rgba(251, 191, 36, 0.5);
+}
+
+.skill-card-controls {
+  display: flex;
+  flex-direction: column;
+  align-items: flex-end;
+  gap: 4px;
+}
+
+.skill-quick-slots {
+  display: flex;
+  gap: 2px;
+}
+
+.skill-bind-mini {
+  width: 19px;
+  height: 18px;
+  padding: 0;
+  font-family: var(--font-pixel);
+  font-size: 0.62rem;
+  color: #cbd5e1;
+  background: rgba(15, 23, 42, 0.65);
+  border: 1px solid rgba(148, 163, 184, 0.3);
+  border-radius: 3px;
+  cursor: pointer;
+}
+
+.skill-bind-mini.assigned,
+.skill-bind-mini:hover {
+  color: #fde047;
+  border-color: #fbbf24;
+  background: rgba(180, 120, 24, 0.35);
+}
+
+/* Árboles de Talentos en 2 columnas reales */
+.talent-trees-dual {
+  display: grid !important;
+  grid-template-columns: repeat(2, minmax(0, 1fr)) !important;
+  gap: 10px !important;
+  padding: 2px 0;
+}
+
+.talent-tree-col {
+  background: rgba(8, 12, 22, 0.46);
+  border: 1px solid rgba(148, 168, 206, 0.26);
+  border-radius: 8px;
+  padding: 8px;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 0;
+}
+
+.talent-tree-col.furia { border-color: rgba(248, 113, 113, 0.38); }
+.talent-tree-col.baluarte { border-color: rgba(56, 189, 248, 0.38); }
+
+.talent-tree-head {
+  font-family: var(--font-pixel);
+  font-size: 0.8rem;
+  margin-bottom: 6px;
+  text-align: center;
+}
+
+.talent-node-row {
+  width: 100%;
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  padding: 5px 6px;
+  border-radius: 7px;
+  background: rgba(14, 20, 34, 0.56);
+  border: 1px solid rgba(148, 163, 184, 0.25);
+  cursor: pointer;
+  transition: all 0.14s ease;
+}
+
+.talent-node-row.unlocked {
+  border-color: rgba(251, 191, 36, 0.68);
+  background: rgba(30, 26, 18, 0.55);
+}
+
+.talent-node-row:hover {
+  transform: translateY(-1px);
+  border-color: #fde047;
+}
+
+.talent-node-ico {
+  width: 38px;
+  height: 38px;
+  border-radius: 6px;
+  background: rgba(6, 9, 16, 0.72);
+  border: 1px solid rgba(214, 172, 84, 0.45);
+  display: grid;
+  place-items: center;
+  flex-shrink: 0;
+}
+
+.talent-node-meta {
+  min-width: 0;
+  flex: 1;
+}
+
+.talent-node-name {
+  font-family: var(--font-pixel);
+  font-size: 0.72rem;
+  line-height: 1.15;
+  color: #f8fafc;
+}
+
+.talent-node-rank {
+  font-family: var(--font-pixel);
+  font-size: 0.66rem;
+  color: #fde047;
+}
+
+.talent-connector-line {
+  width: 3px;
+  height: 12px;
+  background: rgba(71, 85, 105, 0.55);
+  border-radius: 2px;
+}
+
+.talent-connector-line.lit {
+  background: linear-gradient(180deg, #f59e0b, #fde047);
+  box-shadow: 0 0 6px rgba(251, 191, 36, 0.65);
+}
+
+.talent-passive-summary {
+  margin-top: 6px;
+  padding: 6px 8px;
+  background: rgba(8, 12, 22, 0.50);
+  border: 1px solid rgba(214, 172, 84, 0.28);
+  border-radius: 6px;
+  font-size: 0.7rem;
+  color: #cbd5e1;
+  display: flex;
+  flex-wrap: wrap;
+  gap: 6px;
+  justify-content: space-between;
+}
+
+/* =========================================================
+   FORJA RÚNICA INTERACTIVA (RANURA OBJETO + RANURA GEMA)
+   ========================================================= */
+.forge-anvil-workspace {
+  display: grid;
+  grid-template-columns: 270px 1fr 270px;
+  gap: 12px;
+  align-items: stretch;
+}
+
+.forge-gear-tray,
+.forge-altar-chamber,
+.forge-preview-panel {
+  background: var(--ui-glass-subpanel);
+  border: 1px solid rgba(214, 172, 84, 0.32);
+  border-radius: 8px;
+  padding: 10px 12px;
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+}
+
+.forge-tray-grid {
+  display: grid;
+  grid-template-columns: repeat(4, minmax(0, 1fr));
+  gap: 6px;
+  max-height: 290px;
+  overflow-y: auto;
+  padding-right: 2px;
+}
+
+.forge-tray-slot {
+  position: relative;
+  height: 52px;
+  border-radius: 6px;
+  background: rgba(8, 12, 20, 0.65);
+  border: 1.5px solid rgba(148, 163, 184, 0.35);
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  cursor: pointer;
+  transition: all 0.14s ease;
+}
+
+.forge-tray-slot:hover,
+.forge-tray-slot.selected {
+  border-color: #fde047 !important;
+  background: rgba(45, 36, 16, 0.62);
+  transform: translateY(-1px);
+}
+
+.forge-tray-lbl {
+  font-size: 0.58rem;
+  color: #94a3b8;
+  max-width: 92%;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.forge-altar-chamber {
+  align-items: center;
+  justify-content: space-between;
+  background: radial-gradient(circle at 50% 42%, rgba(245, 158, 11, 0.14), rgba(8, 12, 22, 0.52) 72%);
+}
+
+.forge-pedestal-row {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 14px;
+  margin: 8px 0;
+  width: 100%;
+}
+
+.forge-drop-socket {
+  width: 86px;
+  height: 86px;
+  border-radius: 10px;
+  background: rgba(6, 9, 16, 0.72);
+  border: 2px dashed rgba(214, 172, 84, 0.58);
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: 4px;
+  position: relative;
+  cursor: pointer;
+  transition: all 0.16s ease;
+}
+
+.forge-drop-socket.filled {
+  border-style: solid;
+  border-color: #fbbf24;
+  box-shadow: 0 0 18px rgba(251, 191, 36, 0.25), inset 0 0 12px rgba(251, 191, 36, 0.12);
+}
+
+.forge-drop-socket.drag-over {
+  border-color: #4ade80 !important;
+  box-shadow: 0 0 18px rgba(74, 222, 128, 0.55) !important;
+  transform: scale(1.04);
+}
+
+.forge-socket-caption {
+  font-family: var(--font-pixel);
+  font-size: 0.66rem;
+  color: #cbd5e1;
+  text-align: center;
+}
+
+.forge-energy-plus {
+  font-family: var(--font-pixel);
+  font-size: 1.45rem;
+  color: #fde047;
+  text-shadow: 0 0 12px rgba(251, 191, 36, 0.8);
+}
+
+.forge-gem-picker {
+  display: grid;
+  grid-template-columns: repeat(4, minmax(0, 1fr));
+  gap: 6px;
+  width: 100%;
+}
+
+.forge-gem-btn {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 3px;
+  padding: 6px 4px;
+  border-radius: 7px;
+  background: rgba(10, 15, 26, 0.68);
+  border: 1px solid rgba(148, 168, 206, 0.30);
+  cursor: pointer;
+  color: #e2e8f0;
+  transition: all 0.14s ease;
+}
+
+.forge-gem-btn.active,
+.forge-gem-btn:hover {
+  border-color: #fde047;
+  background: rgba(48, 36, 14, 0.62);
+}
+
+.forge-gem-btn strong {
+  font-family: var(--font-pixel);
+  font-size: 0.68rem;
+}
+
+.forge-gem-btn span {
+  font-size: 0.62rem;
+  color: #94a3b8;
+}
+
+.forge-stat-diff-box {
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+  padding: 8px 10px;
+  border-radius: 7px;
+  background: rgba(6, 10, 18, 0.58);
+  border: 1px solid rgba(148, 168, 206, 0.22);
+}
+
+.forge-diff-row {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  font-size: 0.78rem;
+}
+
+.forge-diff-arrow {
+  color: #4ade80;
+  font-family: var(--font-pixel);
+  font-weight: 700;
+}
+
+/* =========================================================
+   MERCADO REAL (TIENDA) Y SANTUARIO DE MASCOTAS / MONTURAS
+   ========================================================= */
+.shop-toolbar-row {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 10px;
+  flex-wrap: wrap;
+}
+
+.shop-qty-group {
+  display: inline-flex;
+  align-items: center;
+  gap: 4px;
+  background: rgba(8, 12, 22, 0.55);
+  border: 1px solid rgba(148, 168, 206, 0.28);
+  border-radius: 6px;
+  padding: 3px 6px;
+}
+
+.shop-qty-lbl {
+  font-size: 0.72rem;
+  color: #94a3b8;
+  margin-right: 2px;
+}
+
+.shop-qty-btn {
+  padding: 2px 8px;
+  font-family: var(--font-pixel);
+  font-size: 0.72rem;
+  color: #cbd5e1;
+  background: transparent;
+  border: 1px solid transparent;
+  border-radius: 4px;
+  cursor: pointer;
+}
+
+.shop-qty-btn.active {
+  color: #fde047;
+  border-color: rgba(251, 191, 36, 0.65);
+  background: rgba(180, 120, 24, 0.35);
+}
+
+.shop-cards-grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(205px, 1fr));
+  gap: 10px;
+  max-height: 58vh;
+  overflow-y: auto;
+  padding: 2px;
+}
+
+.shop-glass-card {
+  display: flex;
+  flex-direction: column;
+  justify-content: space-between;
+  gap: 8px;
+  padding: 10px 12px;
+  border-radius: 8px;
+  background: rgba(10, 15, 28, 0.54);
+  border: 1px solid rgba(148, 168, 206, 0.28);
+  transition: border-color 0.14s ease, transform 0.14s ease;
+}
+
+.shop-glass-card:hover {
+  border-color: rgba(251, 191, 36, 0.68);
+  transform: translateY(-2px);
+}
+
+.shop-card-top {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+}
+
+.shop-card-ico {
+  width: 46px;
+  height: 46px;
+  border-radius: 7px;
+  background: rgba(6, 9, 16, 0.72);
+  border: 1px solid rgba(214, 172, 84, 0.45);
+  display: grid;
+  place-items: center;
+  flex-shrink: 0;
+}
+
+.shop-card-title {
+  font-family: var(--font-pixel);
+  font-size: 0.84rem;
+  color: #f8fafc;
+}
+
+.shop-card-sub {
+  font-size: 0.7rem;
+  color: #94a3b8;
+  line-height: 1.3;
+}
+
+.shop-card-foot {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+  padding-top: 6px;
+  border-top: 1px solid rgba(148, 163, 184, 0.16);
+}
+
+.shop-price-pill {
+  font-family: var(--font-pixel);
+  font-size: 0.8rem;
+  color: #fde047;
+}
+
+/* Santuario de Mascotas y Establo de Monturas */
+.pets-sanctuary-wrap,
+.mounts-stable-wrap {
+  display: grid;
+  grid-template-columns: 290px 1fr;
+  gap: 14px;
+  align-items: stretch;
+}
+
+.companion-roster-list {
+  display: flex;
+  flex-direction: column;
+  gap: 7px;
+  max-height: 60vh;
+  overflow-y: auto;
+  padding-right: 2px;
+}
+
+.companion-roster-item {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  padding: 8px 10px;
+  border-radius: 8px;
+  background: rgba(10, 15, 28, 0.52);
+  border: 1px solid rgba(148, 168, 206, 0.28);
+  cursor: pointer;
+  text-align: left;
+  color: #f1f5f9;
+  transition: all 0.14s ease;
+}
+
+.companion-roster-item:hover,
+.companion-roster-item.selected {
+  border-color: #fde047;
+  background: rgba(34, 28, 16, 0.62);
+}
+
+.companion-roster-item.locked {
+  opacity: 0.72;
+}
+
+.companion-stage-panel {
+  background: var(--ui-glass-subpanel);
+  border: 1px solid rgba(214, 172, 84, 0.34);
+  border-radius: 9px;
+  padding: 14px 16px;
+  display: grid;
+  grid-template-columns: 240px 1fr;
+  gap: 16px;
+  align-items: center;
+}
+
+.companion-canvas-box {
+  width: 232px;
+  height: 192px;
+  border-radius: 8px;
+  background: radial-gradient(circle at 50% 65%, rgba(251, 191, 36, 0.16), rgba(6, 10, 18, 0.55) 74%);
+  border: 1px solid rgba(214, 172, 84, 0.45);
   image-rendering: pixelated;
 }
 
-.forge-item,
-.equip-summary-card,
-.equipped-pet-showcase,
-.talent-branch,
-.bag-footer-bar {
-  background-image: url('../assets/ui/ui_forge_banner.png') !important;
-  background-size: 100% 100% !important;
-  background-repeat: no-repeat !important;
-  image-rendering: pixelated;
-  border-color: #b45309 !important;
+/* Mapa Continental */
+.worldmap-legend-pills {
+  display: flex;
+  gap: 6px;
+  flex-wrap: wrap;
 }
 
-.icon-slot-card,
-.rpg-portrait-card {
-  background-image: url('../assets/ui/ui_skill_card.png') !important;
-  background-size: 100% 100% !important;
-  background-repeat: no-repeat !important;
-  image-rendering: pixelated;
-  padding: 8px 6px !important;
-  border: 1px solid #92400e !important;
+.wm-pill {
+  font-family: var(--font-pixel);
+  font-size: 0.68rem;
+  padding: 2px 8px;
+  border-radius: 999px;
+  border: 1px solid transparent;
 }
 
-.stats-box,
-.pet-stat-box,
+.wm-pill.alba { background: rgba(37, 99, 235, 0.25); border-color: rgba(96, 165, 250, 0.65); color: #bfdbfe; }
+.wm-pill.hierro { background: rgba(185, 28, 28, 0.28); border-color: rgba(248, 113, 113, 0.65); color: #fecaca; }
+.wm-pill.disputed { background: rgba(126, 34, 206, 0.28); border-color: rgba(192, 132, 252, 0.65); color: #e9d5ff; }
+
+.worldmap-visual-wrap {
+  background: rgba(6, 10, 18, 0.45) !important;
+  border: 1px solid rgba(214, 172, 84, 0.38) !important;
+  border-radius: 8px !important;
+  overflow: hidden;
+}
+
 .worldmap-detail-bar {
-  background-image: url('../assets/ui/ui_stats_plate.png') !important;
-  background-size: 100% 100% !important;
-  background-repeat: no-repeat !important;
-  image-rendering: pixelated;
+  background-image: none !important;
+  background: rgba(8, 12, 22, 0.56) !important;
+  border: 1px solid rgba(214, 172, 84, 0.36) !important;
+  border-radius: 8px !important;
 }
 
-.btn-gold {
-  background-image: url('../assets/ui/ui_btn_gold.png') !important;
-  background-size: 100% 100% !important;
-  background-repeat: no-repeat !important;
-  image-rendering: pixelated;
-  color: #141018 !important;
-  text-shadow: 0 1px 0 rgba(255, 255, 255, 0.45) !important;
-  font-weight: 700 !important;
-}
-
-.btn-secondary,
-.tab-btn,
-.minimap-btn {
-  background-image: url('../assets/ui/ui_btn_steel.png') !important;
-  background-size: 100% 100% !important;
-  background-repeat: no-repeat !important;
-  image-rendering: pixelated;
-}
-
-.tab-btn.active {
-  background-image: url('../assets/ui/ui_btn_gold.png') !important;
-  color: #141018 !important;
-  text-shadow: 0 1px 0 rgba(255, 255, 255, 0.45) !important;
-  font-weight: 700 !important;
+@media (max-width: 920px) {
+  .forge-anvil-workspace {
+    grid-template-columns: 1fr;
+  }
+  .pets-sanctuary-wrap,
+  .mounts-stable-wrap,
+  .companion-stage-panel {
+    grid-template-columns: 1fr;
+  }
+  .modal-char-compact {
+    width: min(410px, calc(100vw - 16px)) !important;
+  }
 }
 
 /* =========================================================

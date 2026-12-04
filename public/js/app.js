@@ -29,6 +29,8 @@ import {
   renderBackpackModal,
   hideItemHoverTooltip,
   renderPetsModal,
+  renderMountsModal,
+  stopMountPreviewLoop,
   renderBossesModal,
   renderUpgradesModal,
   renderShopModal,
@@ -72,7 +74,7 @@ const creatorState = {
 };
 
 let charTab = 'equipo';
-let upgradeTab = 'weapon';
+let upgradeTab = 'anvil';
 let shopTab = 'consumables';
 let authMode = 'login';
 let achievementsReturnRoute = 'personajes';
@@ -94,6 +96,8 @@ const engine = new GameEngine(canvas, {
   onOpenUpgrades: () => navigate('mejoras'),
   onOpenShop: () => navigate('tienda'),
   onOpenWorldMap: () => navigate('mapa'),
+  onOpenMounts: () => navigate('monturas'),
+  onOpenPets: () => navigate('mascotas'),
   onOpenBosses: () => navigate('jefes'),
   onZoneBanner: (title, sub) => showZoneBanner(title, sub),
   onVictory: () => {
@@ -638,6 +642,7 @@ function renderOpenCharacterPanel() {
     onSave: () => persistActiveSlot(engine.exportSave(), false),
     onOpenUpgrades: () => navigate('mejoras'),
     onOpenPets: () => navigate('mascotas'),
+    onOpenMounts: () => navigate('monturas'),
     onClose: () => {
       document.getElementById('modal-character')?.classList.add('hidden');
       hideItemHoverTooltip();
@@ -654,6 +659,7 @@ function renderOpenBackpackPanel() {
   renderBackpackModal(engine, {
     onToast: showToast,
     onSave: () => persistActiveSlot(engine.exportSave(), false),
+    onOpenUpgrades: () => navigate('mejoras'),
     onClose: () => {
       document.getElementById('modal-backpack')?.classList.add('hidden');
       hideItemHoverTooltip();
@@ -755,13 +761,14 @@ function renderAccountModal() {
 function handleRoute({ route, param }) {
   closeDrawer();
   hideAllModals();
+  stopMountPreviewLoop();
 
   const homeEl = document.getElementById('screen-home');
   const slotsEl = document.getElementById('screen-slots');
   const createEl = document.getElementById('screen-create');
   const gameEl = document.getElementById('screen-game');
 
-  const isGameRoute = ['jugar', 'pausa', 'caracteristicas', 'mascotas', 'jefes', 'mejoras', 'tienda', 'mapa'].includes(route);
+  const isGameRoute = ['jugar', 'pausa', 'caracteristicas', 'mascotas', 'monturas', 'jefes', 'mejoras', 'tienda', 'mapa'].includes(route);
 
   if (isGameRoute && !getActiveSave()) {
     const first = SLOT_KEYS.find((k) => slotsMap[k]?.saveData);
@@ -802,8 +809,12 @@ function handleRoute({ route, param }) {
       document.getElementById('modal-character').classList.remove('hidden');
     } else if (route === 'mascotas') {
       engine.setPaused(true);
-      renderPetsModal(engine, showToast, () => persistActiveSlot(engine.exportSave(), false));
       document.getElementById('modal-pets').classList.remove('hidden');
+      renderPetsModal(engine, showToast, () => persistActiveSlot(engine.exportSave(), false));
+    } else if (route === 'monturas') {
+      engine.setPaused(true);
+      document.getElementById('modal-mounts').classList.remove('hidden');
+      renderMountsModal(engine, showToast, () => persistActiveSlot(engine.exportSave(), false));
     } else if (route === 'jefes') {
       engine.setPaused(true);
       renderBossesModal(engine);
@@ -1143,8 +1154,15 @@ function bindEvents() {
   document.getElementById('btn-hud-potion').addEventListener('click', () => engine.useBestHealPotion());
   document.getElementById('btn-hud-upgrades').addEventListener('click', () => navigate('mejoras'));
   document.getElementById('btn-hud-shop').addEventListener('click', () => navigate('tienda'));
+  document.getElementById('btn-hud-mounts')?.addEventListener('click', () => navigate('monturas'));
   document.getElementById('btn-hud-backpack').addEventListener('click', () => toggleBackpackPanel());
   document.getElementById('btn-hud-worldmap').addEventListener('click', () => navigate('mapa'));
+  document.getElementById('minimap-canvas')?.addEventListener('click', () => navigate('mapa'));
+  document.getElementById('btn-minimap-zoom')?.addEventListener('click', () => {
+    engine.minimapZoom = (engine.minimapZoom || 2) > 1.5 ? 1 : 2;
+  });
+  document.getElementById('btn-pets-goto-mounts')?.addEventListener('click', () => navigate('monturas'));
+  document.getElementById('btn-mounts-goto-pets')?.addEventListener('click', () => navigate('mascotas'));
   document.getElementById('btn-hud-pause').addEventListener('click', () => navigate('pausa'));
   document.getElementById('hud-quest-box').addEventListener('click', (e) => {
     e.currentTarget.classList.toggle('collapsed');
@@ -1235,7 +1253,7 @@ function bindEvents() {
         document.getElementById('modal-backpack')?.classList.add('hidden');
       } else if (target === 'modal-dialog') { document.getElementById('modal-dialog').classList.add('hidden'); engine.setPaused(false); }
       else if (target === 'modal-confirm-delete') { pendingDeleteSlot = null; document.getElementById('modal-confirm-delete').classList.add('hidden'); }
-      else if (['modal-pets', 'modal-bosses', 'modal-upgrades', 'modal-shop', 'modal-worldmap', 'modal-pause'].includes(target)) navigate('jugar');
+      else if (['modal-pets', 'modal-mounts', 'modal-bosses', 'modal-upgrades', 'modal-shop', 'modal-worldmap', 'modal-pause'].includes(target)) navigate('jugar');
       else if (target === 'modal-achievements') navigate(achievementsReturnRoute === 'pausa' ? 'pausa' : 'personajes');
       else navigate('personajes');
     });

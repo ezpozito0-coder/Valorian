@@ -9,6 +9,8 @@ import {
   CLASSES,
   ITEMS,
   PETS,
+  MOUNTS,
+  WEARABLE_SLOTS,
   QUESTS,
   ACHIEVEMENTS,
   MAPS_META,
@@ -17,8 +19,8 @@ import {
   TALENTS,
   xpNeededForLevel,
   petXpNeeded,
-  computeWeaponAtkBonus,
-  computeArmorBonuses,
+  computeSlotBonuses,
+  defaultGearUpgrades,
   normalizeSave
 } from './data.js';
 import {
@@ -140,6 +142,8 @@ export class GameEngine {
       gold: s.gold ?? 60,
       equipment: s.equipment,
       gearSlots: s.gearSlots,
+      gearUpgrades: s.gearUpgrades || defaultGearUpgrades(s.equipment),
+      itemUpgrades: s.itemUpgrades || {},
       skillPoints: s.skillPoints,
       skillLevels: [...s.skillLevels],
       talentPoints: s.talentPoints,
@@ -147,6 +151,9 @@ export class GameEngine {
       ownedPets: s.ownedPets,
       activePet: s.activePet,
       petProgress: s.petProgress,
+      ownedMounts: s.ownedMounts || ['corcel_guerra'],
+      activeMount: s.activeMount || 'corcel_guerra',
+      mounted: false,
       openedChests: s.openedChests,
       unlockedAchievements: s.unlockedAchievements,
       backpack: s.backpack,
@@ -219,20 +226,31 @@ export class GameEngine {
     const p = this.player;
     const cls = CLASSES[p.heroClass] || CLASSES.guerrero;
     const lvlOff = Math.max(0, p.level - 1);
-    const armorB = computeArmorBonuses(p.equipment.armor);
-    const weapAtk = computeWeaponAtkBonus(p.equipment.weapon);
 
-    // Bonos de equipo exclusivo en las 12 ranuras
-    let gearHp = 0, gearMp = 0, gearAtk = 0, gearDef = 0, gearCrit = 0;
-    for (const itemId of Object.values(p.gearSlots || {})) {
-      const it = ITEMS[itemId];
-      if (!it || it.type !== 'equipment') continue;
-      gearHp += it.hp || 0;
-      gearMp += it.mp || 0;
-      gearAtk += it.atk || 0;
-      gearDef += it.def || 0;
-      gearCrit += it.crit || 0;
+    // Sincronizar ranuras principales con estructura legacy para efectos visuales y logros
+    if (!p.gearUpgrades) p.gearUpgrades = defaultGearUpgrades(p.equipment);
+    p.equipment.weapon = { ...p.gearUpgrades.arma };
+    p.equipment.armor = { ...p.gearUpgrades.pechera };
+
+    // Bonos acumulados de las 11 ranuras vestibles (base + ítem + grado + refuerzo + calidad + encantamiento)
+    let gearHp = 0, gearMp = 0, gearAtk = 0, gearDef = 0, gearCrit = 0, gearSpd = 0;
+    for (const slot of WEARABLE_SLOTS) {
+      const itemId = p.gearSlots?.[slot.id] ?? (slot.id === 'arma' || slot.id === 'pechera' ? 'base' : null);
+      if (!itemId) continue;
+      const b = computeSlotBonuses(slot.id, itemId, p.gearUpgrades?.[slot.id]);
+      gearHp += b.hp || 0;
+      gearMp += b.mp || 0;
+      gearAtk += b.atk || 0;
+      gearDef += b.def || 0;
+      gearCrit += b.crit || 0;
+      gearSpd += b.speed || 0;
     }
+
+    // Bonos pasivos de la Montura equipada
+    const activeMountDef = MOUNTS[p.activeMount] || MOUNTS.corcel_guerra;
+    const mountHp = activeMountDef?.hpBonus || 0;
+    const mountAtk = activeMountDef?.atkBonus || 0;
+    const mountDef = activeMountDef?.defBonus || 0;
 
     // Bonos de Talentos
     const tl = p.talentLevels || {};
@@ -266,12 +284,12 @@ export class GameEngine {
     }
 
     const shieldDef = p.shieldBuffTimer > 0 ? 14 : 0;
-    const maxHp = Math.round((cls.hp + lvlOff * cls.hpPerLvl + armorB.hp + gearHp + talHp + petHp) * hpPct);
+    const maxHp = Math.round((cls.hp + lvlOff * cls.hpPerLvl + gearHp + mountHp + talHp + petHp) * hpPct);
     const maxMp = Math.round((cls.mp + lvlOff * cls.mpPerLvl + gearMp + talMp) * hpPct);
-    const atk = Math.round((cls.atk + lvlOff * cls.atkPerLvl + weapAtk + gearAtk + talAtk + petAtk) * atkPct);
-    const def = Math.round((cls.def + lvlOff * cls.defPerLvl + armorB.def + gearDef + talDef + petDef + shieldDef) * defPct);
+    const atk = Math.round((cls.atk + lvlOff * cls.atkPerLvl + gearAtk + mountAtk + talAtk + petAtk) * atkPct);
+    const def = Math.round((cls.def + lvlOff * cls.defPerLvl + gearDef + mountDef + talDef + petDef + shieldDef) * defPct);
     const crit = Math.min(75, (cls.crit || 5) + gearCrit + talCrit + petCrit);
-    const speed = cls.speed + talSpd;
+    const speed = cls.speed + talSpd + gearSpd;
 
     return { maxHp, maxMp, atk, def, crit, speed };
   }
@@ -322,6 +340,8 @@ export class GameEngine {
       gold: p.gold,
       equipment: p.equipment,
       gearSlots: { ...p.gearSlots, mascota: p.activePet },
+      gearUpgrades: p.gearUpgrades,
+      itemUpgrades: p.itemUpgrades,
       skillPoints: p.skillPoints,
       skillLevels: p.skillLevels,
       talentPoints: p.talentPoints,
@@ -329,6 +349,8 @@ export class GameEngine {
       ownedPets: p.ownedPets,
       activePet: p.activePet,
       petProgress: p.petProgress,
+      ownedMounts: p.ownedMounts || ['corcel_guerra'],
+      activeMount: p.activeMount || 'corcel_guerra',
       openedChests: p.openedChests,
       unlockedAchievements: p.unlockedAchievements,
       backpack: p.backpack,
@@ -408,6 +430,8 @@ export class GameEngine {
     else if (code === 'KeyM') this.callbacks.onOpenUpgrades?.();
     else if (code === 'KeyT') this.callbacks.onOpenShop?.();
     else if (code === 'KeyN') this.callbacks.onOpenWorldMap?.();
+    else if (code === 'KeyV') this.callbacks.onOpenMounts?.();
+    else if (code === 'KeyP') this.callbacks.onOpenPets?.();
     else if (code === 'KeyJ') this.callbacks.onOpenBosses?.();
     else if (code === 'Escape') this.callbacks.onTogglePause?.();
   }
@@ -540,7 +564,8 @@ export class GameEngine {
       }
     }
 
-    const mountMult = p.mounted ? 1.65 : 1;
+    const activeMountDef = MOUNTS[p.activeMount] || MOUNTS.corcel_guerra;
+    const mountMult = p.mounted ? (activeMountDef?.speedMult || 1.58) : 1;
     const spd = p.speed * mountMult * terrainSpeedMult * (p.speedBuffTimer > 0 ? 1.45 : 1) * (p.slowedTimer > 0 ? 0.55 : 1);
     const onIce = this.isOnIce(p.x, p.y);
 
@@ -717,7 +742,13 @@ export class GameEngine {
       this.callbacks.onAutoSave?.(this.exportSave());
     }
 
-    drawMinimap(this.minimapCanvas, this.map, p);
+    drawMinimap(this.minimapCanvas, this.map, p, {
+      zoom: this.minimapZoom || 2,
+      camera: this.camera,
+      vw: window.innerWidth,
+      vh: window.innerHeight,
+      elapsed: this.elapsed
+    });
     this.callbacks.onHudUpdate?.(this.getHudSnapshot());
   }
 
@@ -1485,11 +1516,12 @@ export class GameEngine {
   toggleMount() {
     if (!this.player || this.paused) return;
     const p = this.player;
+    const mDef = MOUNTS[p.activeMount] || MOUNTS.corcel_guerra;
     p.mounted = !p.mounted;
     sfx.playSkill(p.gender);
-    this.addEffect('ring', p.x, p.y + 8, 38, p.mounted ? '#FDE047' : '#94A3B8', 0.3);
+    this.addEffect('ring', p.x, p.y + 8, 38, p.mounted ? (mDef.auraColor || '#FDE047') : '#94A3B8', 0.3);
     this.callbacks.onToast?.(
-      p.mounted ? 'Montura de Guerra invocada (+65% Velocidad). Pulsa Z o ataca para desmontar.' : 'Desmontaste de tu corcel.',
+      p.mounted ? `${mDef.name} invocado (${mDef.speedPctText}). Pulsa Z o ataca para desmontar.` : `Desmontaste de ${mDef.name}.`,
       'info'
     );
   }
@@ -2268,6 +2300,11 @@ export class GameEngine {
       def: st.def,
       crit: st.crit,
       zone: this.map.name,
+      x: Math.round(p.x),
+      y: Math.round(p.y),
+      mounted: Boolean(p.mounted),
+      activeMount: p.activeMount || 'corcel_guerra',
+      minimapZoom: this.minimapZoom || 2,
       quest: p.quest,
       potions: this.getItemQty('pocion_vida') + this.getItemQty('pocion_grande'),
       bagCount: p.backpack.length,

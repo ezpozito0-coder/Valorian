@@ -34,6 +34,18 @@ export const OFFENSE_SLOTS = [
   { id: 'mascota', label: 'Mascota', icon: '🐾' }
 ];
 
+// Las 11 ranuras de equipo vestible que admiten mejora individual en la Forja Rúnica
+export const WEARABLE_SLOTS = [
+  ...DEFENSE_SLOTS,
+  ...OFFENSE_SLOTS.filter((s) => s.id !== 'mascota')
+];
+
+export const ENCHANTMENTS = {
+  fire: { id: 'fire', name: 'Llama Solar', gemId: 'gema_fuego', color: '#F97316', bonusText: '+15% Daño Ígneo y +5 ATQ', atk: 5 },
+  ice: { id: 'ice', name: 'Escarcha Boreal', gemId: 'gema_hielo', color: '#38BDF8', bonusText: 'Ralentiza al golpear y +30 PM', mp: 30 },
+  nature: { id: 'nature', name: 'Savia Vital', gemId: 'gema_naturaleza', color: '#22C55E', bonusText: 'Roba vida al golpear y +40 PV', hp: 40 }
+};
+
 export const TITLES = {
   vencedor_malakor: {
     id: 'vencedor_malakor',
@@ -118,51 +130,63 @@ export const BOSS_META = {
 
 export const MAPS_META = {
   aldea: {
-    id: 'aldea', order: 1, name: 'Villa Alba', levelRange: 'Territorio Guardia del Alba', reqLevel: 1,
-    color: '#22C55E', spawnX: 800, spawnY: 700, mapX: 0.20, mapY: 0.64, bossId: null,
-    desc: 'Capital de la Guardia del Alba con Fuente Real, Taberna, Herrería, Zona de Entrenamiento y Portal al Mapa de Hielo.'
-  },
-  aldea_hierro: {
-    id: 'aldea_hierro', order: 2, name: 'Bastión de Hierro', levelRange: 'Territorio Clanes de Hierro', reqLevel: 1,
-    color: '#DC2626', spawnX: 800, spawnY: 700, mapX: 0.88, mapY: 0.56, bossId: null,
-    desc: 'Fortaleza capital de los Clanes de Hierro conectada a las Estepas de Sangre. Si eres del Alba puedes invadirla.'
-  },
-  estepas_hierro: {
-    id: 'estepas_hierro', order: 3, name: 'Estepas de Sangre', levelRange: 'Niveles 1–20 · Territorio Hierro', reqLevel: 1,
-    color: '#B91C1C', spawnX: 800, spawnY: 1140, mapX: 0.82, mapY: 0.44, bossId: null,
-    desc: 'Tierras rojas de caza de los Clanes de Hierro, custodiadas por patrullas y centinelas que atacan a intrusos del Alba.'
-  },
-  fundicion_hierro: {
-    id: 'fundicion_hierro', order: 4, name: 'Cañón de la Fundición', levelRange: 'Niveles 20–45 · Territorio Hierro', reqLevel: 1,
-    color: '#EA580C', spawnX: 800, spawnY: 1140, mapX: 0.76, mapY: 0.36, bossId: null,
-    desc: 'Minas volcánicas y puentes de fundición entre las Estepas de Sangre y las Montañas Heladas, vigiladas por guardias de Hierro.'
+    id: 'aldea', order: 1, territory: 'alba', name: 'Villa Alba', levelRange: 'Capital · Guardia del Alba', reqLevel: 1,
+    color: '#3B82F6', spawnX: 800, spawnY: 700, mapX: 0.16, mapY: 0.74, bossId: null,
+    desc: 'Capital amurallada de la Guardia del Alba con Fuente Real, Taberna, Herrería y Zona de Entrenamiento.'
   },
   bosque: {
-    id: 'bosque', order: 5, name: 'Bosque de la Fractura', levelRange: 'Niveles 1–15', reqLevel: 1,
-    color: '#16A34A', spawnX: 800, spawnY: 1140, mapX: 0.34, mapY: 0.38, bossId: null,
-    desc: 'Sendero Sur, Río con puente, Ruinas y acceso a la cueva corrupta.'
+    id: 'bosque', order: 2, territory: 'alba', name: 'Bosque de la Fractura', levelRange: 'Niveles 1–15 · Alba', reqLevel: 1,
+    color: '#22C55E', spawnX: 800, spawnY: 1140, mapX: 0.24, mapY: 0.50, bossId: null,
+    desc: 'Sendero Sur, Río con puente antiguo, Ruinas élficas y entrada a la Cueva del Vacío.'
   },
   cueva: {
-    id: 'cueva', order: 6, name: 'Cueva del Vacío', levelRange: 'Niveles 15–30', reqLevel: 1,
-    color: '#9333EA', spawnX: 800, spawnY: 1140, mapX: 0.49, mapY: 0.72, bossId: 'malakor',
-    desc: 'Túneles oscuros, Paso del Abismo y el Altar del jefe Malakor.'
+    id: 'cueva', order: 3, territory: 'disputed', name: 'Cueva del Vacío', levelRange: 'Niveles 15–30 · Subterráneo', reqLevel: 1,
+    color: '#9333EA', spawnX: 800, spawnY: 1140, mapX: 0.36, mapY: 0.70, bossId: 'malakor',
+    desc: 'Túneles abisales iluminados por cristales corruptos y el Altar del Guardián Caído Malakor.'
   },
   desierto: {
-    id: 'desierto', order: 7, name: 'Desierto de Ceniza', levelRange: 'Niveles 30–50', reqLevel: 30,
-    color: '#EA580C', spawnX: 800, spawnY: 1140, mapX: 0.68, mapY: 0.68, bossId: 'ignis',
-    desc: 'Tierras quemadas con ceniza, lava y el Cráter de Ignis.'
+    id: 'desierto', order: 4, territory: 'disputed', name: 'Desierto de Ceniza', levelRange: 'Niveles 30–50 · Tierras Áridas', reqLevel: 30,
+    color: '#EA580C', spawnX: 800, spawnY: 1140, mapX: 0.46, mapY: 0.52, bossId: 'ignis',
+    desc: 'Dunas calcinadas, ríos de magma y el Cráter ardiente del Señor de la Ceniza, Ignis.'
   },
   montanas: {
-    id: 'montanas', order: 8, name: 'Montañas Heladas', levelRange: 'Niveles 50–70 · Frontera', reqLevel: 1,
-    color: '#38BDF8', spawnX: 800, spawnY: 1140, mapX: 0.67, mapY: 0.31, bossId: 'boreas',
-    desc: 'Cordilleras nevadas que conectan Villa Alba y el Cañón de la Fundición de Hierro con la Cima de Boreas.'
+    id: 'montanas', order: 5, territory: 'disputed', name: 'Montañas Heladas', levelRange: 'Niveles 50–70 · Frontera Central', reqLevel: 1,
+    color: '#38BDF8', spawnX: 800, spawnY: 1140, mapX: 0.54, mapY: 0.33, bossId: 'boreas',
+    desc: 'Paso fronterizo nevado donde confluyen las rutas del Alba y de Hierro bajo la mirada de Boreas.'
   },
   fortaleza: {
-    id: 'fortaleza', order: 9, name: 'Fortaleza del Vacío', levelRange: 'Niveles 70–90', reqLevel: 70,
-    color: '#7E22CE', spawnX: 800, spawnY: 1140, mapX: 0.52, mapY: 0.21, bossId: 'vaelor',
-    desc: 'Origen de la Fractura y Salón del Trono de Vaelor.'
+    id: 'fortaleza', order: 6, territory: 'disputed', name: 'Fortaleza del Vacío', levelRange: 'Niveles 70–90 · Ciudadela Final', reqLevel: 70,
+    color: '#A855F7', spawnX: 800, spawnY: 1140, mapX: 0.52, mapY: 0.14, bossId: 'vaelor',
+    desc: 'Epicentro de la Fractura y Salón del Trono donde aguarda Vaelor.'
+  },
+  fundicion_hierro: {
+    id: 'fundicion_hierro', order: 7, territory: 'hierro', name: 'Cañón de la Fundición', levelRange: 'Niveles 20–45 · Hierro', reqLevel: 1,
+    color: '#F97316', spawnX: 800, spawnY: 1140, mapX: 0.72, mapY: 0.36, bossId: null,
+    desc: 'Minas volcánicas y puentes de forja entre las Estepas de Sangre y la Frontera Helada.'
+  },
+  estepas_hierro: {
+    id: 'estepas_hierro', order: 8, territory: 'hierro', name: 'Estepas de Sangre', levelRange: 'Niveles 1–20 · Hierro', reqLevel: 1,
+    color: '#DC2626', spawnX: 800, spawnY: 1140, mapX: 0.80, mapY: 0.55, bossId: null,
+    desc: 'Llanuras carmesí de caza de los Clanes de Hierro, vigiladas por patrullas y centinelas.'
+  },
+  aldea_hierro: {
+    id: 'aldea_hierro', order: 9, territory: 'hierro', name: 'Bastión de Hierro', levelRange: 'Capital · Clanes de Hierro', reqLevel: 1,
+    color: '#EF4444', spawnX: 800, spawnY: 700, mapX: 0.86, mapY: 0.76, bossId: null,
+    desc: 'Ciudadela capital de los Clanes de Hierro conectada a las Estepas de Sangre.'
   }
 };
+
+// Grafo real de rutas y portales entre las 9 regiones del continente
+export const MAP_CONNECTIONS = [
+  ['aldea', 'bosque'],
+  ['bosque', 'cueva'],
+  ['cueva', 'desierto'],
+  ['desierto', 'montanas'],
+  ['montanas', 'fortaleza'],
+  ['aldea_hierro', 'estepas_hierro'],
+  ['estepas_hierro', 'fundicion_hierro'],
+  ['fundicion_hierro', 'montanas']
+];
 
 export const FACTIONS = {
   alba: {
@@ -270,20 +294,139 @@ export const PETS = {
   }
 };
 
+// Catálogo dedicado de Monturas de Valoria
+export const MOUNTS = {
+  corcel_guerra: {
+    id: 'corcel_guerra',
+    name: 'Corcel de Guerra Blindado',
+    icon: '🐎',
+    assetKey: 'montura_caballo',
+    tintFilter: 'none',
+    auraColor: '#FDE047',
+    speedMult: 1.58,
+    speedPctText: '+58% Velocidad',
+    hpBonus: 20,
+    atkBonus: 0,
+    defBonus: 3,
+    price: 0,
+    terrainImmune: true,
+    desc: 'Corcel real con barda de acero templado. Ignora ventiscas y tormentas de arena y otorga +20 PV y +3 DEF pasivos.'
+  },
+  huargo_escarcha: {
+    id: 'huargo_escarcha',
+    name: 'Huargo de Escarcha',
+    icon: '🐺',
+    assetKey: 'mascota_lobo',
+    tintFilter: 'hue-rotate(185deg) saturate(1.45) brightness(1.06)',
+    auraColor: '#38BDF8',
+    speedMult: 1.66,
+    speedPctText: '+66% Velocidad',
+    hpBonus: 55,
+    atkBonus: 4,
+    defBonus: 5,
+    price: 380,
+    terrainImmune: true,
+    desc: 'Gran huargo salvaje de las Montañas Heladas. Ágil sobre nieve y roca, otorga +55 PV, +4 ATQ y +5 DEF pasivos.'
+  },
+  destrero_ceniza: {
+    id: 'destrero_ceniza',
+    name: 'Destrero Real de Ceniza',
+    icon: '🔥',
+    assetKey: 'montura_caballo',
+    tintFilter: 'hue-rotate(-28deg) saturate(1.75) contrast(1.08)',
+    auraColor: '#F97316',
+    speedMult: 1.74,
+    speedPctText: '+74% Velocidad',
+    hpBonus: 75,
+    atkBonus: 9,
+    defBonus: 7,
+    price: 680,
+    terrainImmune: true,
+    desc: 'Corcel forjado en magma rúnico de la Fundición. Deja brasas al galopar y suma +75 PV, +9 ATQ y +7 DEF.'
+  },
+  draco_asalto: {
+    id: 'draco_asalto',
+    name: 'Draco Imperial del Vacío',
+    icon: '🐲',
+    assetKey: 'mascota_dragon',
+    tintFilter: 'hue-rotate(250deg) saturate(1.35) brightness(1.05)',
+    auraColor: '#C084FC',
+    speedMult: 1.82,
+    speedPctText: '+82% Velocidad',
+    hpBonus: 110,
+    atkBonus: 14,
+    defBonus: 10,
+    price: 1150,
+    terrainImmune: true,
+    desc: 'Montura suprema de los señores de la Fractura. +82% Velocidad de galope y +110 PV, +14 ATQ y +10 DEF pasivos.'
+  }
+};
+
 export const ITEMS = {
   pocion_vida: { id: 'pocion_vida', name: 'Poción Pequeña', icon: '🧪', type: 'consumable', heal: 85, price: 25, desc: 'Restaura 85 PV al instante.' },
   pocion_grande: { id: 'pocion_grande', name: 'Poción Grande', icon: '🍷', type: 'consumable', heal: 260, price: 65, desc: 'Restaura 260 PV al instante.' },
   pocion_mana: { id: 'pocion_mana', name: 'Poción de PM', icon: '💧', type: 'consumable', mana: 90, price: 35, desc: 'Restaura 90 PM (Energía) al instante.' },
   pocion_velocidad: { id: 'pocion_velocidad', name: 'Poción de Velocidad', icon: '⚡', type: 'consumable', speedBoost: 12, price: 55, desc: 'Aumenta +45% tu velocidad por 12 segundos.' },
   pergamino_aldea: { id: 'pergamino_aldea', name: 'Pergamino a la Aldea', icon: '📜', type: 'consumable', teleportVillage: true, price: 45, desc: 'Teletransporta al instante a tu Aldea Inicial.' },
-  gema_rubi: { id: 'gema_rubi', name: 'Rubí', icon: '♦️', type: 'gem', gemColor: '#EF4444', price: 140, desc: 'Sube el nivel del equipo de 10 en 10 (hasta Nv. 90).' },
-  gema_esmeralda: { id: 'gema_esmeralda', name: 'Esmeralda', icon: '💚', type: 'gem', gemColor: '#22C55E', price: 120, desc: 'Refuerza el equipo de +1 a +12 (brillo desde +9).' },
-  gema_zafiro: { id: 'gema_zafiro', name: 'Zafiro', icon: '💎', type: 'gem', gemColor: '#3B82F6', price: 180, desc: 'Sube la calidad del equipo hasta Legendario.' },
+  gema_rubi: { id: 'gema_rubi', name: 'Rubí de Grado', icon: '♦️', type: 'gem', forgeRole: 'tier', gemColor: '#EF4444', price: 140, desc: 'Colócalo en el Yunque para subir el Nivel/Grado base de cualquier pieza de equipo (hasta Nv. 90).' },
+  gema_esmeralda: { id: 'gema_esmeralda', name: 'Esmeralda de Refuerzo', icon: '💚', type: 'gem', forgeRole: 'plus', gemColor: '#22C55E', price: 120, desc: 'Colócala en el Yunque para reforzar cualquier pieza de equipo de +1 a +12.' },
+  gema_zafiro: { id: 'gema_zafiro', name: 'Zafiro de Calidad', icon: '💎', type: 'gem', forgeRole: 'quality', gemColor: '#3B82F6', price: 180, desc: 'Colócalo en el Yunque para evolucionar la Calidad del equipo hasta Legendario.' },
+  gema_fuego: { id: 'gema_fuego', name: 'Alma Ígnea', icon: '🔥', type: 'gem', forgeRole: 'enchant', enchantId: 'fire', gemColor: '#F97316', price: 165, desc: 'Gema elemental de Forja: imbuye Llama Solar (+5 ATQ y +15% daño ígneo en arma).' },
+  gema_hielo: { id: 'gema_hielo', name: 'Alma Glacial', icon: '❄️', type: 'gem', forgeRole: 'enchant', enchantId: 'ice', gemColor: '#38BDF8', price: 165, desc: 'Gema elemental de Forja: imbuye Escarcha Boreal (+30 PM y ralentización al golpear).' },
+  gema_naturaleza: { id: 'gema_naturaleza', name: 'Alma Silvestre', icon: '🌿', type: 'gem', forgeRole: 'enchant', enchantId: 'nature', gemColor: '#4ADE80', price: 165, desc: 'Gema elemental de Forja: imbuye Savia Vital (+40 PV y drenaje de vida en combate).' },
   esencia_hierro: { id: 'esencia_hierro', name: 'Esencia de Hierro', icon: '⚒️', type: 'material', price: 35, desc: 'Material de forja de Valoria.' },
-  madera_roble: { id: 'madera_roble', name: 'Madera de Roble', icon: '🪵', type: 'material', gemColor: '#A16207', price: 20, desc: 'Tronco resistente obtenido al talar. Se usa en la Herrería para fabricar armas y reparar defensas.' },
-  piedra_runica: { id: 'piedra_runica', name: 'Piedra Rúnica', icon: '🪨', type: 'material', gemColor: '#94A3B8', price: 25, desc: 'Roca tallada para reforzar escudos, murallas y elixires.' },
-  mineral_hierro: { id: 'mineral_hierro', name: 'Mineral de Hierro', icon: '⛏️', type: 'material', gemColor: '#38BDF8', price: 30, desc: 'Veta pura extraída de las minas para forjar mejores armas y pociones en la Herrería.' },
+  madera_roble: { id: 'madera_roble', name: 'Madera de Roble', icon: '🪵', type: 'material', gemColor: '#A16207', price: 20, desc: 'Tronco resistente obtenido al talar. Se usa en la Herrería para fabricar equipo y elixires.' },
+  piedra_runica: { id: 'piedra_runica', name: 'Piedra Rúnica', icon: '🪨', type: 'material', gemColor: '#94A3B8', price: 25, desc: 'Roca tallada para reforzar escudos, anillos y elixires.' },
+  mineral_hierro: { id: 'mineral_hierro', name: 'Mineral de Hierro', icon: '⛏️', type: 'material', gemColor: '#38BDF8', price: 30, desc: 'Veta pura extraída de las minas para forjar piezas y pociones en la Herrería.' },
   elixir_forja: { id: 'elixir_forja', name: 'Elixir Maestro de Forja', icon: '🍷', type: 'consumable', heal: 420, mana: 140, price: 95, desc: 'Poción artesanal creada en la Herrería con madera y mineral. Restaura 420 PV y 140 PM.' },
+
+  // Armería Base (permite equipar y mejorar las 11 ranuras desde niveles tempranos)
+  casco_acero: {
+    id: 'casco_acero', name: 'Yelmo de Acero Real', icon: '🪖', type: 'equipment', slot: 'casco',
+    quality: 1, def: 6, hp: 38, price: 85,
+    desc: 'Yelmo forjado para aventureros. Mejorable con gemas en el Yunque Rúnico.'
+  },
+  guanteletes_acero: {
+    id: 'guanteletes_acero', name: 'Guanteletes de Vanguardia', icon: '🦾', type: 'equipment', slot: 'guanteletes',
+    quality: 1, def: 5, atk: 3, hp: 26, price: 80,
+    desc: 'Brazales articulados que refuerzan bloqueo e impacto físico.'
+  },
+  guantes_cuero: {
+    id: 'guantes_cuero', name: 'Guantes de Precisión', icon: '🧤', type: 'equipment', slot: 'guantes',
+    quality: 1, atk: 4, crit: 3, mp: 16, price: 75,
+    desc: 'Guantes ligeros encantados para mejorar puntería, canalización y crítico.'
+  },
+  pierneras_forja: {
+    id: 'pierneras_forja', name: 'Grebas del Baluarte', icon: '👖', type: 'equipment', slot: 'pierneras',
+    quality: 1, def: 6, hp: 44, price: 90,
+    desc: 'Pierneras reforzadas que incrementan firmeza y vitalidad máxima.'
+  },
+  botas_explorador: {
+    id: 'botas_explorador', name: 'Botas de Viento Ligero', icon: '🥾', type: 'equipment', slot: 'botas',
+    quality: 1, def: 4, hp: 24, speed: 12, price: 85,
+    desc: 'Botas tachonadas con runas de agilidad (+12 Velocidad, +4 DEF y +24 PV).'
+  },
+  capa_viajero: {
+    id: 'capa_viajero', name: 'Manto Estelar de Valoria', icon: '🪽', type: 'equipment', slot: 'alas',
+    quality: 2, atk: 6, def: 5, hp: 42, mp: 28, price: 150,
+    desc: 'Manto élfico dorsal que protege contra la intemperie y canaliza maná.'
+  },
+  collar_runico: {
+    id: 'collar_runico', name: 'Amuleto Rúnico del Alba', icon: '📿', type: 'equipment', slot: 'collar',
+    quality: 1, atk: 5, mp: 32, crit: 2, price: 110,
+    desc: 'Colgante tallado en piedra lunar. Mejorable con gemas en el Yunque.'
+  },
+  anillo_valor: {
+    id: 'anillo_valor', name: 'Anillo del Valor', icon: '💍', type: 'equipment', slot: 'anillo1', isRing: true,
+    quality: 1, atk: 6, hp: 30, price: 95,
+    desc: 'Sello de combate que incrementa ataque y vitalidad. Equipable en Anillo 1 o 2.'
+  },
+  anillo_sabiduria: {
+    id: 'anillo_sabiduria', name: 'Anillo de Sabiduría', icon: '💍', type: 'equipment', slot: 'anillo2', isRing: true,
+    quality: 1, atk: 4, mp: 34, crit: 3, price: 95,
+    desc: 'Anillo arcano que amplía reserva de PM y precisión crítica. Equipable en Anillo 1 o 2.'
+  },
+
   disfraz_alba: {
     id: 'disfraz_alba', name: 'Tabardo Disfraz del Alba', icon: '🛡️', type: 'equipment', slot: 'pechera',
     disguiseFaction: 'alba', quality: 2, def: 15, hp: 95, price: 140,
@@ -303,7 +446,7 @@ export const ITEMS = {
     desc: 'Exclusivo de Malakor (Épico). +8% Crítico, +45 PM y +8 ATQ.'
   },
   anillo_lava: {
-    id: 'anillo_lava', name: 'Anillo de Lava', icon: '💍', type: 'equipment', slot: 'anillo1',
+    id: 'anillo_lava', name: 'Anillo de Lava', icon: '💍', type: 'equipment', slot: 'anillo1', isRing: true,
     quality: 3, atk: 18, hp: 90, crit: 4, price: 0,
     desc: 'Exclusivo de Ignis (Épico). +18 ATQ, +90 PV y +4% Crítico.'
   },
@@ -319,12 +462,20 @@ export const ITEMS = {
   }
 };
 
+function maxGearUpgradeField(s, field) {
+  let maxVal = Math.max(s.equipment?.weapon?.[field] || 0, s.equipment?.armor?.[field] || 0);
+  for (const u of Object.values(s.gearUpgrades || {})) {
+    if ((u?.[field] || 0) > maxVal) maxVal = u[field];
+  }
+  return maxVal;
+}
+
 export const ACHIEVEMENTS = [
   { id: 'lobos_10', icon: '🐺', title: 'Cazador del Bosque', desc: 'Vence a 10 Lobos Corruptos.', check: (s) => (s.stats?.wolvesTotal || 0) >= 10, progress: (s) => `${Math.min(10, s.stats?.wolvesTotal || 0)}/10` },
   { id: 'cofres_6', icon: '🧰', title: 'Buscador de Tesoros', desc: 'Abre los 6 cofres escondidos de Valoria.', check: (s) => (s.openedChests?.length || 0) >= 6, progress: (s) => `${Math.min(6, s.openedChests?.length || 0)}/6` },
   { id: 'primera_mascota', icon: '🐾', title: 'Compañero Fiel', desc: 'Consigue tu primera mascota.', check: (s) => (s.ownedPets?.length || 0) >= 1, progress: (s) => ((s.ownedPets?.length || 0) >= 1 ? '1/1' : '0/1') },
-  { id: 'arma_12', icon: '⚡', title: 'Brillo Supremo (+12)', desc: 'Sube tu arma o armadura hasta +12.', check: (s) => (s.equipment?.weapon?.plus || 0) >= 12 || (s.equipment?.armor?.plus || 0) >= 12, progress: (s) => `+${Math.max(s.equipment?.weapon?.plus || 0, s.equipment?.armor?.plus || 0)}/+12` },
-  { id: 'arma_legendaria', icon: '🌟', title: 'Forja Legendaria', desc: 'Consigue equipo de calidad Legendaria.', check: (s) => (s.equipment?.weapon?.quality || 0) >= 4 || (s.equipment?.armor?.quality || 0) >= 4 || Boolean(s.gearSlots?.alas), progress: (s) => ((s.equipment?.weapon?.quality || 0) >= 4 || Boolean(s.gearSlots?.alas) ? 'Obtenido' : 'En progreso') },
+  { id: 'arma_12', icon: '⚡', title: 'Brillo Supremo (+12)', desc: 'Sube cualquier pieza de tu equipo hasta +12.', check: (s) => maxGearUpgradeField(s, 'plus') >= 12, progress: (s) => `+${maxGearUpgradeField(s, 'plus')}/+12` },
+  { id: 'arma_legendaria', icon: '🌟', title: 'Forja Legendaria', desc: 'Consigue equipo de calidad Legendaria.', check: (s) => maxGearUpgradeField(s, 'quality') >= 4 || Boolean(s.gearSlots?.alas === 'alas_vacio'), progress: (s) => (maxGearUpgradeField(s, 'quality') >= 4 || Boolean(s.gearSlots?.alas === 'alas_vacio') ? 'Obtenido' : 'En progreso') },
   { id: 'malakor', icon: '👑', title: 'Vencedor de Malakor', desc: 'Derrota a Malakor en la Cueva del Vacío.', check: (s) => Boolean(s.defeatedBosses?.includes('malakor')), progress: (s) => (s.defeatedBosses?.includes('malakor') ? '1/1' : '0/1') },
   { id: 'vaelor', icon: '🏆', title: 'Salvador de Valoria', desc: 'Derrota a Vaelor en la Fortaleza del Vacío.', check: (s) => Boolean(s.defeatedBosses?.includes('vaelor')), progress: (s) => (s.defeatedBosses?.includes('vaelor') ? '1/1' : '0/1') }
 ];
@@ -363,35 +514,136 @@ export function petXpNeeded(level) {
 }
 
 export function getTierUpgradeCost(piece) {
-  const idx = EQUIP_TIERS.indexOf(piece.tier);
+  const idx = EQUIP_TIERS.indexOf(piece?.tier || 1);
   if (idx === -1 || idx >= EQUIP_TIERS.length - 1) return null;
-  return { gemId: 'gema_rubi', gemQty: 1 + Math.floor(idx / 3), gold: 60 + idx * 55, nextTier: EQUIP_TIERS[idx + 1] };
+  return { gemId: 'gema_rubi', gemQty: 1 + Math.floor(idx / 3), gold: 55 + idx * 50, nextTier: EQUIP_TIERS[idx + 1] };
 }
 
 export function getPlusUpgradeCost(piece) {
-  if (piece.plus >= 12) return null;
-  const nextPlus = piece.plus + 1;
-  return { gemId: 'gema_esmeralda', gemQty: nextPlus >= 9 ? 2 : 1, gold: 35 + nextPlus * 30, nextPlus };
+  const curPlus = Number(piece?.plus || 0);
+  if (curPlus >= 12) return null;
+  const nextPlus = curPlus + 1;
+  return { gemId: 'gema_esmeralda', gemQty: nextPlus >= 9 ? 2 : 1, gold: 30 + nextPlus * 28, nextPlus };
 }
 
-export function getQualityUpgradeCost(piece) {
-  if (piece.quality >= QUALITIES.length - 1) return null;
-  const nextQuality = piece.quality + 1;
-  return { gemId: 'gema_zafiro', gemQty: nextQuality >= 3 ? 2 : 1, gold: 90 + nextQuality * 110, nextQuality };
+export function getPlusSuccessChance(nextPlus) {
+  if (nextPlus <= 6) return 1.0;
+  const table = { 7: 0.90, 8: 0.82, 9: 0.72, 10: 0.62, 11: 0.52, 12: 0.45 };
+  return table[nextPlus] ?? 0.5;
+}
+
+export function getQualityUpgradeCost(piece, minQuality = 0) {
+  const curQual = Math.max(Number(piece?.quality || 0), minQuality);
+  if (curQual >= QUALITIES.length - 1) return null;
+  const nextQuality = curQual + 1;
+  return { gemId: 'gema_zafiro', gemQty: nextQuality >= 3 ? 2 : 1, gold: 80 + nextQuality * 105, nextQuality };
 }
 
 export function computeWeaponAtkBonus(weapon) {
-  const tierIdx = Math.max(0, EQUIP_TIERS.indexOf(weapon.tier));
-  const qual = QUALITIES[weapon.quality] || QUALITIES[0];
-  return Math.round((tierIdx * 8 + weapon.plus * 3.5) * qual.mult);
+  const tierIdx = Math.max(0, EQUIP_TIERS.indexOf(weapon?.tier || 1));
+  const qual = QUALITIES[weapon?.quality || 0] || QUALITIES[0];
+  return Math.round((tierIdx * 8 + (weapon?.plus || 0) * 3.5) * qual.mult);
 }
 
 export function computeArmorBonuses(armor) {
-  const tierIdx = Math.max(0, EQUIP_TIERS.indexOf(armor.tier));
-  const qual = QUALITIES[armor.quality] || QUALITIES[0];
+  const tierIdx = Math.max(0, EQUIP_TIERS.indexOf(armor?.tier || 1));
+  const qual = QUALITIES[armor?.quality || 0] || QUALITIES[0];
   return {
-    def: Math.round((tierIdx * 5 + armor.plus * 2.5) * qual.mult),
-    hp: Math.round((tierIdx * 24 + armor.plus * 12) * qual.mult)
+    def: Math.round((tierIdx * 5 + (armor?.plus || 0) * 2.5) * qual.mult),
+    hp: Math.round((tierIdx * 24 + (armor?.plus || 0) * 12) * qual.mult)
+  };
+}
+
+export function normalizeGearPiece(rawPiece, fallbackQuality = 0) {
+  return {
+    tier: EQUIP_TIERS.includes(rawPiece?.tier) ? rawPiece.tier : 1,
+    plus: Math.max(0, Math.min(12, Number(rawPiece?.plus || 0))),
+    quality: Math.max(fallbackQuality, Math.min(4, Number(rawPiece?.quality ?? fallbackQuality))),
+    enchant: rawPiece?.enchant && ENCHANTMENTS[rawPiece.enchant] ? rawPiece.enchant : null
+  };
+}
+
+export function defaultGearUpgrades(legacyEquip = null) {
+  const out = {};
+  for (const s of WEARABLE_SLOTS) {
+    out[s.id] = { tier: 1, plus: 0, quality: 0, enchant: null };
+  }
+  if (legacyEquip?.weapon) {
+    out.arma = normalizeGearPiece(legacyEquip.weapon, 0);
+  }
+  if (legacyEquip?.armor) {
+    out.pechera = normalizeGearPiece(legacyEquip.armor, 0);
+  }
+  return out;
+}
+
+// Cálculo unificado de estadísticas para cualquiera de las 11 ranuras vestibles o piezas de mochila
+export function computeSlotBonuses(slotId, itemId, rawUpg = null) {
+  const it = itemId && itemId !== 'base' ? ITEMS[itemId] : null;
+  if (!itemId && slotId !== 'arma' && slotId !== 'pechera') {
+    return { atk: 0, def: 0, hp: 0, mp: 0, crit: 0, speed: 0, quality: 0, plus: 0, tier: 1, enchant: null };
+  }
+  const baseQual = it?.quality || 0;
+  const upg = normalizeGearPiece(rawUpg, baseQual);
+  const tierIdx = Math.max(0, EQUIP_TIERS.indexOf(upg.tier));
+  const qual = QUALITIES[upg.quality] || QUALITIES[0];
+  const ench = upg.enchant ? ENCHANTMENTS[upg.enchant] : null;
+
+  let atk = it?.atk || 0;
+  let def = it?.def || 0;
+  let hp = it?.hp || 0;
+  let mp = it?.mp || 0;
+  let crit = it?.crit || 0;
+  let speed = it?.speed || 0;
+
+  if (slotId === 'arma') {
+    atk += tierIdx * 8 + upg.plus * 3.5;
+  } else if (slotId === 'pechera') {
+    def += tierIdx * 5 + upg.plus * 2.5;
+    hp += tierIdx * 24 + upg.plus * 12;
+  } else if (slotId === 'casco' || slotId === 'pierneras') {
+    def += tierIdx * 2.4 + upg.plus * 1.25;
+    hp += tierIdx * 12 + upg.plus * 6;
+  } else if (slotId === 'guanteletes' || slotId === 'botas') {
+    def += tierIdx * 1.8 + upg.plus * 0.95;
+    atk += tierIdx * 1.2 + upg.plus * 0.65;
+    hp += tierIdx * 8 + upg.plus * 4;
+    if (slotId === 'botas') speed += Math.round(upg.plus * 0.8);
+  } else if (slotId === 'guantes') {
+    atk += tierIdx * 2.2 + upg.plus * 1.15;
+    crit += Math.floor(upg.plus / 4);
+  } else if (slotId === 'alas') {
+    atk += tierIdx * 2.8 + upg.plus * 1.4;
+    def += tierIdx * 2.0 + upg.plus * 1.0;
+    hp += tierIdx * 12 + upg.plus * 6;
+    mp += tierIdx * 6 + upg.plus * 3;
+  } else if (slotId === 'collar' || slotId === 'anillo1' || slotId === 'anillo2') {
+    atk += tierIdx * 2.4 + upg.plus * 1.2;
+    hp += tierIdx * 8 + upg.plus * 4;
+    mp += tierIdx * 6 + upg.plus * 3;
+    crit += Math.floor((tierIdx + upg.plus) / 5);
+  }
+
+  // Escalar atributos primarios por multiplicador de Calidad (compensando calidad base de ítem si ya traía)
+  const baseMult = QUALITIES[baseQual]?.mult || 1;
+  const relMult = it ? Math.max(1, qual.mult / Math.max(1, baseMult * 0.82)) : qual.mult;
+
+  atk = Math.round(atk * (slotId === 'arma' && !it ? qual.mult : relMult)) + (ench?.atk || 0);
+  def = Math.round(def * (slotId === 'pechera' && !it ? qual.mult : relMult));
+  hp = Math.round(hp * (slotId === 'pechera' && !it ? qual.mult : relMult)) + (ench?.hp || 0);
+  mp = Math.round(mp * (it ? relMult : 1)) + (ench?.mp || 0);
+
+  return {
+    atk,
+    def,
+    hp,
+    mp,
+    crit,
+    speed,
+    quality: upg.quality,
+    plus: upg.plus,
+    tier: upg.tier,
+    enchant: upg.enchant
   };
 }
 
@@ -418,6 +670,10 @@ function defaultGearSlots() {
 export function createInitialSave({ name, faction, gender = 'male', race, heroClass }) {
   const cls = CLASSES[heroClass] || CLASSES.guerrero;
   const homeMap = faction === 'hierro' ? 'aldea_hierro' : 'aldea';
+  const baseEquip = {
+    weapon: { tier: 1, plus: 0, quality: 0, enchant: null },
+    armor: { tier: 1, plus: 0, quality: 0, enchant: null }
+  };
   return {
     version: 4,
     name: name.trim().slice(0, 15) || 'Héroe',
@@ -439,12 +695,11 @@ export function createInitialSave({ name, faction, gender = 'male', race, heroCl
     maxHp: cls.hp,
     mp: cls.mp,
     maxMp: cls.mp,
-    gold: 60,
-    equipment: {
-      weapon: { tier: 1, plus: 0, quality: 0 },
-      armor: { tier: 1, plus: 0, quality: 0 }
-    },
+    gold: 85,
+    equipment: baseEquip,
     gearSlots: defaultGearSlots(),
+    gearUpgrades: defaultGearUpgrades(baseEquip),
+    itemUpgrades: {},
     skillPoints: 1,
     skillLevels: [1, 1, 1],
     talentPoints: 1,
@@ -460,9 +715,11 @@ export function createInitialSave({ name, faction, gender = 'male', race, heroCl
       gato_volador: { level: 1, xp: 0 },
       dragon_negro: { level: 1, xp: 0 }
     },
+    ownedMounts: ['corcel_guerra'],
+    activeMount: 'corcel_guerra',
     openedChests: [],
     unlockedAchievements: [],
-    backpack: [{ id: 'pocion_vida', qty: 3 }, { id: 'pocion_mana', qty: 2 }],
+    backpack: [{ id: 'pocion_vida', qty: 3 }, { id: 'pocion_mana', qty: 2 }, { id: 'gema_esmeralda', qty: 1 }],
     quest: {
       currentId: 1, talkedBlacksmith: false, dummyHits: 0, wolvesKilled: 0,
       goblinsKilled: 0, crystalsCollected: 0, malakorDefeated: false, completedAll: false
@@ -495,6 +752,13 @@ export function normalizeSave(raw) {
   const rawActivePet = LEGACY_PET_MAP[raw.activePet] || raw.activePet;
   const activePet = rawActivePet && PETS[rawActivePet] ? rawActivePet : migratedPets[0];
 
+  const ownedMounts = (Array.isArray(raw.ownedMounts) ? raw.ownedMounts : ['corcel_guerra'])
+    .filter((id) => Boolean(MOUNTS[id]));
+  if (!ownedMounts.includes('corcel_guerra')) ownedMounts.unshift('corcel_guerra');
+  const activeMount = raw.activeMount && MOUNTS[raw.activeMount] && ownedMounts.includes(raw.activeMount)
+    ? raw.activeMount
+    : ownedMounts[0];
+
   const defeatedBosses = Array.isArray(raw.defeatedBosses)
     ? [...raw.defeatedBosses]
     : raw.quest?.malakorDefeated ? ['malakor'] : [];
@@ -506,6 +770,43 @@ export function normalizeSave(raw) {
   }
 
   const gearSlots = { ...defaultGearSlots(), ...(raw.gearSlots || {}), mascota: activePet };
+
+  const legacyEquip = {
+    weapon: {
+      tier: EQUIP_TIERS.includes(raw.equipment?.weapon?.tier) ? raw.equipment.weapon.tier : 1,
+      plus: Math.max(0, Math.min(12, Number(raw.equipment?.weapon?.plus ?? raw.weaponLevel ?? 0))),
+      quality: Math.max(0, Math.min(4, Number(raw.equipment?.weapon?.quality || 0))),
+      enchant: raw.equipment?.weapon?.enchant || null
+    },
+    armor: {
+      tier: EQUIP_TIERS.includes(raw.equipment?.armor?.tier) ? raw.equipment.armor.tier : 1,
+      plus: Math.max(0, Math.min(12, Number(raw.equipment?.armor?.plus || 0))),
+      quality: Math.max(0, Math.min(4, Number(raw.equipment?.armor?.quality || 0))),
+      enchant: raw.equipment?.armor?.enchant || null
+    }
+  };
+
+  const gearUpgrades = defaultGearUpgrades(legacyEquip);
+  if (raw.gearUpgrades && typeof raw.gearUpgrades === 'object') {
+    for (const s of WEARABLE_SLOTS) {
+      if (raw.gearUpgrades[s.id]) {
+        const eqIt = gearSlots[s.id] && gearSlots[s.id] !== 'base' ? ITEMS[gearSlots[s.id]] : null;
+        gearUpgrades[s.id] = normalizeGearPiece(raw.gearUpgrades[s.id], eqIt?.quality || 0);
+      }
+    }
+  }
+  // Mantener sincronía bidireccional con equipment.weapon / equipment.armor
+  legacyEquip.weapon = { ...gearUpgrades.arma };
+  legacyEquip.armor = { ...gearUpgrades.pechera };
+
+  const itemUpgrades = {};
+  if (raw.itemUpgrades && typeof raw.itemUpgrades === 'object') {
+    for (const [itId, val] of Object.entries(raw.itemUpgrades)) {
+      if (ITEMS[itId]) {
+        itemUpgrades[itId] = normalizeGearPiece(val, ITEMS[itId].quality || 0);
+      }
+    }
+  }
 
   return {
     version: 4,
@@ -529,19 +830,10 @@ export function normalizeSave(raw) {
     mp: raw.mp ?? cls.mp,
     maxMp: raw.maxMp ?? cls.mp,
     gold: raw.gold ?? 60,
-    equipment: {
-      weapon: {
-        tier: EQUIP_TIERS.includes(raw.equipment?.weapon?.tier) ? raw.equipment.weapon.tier : 1,
-        plus: Math.max(0, Math.min(12, Number(raw.equipment?.weapon?.plus ?? raw.weaponLevel ?? 0))),
-        quality: Math.max(0, Math.min(4, Number(raw.equipment?.weapon?.quality || 0)))
-      },
-      armor: {
-        tier: EQUIP_TIERS.includes(raw.equipment?.armor?.tier) ? raw.equipment.armor.tier : 1,
-        plus: Math.max(0, Math.min(12, Number(raw.equipment?.armor?.plus || 0))),
-        quality: Math.max(0, Math.min(4, Number(raw.equipment?.armor?.quality || 0)))
-      }
-    },
+    equipment: legacyEquip,
     gearSlots,
+    gearUpgrades,
+    itemUpgrades,
     skillPoints: Number(raw.skillPoints ?? Math.max(1, Number(raw.level || 1))),
     skillLevels: Array.isArray(raw.skillLevels) && raw.skillLevels.length === 3 ? raw.skillLevels : [1, 1, 1],
     talentPoints: Number(raw.talentPoints ?? Math.max(1, Number(raw.level || 1))),
@@ -559,6 +851,8 @@ export function normalizeSave(raw) {
       dragon_negro: { level: 1, xp: 0 },
       ...(raw.petProgress || {})
     },
+    ownedMounts: [...new Set(ownedMounts)],
+    activeMount,
     openedChests: Array.isArray(raw.openedChests) ? raw.openedChests : [],
     unlockedAchievements: Array.isArray(raw.unlockedAchievements) ? raw.unlockedAchievements : [],
     backpack: Array.isArray(raw.backpack) ? raw.backpack : [{ id: 'pocion_vida', qty: 2 }],

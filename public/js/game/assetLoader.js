@@ -61,12 +61,18 @@ export const ASSET_MANIFEST = {
   heroina_loba: { path: './assets/heroina_loba.png', floodFill: false },
 
   // NPCs y Entrenamiento en Villa Alba / Campamento Hierro / Desierto (6)
-  npc_tabernero: { path: './assets/npc_tabernero.png', floodFill: true },
-  npc_herrero: { path: './assets/npc_herrero.png', floodFill: true },
-  npc_mercader: { path: './assets/npc_mercader.png', floodFill: false },
-  npc_guardia_alba: { path: './assets/npc_guardia_alba.png', floodFill: false },
-  npc_guardia_hierro: { path: './assets/npc_guardia_hierro.png', floodFill: false },
+  npc_tabernero: { path: './assets/npc_tabernero.png', grid3x5: true },
+  npc_herrero: { path: './assets/npc_herrero.png', grid3x5: true },
+  npc_mercader: { path: './assets/npc_mercader.png', grid3x5: true },
+  npc_guardia_alba: { path: './assets/npc_guardia_alba.png', grid3x5: true },
+  npc_guardia_hierro: { path: './assets/npc_guardia_hierro.png', grid3x5: true },
   prop_muneco: { path: './assets/prop_muneco.png', floodFill: true },
+
+  // Los 4 Héroes Principales con IA en Cuadrícula 3x5 (Frente, Perfil, Espalda x 5 acciones)
+  ai_lyra_alba: { path: './assets/ai_lyra_alba.png', grid3x5: true },
+  ai_kaelen_alba: { path: './assets/ai_kaelen_alba.png', grid3x5: true },
+  ai_grommash_hierro: { path: './assets/ai_grommash_hierro.png', grid3x5: true },
+  ai_zuljinra_hierro: { path: './assets/ai_zuljinra_hierro.png', grid3x5: true },
 
   // Enemigos Comunes y Regionales en Spritesheets de 4 Cuadros (10)
   enemigo_lobo: { path: './assets/enemigo_lobo.png', floodFill: true },

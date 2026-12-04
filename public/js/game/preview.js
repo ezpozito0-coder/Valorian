@@ -5,6 +5,7 @@
  * 3. Miniaturas animadas en el Selector de 3 Personajes.
  */
 
+import { MAP_CONNECTIONS } from './data.js';
 import { getTexturePattern } from './textures.js';
 import { drawCanvasPixelBadge } from './pixelArt.js';
 import {
@@ -2143,27 +2144,42 @@ export function drawIllustratedWorldMap(canvas, mapsMeta, player, selectedMapId,
   }
 
   const ordered = Object.values(mapsMeta).sort((a, b) => a.order - b.order);
-  if (!mapImg) {
-    for (let i = 0; i < ordered.length - 1; i++) {
-      const a = ordered[i];
-      const b = ordered[i + 1];
-      const x1 = a.mapX * w;
-      const y1 = a.mapY * h;
-      const x2 = b.mapX * w;
-      const y2 = b.mapY * h;
-      const steps = 16;
-      for (let s = 1; s < steps; s++) {
-        const t = s / steps;
-        const sx = x1 + (x2 - x1) * t;
-        const sy = y1 + (y2 - y1) * t;
-        px(ctx, sx - 4, sy - 4, 8, 8, '#141018');
-        px(ctx, sx - 3, sy - 3, 6, 6, '#E5C27A');
-      }
-    }
-  }
 
-  // Nodos de las 6 zonas con iconos Pixel Art reales (sin emojis)
+  // Trazar rutas reales de portales entre las 9 regiones (tanto sobre mapa_valoria.png como fallback)
+  ctx.save();
+  for (const [idA, idB] of MAP_CONNECTIONS) {
+    const a = mapsMeta[idA];
+    const b = mapsMeta[idB];
+    if (!a || !b) continue;
+    const x1 = a.mapX * w;
+    const y1 = a.mapY * h;
+    const x2 = b.mapX * w;
+    const y2 = b.mapY * h;
+    const bothVisited = player.visitedMaps.includes(idA) && player.visitedMaps.includes(idB);
+
+    // Sombra exterior oscura para contraste nítido
+    ctx.strokeStyle = 'rgba(8, 12, 22, 0.78)';
+    ctx.lineWidth = 5;
+    ctx.setLineDash([7, 6]);
+    ctx.beginPath();
+    ctx.moveTo(x1, y1);
+    ctx.lineTo(x2, y2);
+    ctx.stroke();
+
+    // Hilo energético de ruta
+    ctx.strokeStyle = bothVisited ? 'rgba(253, 224, 71, 0.90)' : 'rgba(148, 163, 184, 0.55)';
+    ctx.lineWidth = 2.4;
+    ctx.beginPath();
+    ctx.moveTo(x1, y1);
+    ctx.lineTo(x2, y2);
+    ctx.stroke();
+  }
+  ctx.setLineDash([]);
+  ctx.restore();
+
+  // Nodos de las 9 regiones con halo territorial, estado de Jefe y etiquetas traslúcidas
   const nodes = [];
+  const pulse = 0.8 + Math.sin(time * 4.5) * 0.2;
   for (const m of ordered) {
     const mx = Math.round(m.mapX * w);
     const my = Math.round(m.mapY * h);
@@ -2172,39 +2188,129 @@ export function drawIllustratedWorldMap(canvas, mapsMeta, player, selectedMapId,
     const isCurrent = player.currentMap === m.id;
     const isSel = selectedMapId === m.id;
 
-    // Marco cuadrado biselado 16-bit para cada nodo de región
-    const r = isSel ? 15 : 12;
-    px(ctx, mx - r - 2, my - r - 2, (r + 2) * 2, (r + 2) * 2, '#141018');
-    px(ctx, mx - r, my - r, r * 2, r * 2, isSel ? '#F2B63D' : isCurrent ? '#FFFFFF' : '#7C8DA6');
-    px(ctx, mx - r + 3, my - r + 3, (r - 3) * 2, (r - 3) * 2, visited ? m.color : '#334155');
+    const terrBorder =
+      m.territory === 'alba' ? '#60A5FA' :
+      m.territory === 'hierro' ? '#F87171' : '#C084FC';
+
     if (isCurrent) {
-      px(ctx, mx - 4, my - 4, 8, 8, '#FEF08A');
+      ctx.save();
+      ctx.strokeStyle = `rgba(253, 224, 71, ${(0.45 * pulse).toFixed(2)})`;
+      ctx.lineWidth = 3;
+      ctx.beginPath();
+      ctx.arc(mx, my, 21 + pulse * 4, 0, Math.PI * 2);
+      ctx.stroke();
+      ctx.restore();
+    }
+
+    // Medallón territorial del nodo
+    const r = isSel ? 14 : 11;
+    px(ctx, mx - r - 2, my - r - 2, (r + 2) * 2, (r + 2) * 2, '#0A0D12');
+    px(ctx, mx - r, my - r, r * 2, r * 2, isSel ? '#FDE047' : isCurrent ? '#FFFFFF' : terrBorder);
+    px(ctx, mx - r + 2, my - r + 2, (r - 2) * 2, (r - 2) * 2, visited ? m.color : '#334155');
+    if (isCurrent) {
+      px(ctx, mx - 3, my - 3, 6, 6, '#FEF08A');
     }
 
     // Icono Pixel Art de Corona (jefe derrotado) o Calavera (jefe pendiente)
     if (m.bossId) {
       const defeated = player.defeatedBosses.includes(m.bossId);
-      drawCanvasPixelBadge(ctx, defeated ? 'crown' : 'skull', mx + 22, my - 10, 1.3);
+      drawCanvasPixelBadge(ctx, defeated ? 'crown' : 'skull', mx + 20, my - 10, 1.25);
     }
     if (locked) {
-      drawCanvasPixelBadge(ctx, 'lock', mx - 22, my - 10, 1.3);
+      drawCanvasPixelBadge(ctx, 'lock', mx - 20, my - 10, 1.25);
     }
 
-    // Placa estilo madera/hierro 16-bit con el nombre de cada región del continente
-    ctx.font = 'bold 12px "Pixelify Sans", monospace';
+    // Etiqueta de cristal oscuro con borde de territorio
+    ctx.font = 'bold 11px "Pixelify Sans", monospace';
     ctx.textAlign = 'center';
-    const label = `${m.order}. ${m.name}`;
+    const label = m.name;
     const tw = Math.ceil(ctx.measureText(label).width) + 14;
-    px(ctx, mx - tw / 2 - 1, my + 17, tw + 2, 20, '#0A0D12');
-    px(ctx, mx - tw / 2, my + 18, tw, 18, isSel ? '#6E4726' : '#4E331B');
-    px(ctx, mx - tw / 2, my + 18, tw, 2, isSel ? '#F2B63D' : '#8C6239');
-    ctx.fillStyle = '#000000';
-    ctx.fillText(label, mx + 1, my + 32);
-    ctx.fillStyle = isSel ? '#FDE047' : '#F8FAFC';
-    ctx.fillText(label, mx, my + 31);
+    ctx.fillStyle = isSel ? 'rgba(42, 32, 12, 0.88)' : 'rgba(8, 12, 22, 0.78)';
+    ctx.fillRect(Math.round(mx - tw / 2), my + 16, tw, 18);
+    ctx.strokeStyle = isSel ? '#FDE047' : terrBorder + 'AA';
+    ctx.lineWidth = 1;
+    ctx.strokeRect(Math.round(mx - tw / 2) + 0.5, my + 16.5, tw - 1, 17);
 
-    nodes.push({ id: m.id, x: mx - 58, y: my - 30, w: 116, h: 74 });
+    ctx.fillStyle = '#000000';
+    ctx.fillText(label, mx + 1, my + 29);
+    ctx.fillStyle = isSel ? '#FDE047' : isCurrent ? '#FEF08A' : '#F8FAFC';
+    ctx.fillText(label, mx, my + 28);
+
+    nodes.push({ id: m.id, x: mx - 54, y: my - 26, w: 108, h: 66 });
   }
 
   return nodes;
+}
+
+/* =========================================================
+   VISTA PREVIA ANIMADA DE MONTURA + JINETE EN VIVO
+   ========================================================= */
+export function drawMountPreviewCanvas(canvas, mountDef, player, time) {
+  if (!canvas || !mountDef) return;
+  const ctx = canvas.getContext('2d');
+  const w = canvas.width;
+  const h = canvas.height;
+  ctx.clearRect(0, 0, w, h);
+  ctx.imageSmoothingEnabled = false;
+
+  // Pedestal rúnico luminoso bajo la montura
+  const cx = Math.round(w / 2);
+  const cy = Math.round(h * 0.74);
+  const aura = mountDef.auraColor || '#FDE047';
+
+  ctx.save();
+  const grad = ctx.createRadialGradient(cx, cy - 8, 8, cx, cy - 8, 84);
+  grad.addColorStop(0, aura + '44');
+  grad.addColorStop(1, 'rgba(8, 12, 22, 0)');
+  ctx.fillStyle = grad;
+  ctx.fillRect(0, 0, w, h);
+
+  ctx.fillStyle = 'rgba(0, 0, 0, 0.42)';
+  ctx.beginPath();
+  ctx.ellipse(cx, cy + 8, 52, 15, 0, 0, Math.PI * 2);
+  ctx.fill();
+
+  ctx.strokeStyle = aura + '99';
+  ctx.lineWidth = 2;
+  ctx.beginPath();
+  ctx.ellipse(cx, cy + 8, 46 + Math.sin(time * 3.5) * 3, 13, 0, 0, Math.PI * 2);
+  ctx.stroke();
+  ctx.restore();
+
+  const sheet = getAsset(mountDef.assetKey) || getAsset('montura_caballo');
+  const mFrame = Math.floor(time * 7.5) % 4;
+  const bobY = Math.sin(time * 7.5 * Math.PI * 0.5) * 2.5;
+
+  if (sheet) {
+    ctx.save();
+    if (mountDef.tintFilter && mountDef.tintFilter !== 'none') {
+      ctx.filter = mountDef.tintFilter;
+    }
+    const drawSz = mountDef.assetKey === 'mascota_dragon' ? 124 : 112;
+    drawFootAnchoredSprite(ctx, sheet, cx, cy + 12 + bobY, drawSz, { frameIndex: mFrame, flipX: false });
+    ctx.restore();
+  }
+
+  if (player) {
+    drawDetailedHeroSprite(
+      ctx,
+      cx,
+      cy - 22 + bobY,
+      2.15,
+      {
+        faction: player.faction || 'alba',
+        gender: player.gender || 'male',
+        race: player.race || 'Humano',
+        heroClass: player.heroClass || 'guerrero',
+        wings: player.gearSlots?.alas || null,
+        gearSlots: player.gearSlots,
+        equipment: player.equipment,
+        dir: 0,
+        moving: true,
+        moveSpeedRatio: 0.9,
+        attackTimer: 0
+      },
+      time
+    );
+  }
 }

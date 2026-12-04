@@ -21,7 +21,7 @@
   <link rel="preconnect" href="https://fonts.googleapis.com" />
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
   <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=Pixelify+Sans:wght@600;700&display=swap" rel="stylesheet" />
-  <link rel="stylesheet" href="./css/styles.css?v=65" />
+  <link rel="stylesheet" href="./css/styles.css?v=67" />
 </head>
 <body>
   <!-- Barra superior metálica para pantallas fuera del mapa -->
@@ -190,6 +190,7 @@
             <div class="hud-bars-col">
               <div class="hud-hero-head">
                 <span id="hud-hero-name" class="hud-name">Héroe</span>
+                <span id="hud-hero-gold" class="hud-gold-inline">0 Oro</span>
               </div>
               <div class="hud-bar-wrap">
                 <div id="hud-hp-fill" class="hud-bar-fill hp" style="width: 100%"></div>
@@ -254,26 +255,37 @@
               <span id="ico-hud-pause" class="pixel-ico-wrap"></span>
             </button>
           </div>
-          <div class="minimap-wrap metallic-frame">
-            <canvas id="minimap-canvas" width="112" height="84" aria-label="Minimapa"></canvas>
-            <button type="button" id="btn-hud-worldmap" class="minimap-btn" title="Mapa de Valoria (N)">Mapa</button>
+          <div class="minimap-wrap metallic-frame" id="minimap-card">
+            <div class="minimap-head">
+              <span class="minimap-compass" title="Norte">N</span>
+              <span id="minimap-coords" class="minimap-coords">0, 0</span>
+              <button type="button" id="btn-minimap-zoom" class="minimap-zoom-btn" title="Alternar Radar Cercano / Zona Completa">2x</button>
+            </div>
+            <canvas id="minimap-canvas" width="144" height="104" aria-label="Minimapa táctico (clic para abrir mapa)"></canvas>
+            <button type="button" id="btn-hud-worldmap" class="minimap-btn" title="Mapa Continental de Valoria (N)">Mapa (N)</button>
           </div>
         </div>
       </div>
 
-      <!-- Barra de accesos rápidos derecha 2x2 (Poción, Mejoras, Tienda, Mochila/Características) -->
+      <!-- Barra de accesos rápidos derecha (Mejoras, Tienda, Monturas, Mochila/Equipo) -->
       <div class="hud-side-dock grid-2x2" aria-label="Accesos rápidos">
         <button type="button" id="btn-hud-potion" class="hud-sq-btn metallic-frame" title="Poción de Vida (Q)">
           <span class="dock-ico pixel-ico-wrap" id="ico-hud-potion"></span>
           <span class="dock-badge" id="hud-potion-count">0</span>
         </button>
-        <button type="button" id="btn-hud-upgrades" class="hud-sq-btn metallic-frame" title="Mejoras de Equipo (M)">
+        <button type="button" id="btn-hud-upgrades" class="hud-sq-btn metallic-frame" title="Forja y Mejoras de Equipo (M)">
           <span class="dock-ico pixel-ico-wrap" id="ico-hud-upgrades"></span>
+          <span class="dock-key-hint">M</span>
         </button>
-        <button type="button" id="btn-hud-shop" class="hud-sq-btn metallic-frame" title="Tienda de Oro (T)">
+        <button type="button" id="btn-hud-shop" class="hud-sq-btn metallic-frame" title="Tienda de Valoria (T)">
           <span class="dock-ico pixel-ico-wrap" id="ico-hud-shop"></span>
+          <span class="dock-key-hint">T</span>
         </button>
-        <button type="button" id="btn-hud-backpack" class="hud-sq-btn metallic-frame" title="Características y Mochila (I / C)">
+        <button type="button" id="btn-hud-mounts" class="hud-sq-btn metallic-frame" title="Monturas de Valoria (V)">
+          <span class="dock-ico pixel-ico-wrap" id="ico-hud-mounts"></span>
+          <span class="dock-key-hint">V</span>
+        </button>
+        <button type="button" id="btn-hud-backpack" class="hud-sq-btn metallic-frame" title="Características y Mochila (C / B)">
           <span class="dock-ico pixel-ico-wrap" id="ico-hud-backpack"></span>
           <span class="dock-badge" id="hud-bag-count">0/16</span>
         </button>
@@ -363,15 +375,33 @@
     </div>
   </div>
 
-  <!-- MODAL: MASCOTAS DE VALORIA (4 MASCOTAS CON NIVEL Y EXP) -->
+  <!-- MODAL: MASCOTAS DE VALORIA (EXCLUSIVO COMPAÑEROS) -->
   <div id="modal-pets" class="modal hidden" role="dialog" aria-modal="true">
     <div class="modal-card modal-xl metallic-frame">
       <div class="modal-head">
         <h3 class="pixel-heading">Mascotas de Valoria</h3>
-        <span id="pets-gold" class="hud-stat gold">0 Oro</span>
-        <button type="button" class="icon-btn modal-close" data-close="modal-pets" aria-label="Cerrar">✕</button>
+        <div class="modal-head-right">
+          <span id="pets-gold" class="hud-stat gold">0 Oro</span>
+          <button type="button" id="btn-pets-goto-mounts" class="btn btn-secondary btn-xs">Ver Monturas (V)</button>
+          <button type="button" class="icon-btn modal-close" data-close="modal-pets" aria-label="Cerrar">✕</button>
+        </div>
       </div>
-      <div id="pets-grid" class="four-card-grid"></div>
+      <div id="pets-grid" class="pets-sanctuary-wrap"></div>
+    </div>
+  </div>
+
+  <!-- MODAL: MONTURAS DE VALORIA (DEDICADO) -->
+  <div id="modal-mounts" class="modal hidden" role="dialog" aria-modal="true">
+    <div class="modal-card modal-xl metallic-frame">
+      <div class="modal-head">
+        <h3 class="pixel-heading">Monturas de Valoria</h3>
+        <div class="modal-head-right">
+          <span id="mounts-gold" class="hud-stat gold">0 Oro</span>
+          <button type="button" id="btn-mounts-goto-pets" class="btn btn-secondary btn-xs">Ver Mascotas</button>
+          <button type="button" class="icon-btn modal-close" data-close="modal-mounts" aria-label="Cerrar">✕</button>
+        </div>
+      </div>
+      <div id="mounts-grid" class="mounts-stable-wrap"></div>
     </div>
   </div>
 
@@ -386,31 +416,38 @@
     </div>
   </div>
 
-  <!-- MODAL: MAPA DE VALORIA ILUSTRADO (VIAJE RÁPIDO + CALAVERAS / CORONAS) -->
+  <!-- MODAL: MAPA DE VALORIA ILUSTRADO (VIAJE RÁPIDO + TERRITORIOS) -->
   <div id="modal-worldmap" class="modal hidden" role="dialog" aria-modal="true">
     <div class="modal-card modal-xl metallic-frame">
       <div class="modal-head">
-        <h3 class="pixel-heading">Mapa de Valoria (Viaje Rápido)</h3>
+        <h3 class="pixel-heading">Mapa Continental de Valoria</h3>
+        <div class="worldmap-legend-pills">
+          <span class="wm-pill alba">Alianza del Alba</span>
+          <span class="wm-pill hierro">Legión de Hierro</span>
+          <span class="wm-pill disputed">Frontera / Vacío</span>
+        </div>
         <button type="button" class="icon-btn modal-close" data-close="modal-worldmap" aria-label="Cerrar">✕</button>
       </div>
       <div class="worldmap-visual-wrap">
-        <canvas id="worldmap-canvas" width="760" height="340" aria-label="Mapa ilustrado de Valoria"></canvas>
+        <canvas id="worldmap-canvas" width="840" height="356" aria-label="Mapa ilustrado de Valoria"></canvas>
       </div>
       <div id="worldmap-detail-bar" class="worldmap-detail-bar"></div>
     </div>
   </div>
 
-  <!-- MODAL: MEJORAS DE EQUIPO (GEMAS + ORO) -->
+  <!-- MODAL: FORJA RÚNICA Y MEJORAS DE EQUIPO (OBJETO + GEMA) -->
   <div id="modal-upgrades" class="modal hidden" role="dialog" aria-modal="true">
-    <div class="modal-card modal-lg metallic-frame">
+    <div class="modal-card modal-xl metallic-frame">
       <div class="modal-head">
-        <h3 class="pixel-heading">Mejoras de Equipo</h3>
-        <span id="upgrades-gold" class="hud-stat gold">0 Oro</span>
-        <button type="button" class="icon-btn modal-close" data-close="modal-upgrades" aria-label="Cerrar">✕</button>
-      </div>
-      <div class="tabs-row">
-        <button type="button" class="tab-btn active" data-upgrade-tab="weapon">Arma</button>
-        <button type="button" class="tab-btn" data-upgrade-tab="armor">Armadura</button>
+        <h3 class="pixel-heading">Forja Rúnica de Valoria</h3>
+        <div class="modal-head-right">
+          <div class="tabs-row compact-tabs">
+            <button type="button" class="tab-btn active" data-upgrade-tab="anvil">Yunque de Mejora</button>
+            <button type="button" class="tab-btn" data-upgrade-tab="craft">Artesanía</button>
+          </div>
+          <span id="upgrades-gold" class="hud-stat gold">0 Oro</span>
+          <button type="button" class="icon-btn modal-close" data-close="modal-upgrades" aria-label="Cerrar">✕</button>
+        </div>
       </div>
       <div id="upgrades-content" class="forge-content"></div>
     </div>
@@ -418,16 +455,28 @@
 
   <!-- MODAL: TIENDA DE VALORIA -->
   <div id="modal-shop" class="modal hidden" role="dialog" aria-modal="true">
-    <div class="modal-card modal-lg metallic-frame">
+    <div class="modal-card modal-xl metallic-frame">
       <div class="modal-head">
-        <h3 class="pixel-heading">Tienda de Valoria</h3>
-        <span id="shop-gold" class="hud-stat gold">0 Oro</span>
-        <button type="button" class="icon-btn modal-close" data-close="modal-shop" aria-label="Cerrar">✕</button>
+        <h3 class="pixel-heading">Mercado Real de Valoria</h3>
+        <div class="modal-head-right">
+          <span id="shop-gold" class="hud-stat gold">0 Oro</span>
+          <button type="button" class="icon-btn modal-close" data-close="modal-shop" aria-label="Cerrar">✕</button>
+        </div>
       </div>
-      <div class="tabs-row">
-        <button type="button" class="tab-btn active" data-shop-tab="consumables">Consumibles</button>
-        <button type="button" class="tab-btn" data-shop-tab="specials">Gemas y Pergaminos</button>
-        <button type="button" class="tab-btn" data-shop-tab="pets">Mascotas</button>
+      <div class="shop-toolbar-row">
+        <div class="tabs-row compact-tabs">
+          <button type="button" class="tab-btn active" data-shop-tab="consumables">Consumibles</button>
+          <button type="button" class="tab-btn" data-shop-tab="specials">Gemas y Forja</button>
+          <button type="button" class="tab-btn" data-shop-tab="armory">Armería Base</button>
+          <button type="button" class="tab-btn" data-shop-tab="pets">Compañeros</button>
+          <button type="button" class="tab-btn" data-shop-tab="sell">Vender Mochila</button>
+        </div>
+        <div class="shop-qty-group" id="shop-qty-group">
+          <span class="shop-qty-lbl">Cant:</span>
+          <button type="button" class="shop-qty-btn active" data-shop-qty="1">x1</button>
+          <button type="button" class="shop-qty-btn" data-shop-qty="5">x5</button>
+          <button type="button" class="shop-qty-btn" data-shop-qty="10">x10</button>
+        </div>
       </div>
       <div id="shop-content" class="forge-content"></div>
     </div>
@@ -610,7 +659,7 @@
   <script>
     // Purga automática de cachés antiguas sin provocar doble recarga tras iniciar el juego
     (function () {
-      var CURRENT_VER = 'cronicas-fractura-v65';
+      var CURRENT_VER = 'cronicas-fractura-v67';
       try {
         var storedVer = localStorage.getItem('valoria_app_ver');
         if (storedVer !== CURRENT_VER) {
@@ -626,7 +675,7 @@
       } catch (e) {}
     })();
   </script>
-  <script type="module" src="./js/app.js?v=65"></script>
-  <script src="./js/wow-actionbar.js?v=65"></script>
+  <script type="module" src="./js/app.js?v=67"></script>
+  <script src="./js/wow-actionbar.js?v=67"></script>
 </body>
 </html>

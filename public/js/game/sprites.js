@@ -3,7 +3,7 @@
  * Sombras suaves, animaciones de agua/fuego/gemas, 13 tipos de enemigos/jefes, NPCs y decoraciones.
  */
 
-import { QUALITIES, TITLES, ITEMS } from './data.js';
+import { QUALITIES, TITLES, ITEMS, MOUNTS } from './data.js';
 import { drawDetailedHeroSprite, drawPetSprite, computeAttackPhase } from './preview.js';
 import {
   getAsset,
@@ -202,17 +202,29 @@ export function drawHero(ctx, p, time) {
   if (Math.abs(p.dirX) > Math.abs(p.dirY)) dir = p.dirX >= 0 ? 1 : 3;
   else dir = p.dirY < 0 ? 2 : 0;
 
-  // Si está en Montura de Guerra, dibujar el Corcel Blindado 16-bit en 4 cuadros y sentar al jinete en la montura
-  const mountSheet = p.mounted ? getAsset('montura_caballo') : null;
+  // Si está en Montura, dibujar la montura activa 16-bit en 4 cuadros (con aura y tinte temático) y sentar al jinete
+  const mountDef = p.mounted ? (MOUNTS[p.activeMount] || MOUNTS.corcel_guerra) : null;
+  const mountSheet = mountDef ? (getAsset(mountDef.assetKey) || getAsset('montura_caballo')) : null;
   const riderYOffset = p.mounted ? -14 : -2;
-  if (mountSheet) {
-    const mFrame = p.moving ? Math.floor(time * 11) % 4 : 0;
+  if (mountSheet && mountDef) {
+    const mFrame = p.moving ? Math.floor(time * 11) % 4 : Math.floor(time * 3) % 4;
     const faceLeft = (p.dirX || 0) < -0.05 || dir === 3;
-    drawShadow(ctx, x, y + 15, 26, 10);
-    drawFootAnchoredSprite(ctx, mountSheet, x, y + 18, 64, {
+    drawShadow(ctx, x, y + 15, 28, 11);
+    ctx.save();
+    ctx.strokeStyle = (mountDef.auraColor || '#FDE047') + '66';
+    ctx.lineWidth = 2;
+    ctx.beginPath();
+    ctx.ellipse(x, y + 14, 24, 9, 0, 0, Math.PI * 2);
+    ctx.stroke();
+    if (mountDef.tintFilter && mountDef.tintFilter !== 'none') {
+      ctx.filter = mountDef.tintFilter;
+    }
+    const mountDrawSz = mountDef.assetKey === 'mascota_dragon' ? 72 : 64;
+    drawFootAnchoredSprite(ctx, mountSheet, x, y + 18, mountDrawSz, {
       frameIndex: mFrame,
       flipX: faceLeft
     });
+    ctx.restore();
   }
 
   ctx.save();
