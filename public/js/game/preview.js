@@ -476,8 +476,20 @@ function drawDetailedFemaleSprite(ctx, cx, cy, scale, { faction, race, heroClass
  * Dibuja las Alas equipadas (Alas del Vacío o Alas de Luz) ancladas exactamente a los omóplatos reales
  * del personaje, moviéndose con su salto, caminata y estocada, y respetando el Z-order (frente/lado vs espalda).
  */
-function drawAnchoredHeroWings(ctx, wingAnchorX, wingAnchorY, scale, wingsType, time, isSide = false, facingLeft = false) {
+function drawAnchoredHeroWings(ctx, wingAnchorX, wingAnchorY, scale, wingsType, time, isSide = false, facingLeft = false, isBack = false) {
   if (!wingsType) return;
+  const wingKey = wingsType === 'alas_vacio' ? 'alas_vacio' : wingsType === 'alas_ceniza' ? 'alas_ceniza' : 'alas_alba';
+  const wingSheet = getAsset(wingKey);
+  if (wingSheet) {
+    const rowIndex = isBack ? 2 : isSide ? 1 : 0;
+    const frameIndex = Math.floor(time * 7) % 4;
+    drawFootAnchoredSprite(ctx, wingSheet, wingAnchorX, wingAnchorY + 26 * scale, 50 * scale, {
+      frameIndex,
+      rowIndex,
+      flipX: isSide && facingLeft
+    });
+    return;
+  }
   const beat = Math.sin(time * 5.2);
   const beatTrail = Math.sin(time * 5.2 - 0.65);
   const isVoid = wingsType === 'alas_vacio';
@@ -1217,7 +1229,8 @@ export function drawDetailedHeroSprite(ctx, cx, cy, scale, state, time) {
         state.wings,
         time,
         rowIndex === 1,
-        facingLeft
+        facingLeft,
+        rowIndex === 2
       );
     }
 
@@ -1260,7 +1273,8 @@ export function drawDetailedHeroSprite(ctx, cx, cy, scale, state, time) {
         state.wings,
         time,
         false,
-        facingLeft
+        facingLeft,
+        true
       );
     }
 

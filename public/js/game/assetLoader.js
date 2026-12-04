@@ -20,12 +20,15 @@ export const ASSET_MANIFEST = {
   jefe_boreas: { path: './assets/jefe_boreas.png', floodFill: true },
   jefe_vaelor: { path: './assets/jefe_vaelor.png', floodFill: true },
 
-  //Mascotas (4) + Montura de Guerra Blindada
+  //Mascotas (4) + Montura de Guerra Blindada + 3 Alas 3x5
   mascota_lobo: { path: './assets/mascota_lobo.png', floodFill: false, grid3x5: true },
   mascota_fantasma: { path: './assets/mascota_fantasma.png', floodFill: false, grid3x5: true },
-  mascota_gato: { path: './assets/mascota_gato.png', floodFill: true },
-  mascota_dragon: { path: './assets/mascota_dragon.png', floodFill: true },
+  mascota_gato: { path: './assets/mascota_gato.png', floodFill: false, grid3x5: true },
+  mascota_dragon: { path: './assets/mascota_dragon.png', floodFill: false, grid3x5: true },
   montura_caballo: { path: './assets/montura_caballo.png', floodFill: false, grid3x5: true },
+  alas_alba: { path: './assets/alas_alba.png', floodFill: false, grid3x5: true },
+  alas_ceniza: { path: './assets/alas_ceniza.png', floodFill: false, grid3x5: true },
+  alas_vacio: { path: './assets/alas_vacio.png', floodFill: false, grid3x5: true },
 
   // Heroínas Femeninas (3)
   heroina_guerrera: { path: './assets/heroina_guerrera.png', floodFill: true },
