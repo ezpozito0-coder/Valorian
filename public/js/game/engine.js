@@ -1854,9 +1854,19 @@ export class GameEngine {
     const goldGain = e.goldMin + Math.floor(Math.random() * (e.goldMax - e.goldMin + 1));
     this.groundDrops.push({ kind: 'gold', amount: goldGain, x: e.x + (Math.random() - 0.5) * 20, y: e.y + (Math.random() - 0.5) * 20, life: 35 });
 
-    if (e.gemPool && Math.random() <= (e.gemDropChance || 0.35)) {
-      const gemId = e.gemPool[Math.floor(Math.random() * e.gemPool.length)];
-      this.groundDrops.push({ kind: 'gem', itemId: gemId, x: e.x + (Math.random() - 0.5) * 28, y: e.y + (Math.random() - 0.5) * 28, life: 40 });
+    const pool = (e.gemPool && e.gemPool.length) ? e.gemPool : ['gema_rubi', 'gema_esmeralda', 'gema_zafiro'];
+    const gemCount = e.isBoss
+      ? 3 + (Math.random() < 0.65 ? 1 : 0)
+      : 1 + (Math.random() < 0.65 ? 1 : 0) + (Math.random() < 0.25 ? 1 : 0);
+    for (let gi = 0; gi < gemCount; gi++) {
+      const gemId = pool[Math.floor(Math.random() * pool.length)];
+      this.groundDrops.push({
+        kind: 'gem',
+        itemId: gemId,
+        x: e.x + (Math.random() - 0.5) * 44,
+        y: e.y + (Math.random() - 0.5) * 44,
+        life: 55
+      });
     }
 
     const q = this.player.quest;

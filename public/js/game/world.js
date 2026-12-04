@@ -303,12 +303,6 @@ export function buildMapInstance(mapId, { faction = 'alba', defeatedBosses = [],
       { id: 'chest_2', x: 1260, y: 285, opened: openedChests.includes('chest_2'), gold: 130, items: [{ id: 'gema_rubi', qty: 2 }, { id: 'pocion_velocidad', qty: 1 }] }
     );
 
-    base.gems.push(
-      { id: 'bg1', itemId: 'gema_esmeralda', x: 470, y: 640, collected: false, respawnTimer: 0 },
-      { id: 'bg2', itemId: 'gema_rubi', x: 1140, y: 620, collected: false, respawnTimer: 0 },
-      { id: 'bg3', itemId: 'gema_zafiro', x: 1360, y: 690, collected: false, respawnTimer: 0 }
-    );
-
     base.enemies.push(
       spawnEnemy('lobo', 620, 620),
       spawnEnemy('lobo', 960, 600),
@@ -368,12 +362,6 @@ export function buildMapInstance(mapId, { faction = 'alba', defeatedBosses = [],
       items: [{ id: 'gema_zafiro', qty: 2 }, { id: 'pocion_grande', qty: 2 }]
     });
 
-    base.gems.push(
-      { id: 'cg1', itemId: 'gema_rubi', x: 420, y: 580, collected: false, respawnTimer: 0 },
-      { id: 'cg2', itemId: 'gema_esmeralda', x: 1180, y: 570, collected: false, respawnTimer: 0 },
-      { id: 'cg3', itemId: 'gema_zafiro', x: 1290, y: 940, collected: false, respawnTimer: 0 }
-    );
-
     base.enemies.push(
       spawnEnemy('trasgo', 560, 1020),
       spawnEnemy('trasgo', 1020, 1010),
@@ -432,12 +420,6 @@ export function buildMapInstance(mapId, { faction = 'alba', defeatedBosses = [],
       gold: 260,
       items: [{ id: 'gema_rubi', qty: 3 }, { id: 'pocion_grande', qty: 2 }]
     });
-
-    base.gems.push(
-      { id: 'dg1', itemId: 'gema_rubi', x: 390, y: 650, collected: false, respawnTimer: 0 },
-      { id: 'dg2', itemId: 'gema_esmeralda', x: 1220, y: 640, collected: false, respawnTimer: 0 },
-      { id: 'dg3', itemId: 'gema_zafiro', x: 1320, y: 470, collected: false, respawnTimer: 0 }
-    );
 
     base.enemies.push(
       spawnEnemy('escorpion', 560, 810),
@@ -548,12 +530,6 @@ export function buildMapInstance(mapId, { faction = 'alba', defeatedBosses = [],
       items: [{ id: 'gema_zafiro', qty: 3 }, { id: 'gema_esmeralda', qty: 2 }]
     });
 
-    base.gems.push(
-      { id: 'mg1', itemId: 'gema_zafiro', x: 460, y: 560, collected: false, respawnTimer: 0 },
-      { id: 'mg2', itemId: 'gema_esmeralda', x: 1120, y: 570, collected: false, respawnTimer: 0 },
-      { id: 'mg3', itemId: 'gema_rubi', x: 800, y: 690, collected: false, respawnTimer: 0 }
-    );
-
     base.enemies.push(
       spawnEnemy('lobo_invernal', 560, 620),
       spawnEnemy('lobo_invernal', 1020, 620),
@@ -621,12 +597,6 @@ export function buildMapInstance(mapId, { faction = 'alba', defeatedBosses = [],
       gold: 750,
       items: [{ id: 'gema_zafiro', qty: 4 }, { id: 'gema_rubi', qty: 4 }, { id: 'gema_esmeralda', qty: 4 }]
     });
-
-    base.gems.push(
-      { id: 'fg1', itemId: 'gema_zafiro', x: 460, y: 540, collected: false, respawnTimer: 0 },
-      { id: 'fg2', itemId: 'gema_rubi', x: 1140, y: 540, collected: false, respawnTimer: 0 },
-      { id: 'fg3', itemId: 'gema_esmeralda', x: 1260, y: 740, collected: false, respawnTimer: 0 }
-    );
 
     base.enemies.push(
       spawnEnemy('caballero_vacio', 630, 740),
@@ -743,8 +713,6 @@ export function buildMapInstance(mapId, { faction = 'alba', defeatedBosses = [],
       );
 
       base.gems.push(
-        { id: 'est_rubi_1', itemId: 'gema_rubi', x: 360, y: 520, collected: false, respawnTimer: 0 },
-        { id: 'est_esm_1', itemId: 'gema_esmeralda', x: 1240, y: 640, collected: false, respawnTimer: 0 },
         { id: 'est_ore_1', itemId: 'mineral_hierro', x: 620, y: 780, collected: false, respawnTimer: 0 }
       );
 
@@ -850,8 +818,6 @@ export function buildMapInstance(mapId, { faction = 'alba', defeatedBosses = [],
       );
 
       base.gems.push(
-        { id: 'fun_zaf_1', itemId: 'gema_zafiro', x: 350, y: 390, collected: false, respawnTimer: 0 },
-        { id: 'fun_rub_1', itemId: 'gema_rubi', x: 1250, y: 520, collected: false, respawnTimer: 0 },
         { id: 'fun_ore_1', itemId: 'mineral_hierro', x: 460, y: 1050, collected: false, respawnTimer: 0 },
         { id: 'fun_stone_1', itemId: 'piedra_runica', x: 1180, y: 1060, collected: false, respawnTimer: 0 }
       );
