@@ -2115,21 +2115,9 @@ export function drawCampScene(canvas, slotsMap, selectedKey, time) {
       const simAttackTimer = isAttacking ? 1 - (cycle - 5.1) / 0.65 : 0;
       const swayX = Math.sin(time * 1.8 + sp.phase) * (isSel ? 5.5 : 3.2);
       const drawX = sp.x + swayX;
-      const footY = sp.y + 16 * heroScale;
-
-      // Aro dorado luminoso exactamente en la base de los pies del personaje seleccionado
-      if (isSel) {
-        const pulse = 0.8 + Math.sin(time * 5) * 0.2;
-        ctx.save();
-        ctx.fillStyle = `rgba(253, 224, 71, ${0.18 * pulse})`;
-        ctx.beginPath();
-        ctx.ellipse(drawX, footY, 44, 13, 0, 0, Math.PI * 2);
-        ctx.fill();
-        ctx.strokeStyle = '#FDE047';
-        ctx.lineWidth = 3;
-        ctx.stroke();
-        ctx.restore();
-      }
+      const charTime = time + sp.phase;
+      const wingHoverY = s.gearSlots?.alas ? (-9.5 + Math.sin(charTime * 4.6) * 3.6) * heroScale : 0;
+      const jumpOffY = -simJumpHeight * heroScale * 0.65;
 
       drawDetailedHeroSprite(
         ctx,
@@ -2151,13 +2139,13 @@ export function drawCampScene(canvas, slotsMap, selectedKey, time) {
           atkDirX: 0,
           atkDirY: 1
         },
-        time + sp.phase
+        charTime
       );
 
       if (s.activePet) {
         const petOffsetX = sp.x > w * 0.5 ? -46 : 44;
         const petBounceX = Math.cos(time * 2.2 + sp.phase) * 3.5;
-        drawPetSprite(ctx, s.activePet, drawX + petOffsetX + petBounceX, sp.y + 36, 1.75, time + sp.phase, {
+        drawPetSprite(ctx, s.activePet, drawX + petOffsetX + petBounceX, sp.y + 36, 1.75, charTime, {
           dirX: 0,
           dirY: 1,
           moving: isStepping || isJumping,
@@ -2165,39 +2153,36 @@ export function drawCampScene(canvas, slotsMap, selectedKey, time) {
         });
       }
 
-      // Placa flotante limpia sobre la cabeza del personaje (sin encimarse con el casco/cabello)
-      const labelY = sp.y - 82;
+      // Placa flotante siguiendo exactamente el movimiento X/Y del personaje
+      const labelX = Math.round(drawX);
+      const labelY = Math.round(sp.y - 82 + wingHoverY + jumpOffY);
       ctx.font = 'bold 13px "Pixelify Sans", monospace';
       ctx.textAlign = 'center';
       const nameLabel = `${s.name} · Nv.${s.level || 1}`;
       const tw = Math.ceil(ctx.measureText(nameLabel).width) + 14;
-      px(ctx, sp.x - tw / 2 - 1, labelY - 13, tw + 2, 18, '#0A0D12');
-      px(ctx, sp.x - tw / 2, labelY - 12, tw, 16, isSel ? '#2A2112' : '#161C28');
-      px(ctx, sp.x - tw / 2, labelY - 12, tw, 2, isSel ? '#FDE047' : '#64748B');
+      px(ctx, labelX - tw / 2 - 1, labelY - 13, tw + 2, 18, '#0A0D12');
+      px(ctx, labelX - tw / 2, labelY - 12, tw, 16, isSel ? '#2A2112' : '#161C28');
+      px(ctx, labelX - tw / 2, labelY - 12, tw, 2, isSel ? '#FDE047' : '#64748B');
       ctx.fillStyle = '#0D0A14';
-      ctx.fillText(nameLabel, sp.x + 1, labelY + 1);
+      ctx.fillText(nameLabel, labelX + 1, labelY + 1);
       ctx.fillStyle = isSel ? '#FDE047' : '#F8FAFC';
-      ctx.fillText(nameLabel, sp.x, labelY);
+      ctx.fillText(nameLabel, labelX, labelY);
 
-      hitboxes.push({ type: 'select', key: sp.key, x: sp.x - 54, y: sp.y - 90, w: 108, h: 152 });
+      hitboxes.push({ type: 'select', key: sp.key, x: labelX - 54, y: labelY - 12, w: 108, h: 156 });
     } else {
-      // Ranura vacía con símbolo "+" brillante
-      const pulse = 0.65 + Math.sin(time * 4) * 0.25;
+      // Ranura vacía discreta con símbolo "+" sin óvalo amarillo en el suelo
+      const pulse = 0.7 + Math.sin(time * 4) * 0.25;
       ctx.save();
-      ctx.fillStyle = `rgba(253, 224, 71, ${pulse * 0.22})`;
-      ctx.beginPath();
-      ctx.ellipse(sp.x, sp.y + 42, 42, 16, 0, 0, Math.PI * 2);
-      ctx.fill();
-      ctx.strokeStyle = '#FDE047';
-      ctx.lineWidth = 3;
-      ctx.stroke();
-      ctx.font = 'bold 30px "Pixelify Sans", monospace';
+      ctx.globalAlpha = pulse;
+      ctx.font = 'bold 28px "Pixelify Sans", monospace';
       ctx.textAlign = 'center';
+      ctx.fillStyle = '#0A0D12';
+      ctx.fillText('+', sp.x + 1, sp.y + 49);
       ctx.fillStyle = '#FDE047';
-      ctx.fillText('+', sp.x, sp.y + 50);
+      ctx.fillText('+', sp.x, sp.y + 48);
       ctx.restore();
 
-      hitboxes.push({ type: 'create', key: sp.key, x: sp.x - 46, y: sp.y, w: 92, h: 74 });
+      hitboxes.push({ type: 'create', key: sp.key, x: sp.x - 42, y: sp.y + 8, w: 84, h: 64 });
     }
   }
 
