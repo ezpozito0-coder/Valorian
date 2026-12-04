@@ -3,7 +3,7 @@
  * Sombras suaves, animaciones de agua/fuego/gemas, 13 tipos de enemigos/jefes, NPCs y decoraciones.
  */
 
-import { QUALITIES, TITLES, ITEMS, MOUNTS, computeGearAuraScore } from './data.js';
+import { QUALITIES, TITLES, ITEMS, MOUNTS, computeGearAuraScore, computeWeaponAuraScore } from './data.js';
 import { drawDetailedHeroSprite, drawPetSprite, computeAttackPhase } from './preview.js';
 import {
   getAsset,
@@ -147,6 +147,7 @@ export function drawHero(ctx, p, time) {
 
   // Aura visual unificada por puntaje de equipo y mejora (Calidad Normal..Legendario + Grado +1..+12)
   const gearAuraInfo = computeGearAuraScore(p);
+  const weaponAuraInfo = computeWeaponAuraScore(p);
   if (gearAuraInfo.tier.level >= 4) {
     const isMythic = gearAuraInfo.tier.level >= 5;
     const auraSheet = getAsset('fx_aura_legendaria');
@@ -244,6 +245,7 @@ export function drawHero(ctx, p, time) {
       gearSlots: p.gearSlots,
       equipment: p.equipment,
       gearAura: gearAuraInfo.tier,
+      weaponAura: weaponAuraInfo.tier,
       dir,
       moving: Boolean(p.moving),
       moveSpeedRatio: p.moveSpeedRatio || 1,
@@ -391,17 +393,6 @@ export function drawPortal(ctx, portal, time, playerLevel) {
     ctx.stroke();
     ctx.restore();
   }
-
-  ctx.font = 'bold 12px "Pixelify Sans", monospace';
-  ctx.textAlign = 'center';
-  const labelText = locked ? `${portal.label} (Nv.${portal.reqLevel})` : portal.label;
-  const tw = Math.ceil(ctx.measureText(labelText).width) + 12;
-  px(ctx, x - tw / 2, y - 38, tw, 16, 'rgba(10, 13, 18, 0.82)');
-  px(ctx, x - tw / 2, y - 38, tw, 2, mainColor);
-  ctx.fillStyle = '#0D0A14';
-  ctx.fillText(labelText, x + 1, y - 25);
-  ctx.fillStyle = locked ? '#FCA5A5' : '#F8FAFC';
-  ctx.fillText(labelText, x, y - 26);
 }
 
 export function drawChest(ctx, chest, time) {

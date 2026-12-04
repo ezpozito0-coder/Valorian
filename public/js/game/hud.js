@@ -42,6 +42,7 @@ import {
   drawDetailedHeroSprite,
   drawPetSprite,
   drawIllustratedWorldMap,
+  pointInNormPoly,
   drawMountPreviewCanvas
 } from './preview.js';
 import {
@@ -172,15 +173,18 @@ export function updateHudDom(snap) {
   if (portraitCanvas && lastHudPortraitSig !== portraitSig) {
     lastHudPortraitSig = portraitSig;
     const pCtx = portraitCanvas.getContext('2d');
-    pCtx.clearRect(0, 0, portraitCanvas.width, portraitCanvas.height);
+    const cw = portraitCanvas.width || 54;
+    const ch = portraitCanvas.height || 54;
+    const r = cw / 2;
+    pCtx.clearRect(0, 0, cw, ch);
     pCtx.save();
     pCtx.beginPath();
-    pCtx.arc(21, 21, 20, 0, Math.PI * 2);
+    pCtx.arc(r, r, r - 1, 0, Math.PI * 2);
     pCtx.clip();
     pCtx.fillStyle = snap.faction === 'hierro' ? '#241214' : '#101b33';
-    pCtx.fillRect(0, 0, 42, 42);
+    pCtx.fillRect(0, 0, cw, ch);
     pCtx.imageSmoothingEnabled = false;
-    drawDetailedHeroSprite(pCtx, 21, 56, 2.35, {
+    drawDetailedHeroSprite(pCtx, r, Math.round(ch * 1.33), cw * 0.056, {
       faction: snap.faction,
       gender: snap.gender,
       race: snap.race,
@@ -1565,62 +1569,174 @@ export function renderBossesModal(engine) {
 }
 
 /* =========================================================
-   MAPA ILUSTRADO DE VALORIA (VIAJE RÁPIDO)
+   MAPA ILUSTRADO DE VALORIA (4 IMÁGENES PERGAMINO · ZOOM Y VIAJE RÁPIDO)
    ========================================================= */
+let activeWorldContinent = null;
+let worldMapRaf = null;
+
+export function stopWorldMapLoop() {
+  if (worldMapRaf) cancelAnimationFrame(worldMapRaf);
+  worldMapRaf = null;
+}
+
 export function renderWorldMapModal(engine, onClose) {
+  hideItemHoverTooltip();
+  stopWorldMapLoop();
   const canvas = document.getElementById('worldmap-canvas');
-  const bar = document.getElementById('worldmap-detail-bar');
+  const backBtn = document.getElementById('btn-worldmap-back');
+  const tooltipEl = document.getElementById('worldmap-parchment-tooltip');
   const p = engine.player;
-  if (!MAPS_META[selectedWorldMapId]) selectedWorldMapId = p.currentMap;
+  if (!canvas || !p) return;
 
-  const paint = () => {
-    worldMapNodes = drawIllustratedWorldMap(canvas, MAPS_META, p, selectedWorldMapId, performance.now() / 1000);
-    const m = MAPS_META[selectedWorldMapId];
-    const visited = p.visitedMaps.includes(m.id);
-    const isCurrent = p.currentMap === m.id;
-    const locked = p.level < m.reqLevel;
-    const boss = m.bossId ? BOSS_META[m.bossId] : null;
-    const bossDone = boss && p.defeatedBosses.includes(boss.id);
+  activeWorldContinent = null;
+  let hoveredContinent = null;
+  let hoveredZoneId = null;
+  let transitionStart = performance.now();
+  let lastMapRender = { rect: { x: 0, y: 0, w: canvas.width, h: canvas.height }, nodes: [] };
 
-    bar.innerHTML = `
-      <div>
-        <strong>${m.order}. ${m.name}</strong>
-        <span class="worldmap-lvl">${m.levelRange}</span>
-        ${boss ? `<small style="margin-left:8px;color:${bossDone ? '#FDE047' : '#FCA5A5'};display:inline-flex;align-items:center;gap:4px">${pixelIcon(bossDone ? 'crown' : 'skull', 14)} Jefe: ${boss.name} (${bossDone ? 'Vencido' : 'Pendiente'})</small>` : ''}
-        <p style="font-size:0.8rem;color:var(--text-muted);margin-top:2px">${m.desc}</p>
-      </div>
-    `;
-
-    const btn = document.createElement('button');
-    btn.type = 'button';
-    if (isCurrent) {
-      btn.className = 'btn btn-secondary btn-sm';
-      btn.textContent = 'Aquí estás';
-      btn.disabled = true;
-    } else if (!locked) {
-      btn.className = 'btn btn-gold btn-sm';
-      btn.textContent = 'Viajar ahora';
-      btn.addEventListener('click', () => {
-        engine.fastTravelTo(m.id);
-        onClose();
-      });
-    } else {
-      btn.className = 'btn btn-secondary btn-sm';
-      btn.textContent = `Bloqueado (Req. Nv.${m.reqLevel})`;
-      btn.disabled = true;
-    }
-    bar.appendChild(btn);
+  const factionLabels = {
+    alba: 'Alianza del Alba',
+    hierro: 'Legión de Hierro',
+    disputed: 'Frontera / Vacío'
   };
 
-  paint();
-  canvas.onclick = (e) => {
+  const hideParchmentTooltip = () => {
+    hoveredZoneId = null;
+    tooltipEl?.classList.add('hidden');
+  };
+
+  const showParchmentTooltip = (zoneId, clientX, clientY) => {
+    if (!tooltipEl) return;
+    const m = MAPS_META[zoneId];
+    if (!m) return;
+    hoveredZoneId = zoneId;
+    const isCurrent = p.currentMap === m.id;
+    const locked = p.level < m.reqLevel;
+
+    tooltipEl.innerHTML = `
+      <div class="worldmap-pt-title">${m.name}</div>
+      <div class="worldmap-pt-faction">${factionLabels[m.territory] || 'Valoria'} · ${m.levelRange}</div>
+      <div class="worldmap-pt-desc">${m.desc}</div>
+      ${
+        isCurrent
+          ? `<div class="worldmap-pt-status">Estás aquí</div>`
+          : !locked
+          ? `<button type="button" class="worldmap-pt-travel" id="btn-wm-fast-travel">Viaje Rápido</button>`
+          : `<div class="worldmap-pt-status">Bloqueado (Req. Nv.${m.reqLevel})</div>`
+      }
+    `;
+    tooltipEl.classList.remove('hidden');
+
+    const pad = 12;
+    const tw = tooltipEl.offsetWidth || 248;
+    const th = tooltipEl.offsetHeight || 140;
+    const left = Math.min(window.innerWidth - tw - pad, Math.max(pad, clientX + 14));
+    const top = Math.min(window.innerHeight - th - pad, Math.max(pad, clientY - th * 0.35));
+    tooltipEl.style.left = `${Math.round(left)}px`;
+    tooltipEl.style.top = `${Math.round(top)}px`;
+
+    document.getElementById('btn-wm-fast-travel')?.addEventListener('click', (ev) => {
+      ev.stopPropagation();
+      hideParchmentTooltip();
+      stopWorldMapLoop();
+      engine.fastTravelTo(m.id);
+      onClose?.();
+    });
+  };
+
+  const switchContinent = (contId) => {
+    hideParchmentTooltip();
+    activeWorldContinent = contId;
+    hoveredContinent = null;
+    transitionStart = performance.now();
+    if (backBtn) backBtn.classList.toggle('hidden', !activeWorldContinent);
+  };
+
+  const paintFrame = (now) => {
+    const modalEl = document.getElementById('modal-worldmap');
+    if (!modalEl || modalEl.classList.contains('hidden')) {
+      worldMapRaf = null;
+      return;
+    }
+    const wrap = canvas.parentElement;
+    if (wrap && wrap.clientWidth > 100 && wrap.clientHeight > 100) {
+      if (canvas.width !== wrap.clientWidth || canvas.height !== wrap.clientHeight) {
+        canvas.width = wrap.clientWidth;
+        canvas.height = wrap.clientHeight;
+      }
+    }
+    const fadeAlpha = Math.min(1, Math.max(0.15, (now - transitionStart) / 240));
+    lastMapRender = drawIllustratedWorldMap(canvas, MAPS_META, p, selectedWorldMapId, now / 1000, {
+      activeContinent: activeWorldContinent,
+      hoveredContinent,
+      fadeAlpha,
+      mapWidth: engine.map?.width || 1600,
+      mapHeight: engine.map?.height || 1040
+    });
+    if (backBtn) backBtn.classList.toggle('hidden', !activeWorldContinent);
+    worldMapRaf = requestAnimationFrame(paintFrame);
+  };
+
+  worldMapRaf = requestAnimationFrame(paintFrame);
+
+  if (backBtn) {
+    backBtn.onclick = () => switchContinent(null);
+  }
+
+  const getCanvasCoords = (clientX, clientY) => {
     const rect = canvas.getBoundingClientRect();
-    const cx = ((e.clientX - rect.left) / rect.width) * canvas.width;
-    const cy = ((e.clientY - rect.top) / rect.height) * canvas.height;
-    const hit = worldMapNodes.find((n) => cx >= n.x && cx <= n.x + n.w && cy >= n.y && cy <= n.y + n.h);
-    if (hit) {
-      selectedWorldMapId = hit.id;
-      paint();
+    return {
+      cx: ((clientX - rect.left) / Math.max(1, rect.width)) * canvas.width,
+      cy: ((clientY - rect.top) / Math.max(1, rect.height)) * canvas.height
+    };
+  };
+
+  canvas.onmousemove = (e) => {
+    const { cx, cy } = getCanvasCoords(e.clientX, e.clientY);
+    const { rect, nodes } = lastMapRender;
+
+    if (!activeWorldContinent) {
+      const nx = (cx - rect.x) / Math.max(1, rect.w);
+      const ny = (cy - rect.y) / Math.max(1, rect.h);
+      const hitCont = nodes.find((n) => n.type === 'continent' && pointInNormPoly(nx, ny, n.poly));
+      hoveredContinent = hitCont ? hitCont.id : null;
+      return;
+    }
+
+    const hitZone = nodes.find((n) => n.type === 'zone' && cx >= n.x && cx <= n.x + n.w && cy >= n.y && cy <= n.y + n.h);
+    if (hitZone) {
+      if (hoveredZoneId !== hitZone.id) {
+        showParchmentTooltip(hitZone.id, e.clientX, e.clientY);
+      }
+    } else if (tooltipEl && !tooltipEl.matches(':hover')) {
+      hideParchmentTooltip();
+    }
+  };
+
+  canvas.onmouseleave = () => {
+    hoveredContinent = null;
+    if (tooltipEl && !tooltipEl.matches(':hover')) {
+      hideParchmentTooltip();
+    }
+  };
+
+  canvas.onclick = (e) => {
+    const { cx, cy } = getCanvasCoords(e.clientX, e.clientY);
+    const { rect, nodes } = lastMapRender;
+
+    if (!activeWorldContinent) {
+      const nx = (cx - rect.x) / Math.max(1, rect.w);
+      const ny = (cy - rect.y) / Math.max(1, rect.h);
+      const hitCont = nodes.find((n) => n.type === 'continent' && pointInNormPoly(nx, ny, n.poly));
+      if (hitCont) switchContinent(hitCont.id);
+      return;
+    }
+
+    const hitZone = nodes.find((n) => n.type === 'zone' && cx >= n.x && cx <= n.x + n.w && cy >= n.y && cy <= n.y + n.h);
+    if (hitZone) {
+      showParchmentTooltip(hitZone.id, e.clientX, e.clientY);
+    } else {
+      hideParchmentTooltip();
     }
   };
 }

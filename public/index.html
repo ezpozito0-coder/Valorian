@@ -21,7 +21,7 @@
   <link rel="preconnect" href="https://fonts.googleapis.com" />
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
   <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=Pixelify+Sans:wght@600;700&display=swap" rel="stylesheet" />
-  <link rel="stylesheet" href="./css/styles.css?v=69" />
+  <link rel="stylesheet" href="./css/styles.css?v=70" />
 </head>
 <body>
   <!-- Barra superior metálica para pantallas fuera del mapa -->
@@ -184,7 +184,7 @@
         <div class="hud-left-col">
           <div class="hud-hero-card metallic-frame" id="btn-hud-char-open" title="Abrir Características (C)">
             <div class="hud-class-emblem hud-portrait-circle" id="hud-class-emblem">
-              <canvas id="hud-hero-portrait" width="42" height="42" aria-label="Rostro del héroe"></canvas>
+              <canvas id="hud-hero-portrait" width="54" height="54" aria-label="Rostro del héroe"></canvas>
               <span id="hud-level-badge" class="hud-lvl-pill">Nv.1</span>
             </div>
             <div class="hud-bars-col">
@@ -370,18 +370,16 @@
     </div>
   </div>
 
-  <!-- MODAL: MASCOTAS DE VALORIA (EXCLUSIVO COMPAÑEROS) -->
-  <div id="modal-pets" class="modal hidden" role="dialog" aria-modal="true">
-    <div class="modal-card modal-xl metallic-frame">
-      <div class="modal-head">
-        <h3 class="pixel-heading">Mascotas de Valoria</h3>
-        <div class="modal-head-right">
-          <span id="pets-gold" class="hud-stat gold">0 Oro</span>
-          <button type="button" id="btn-pets-goto-mounts" class="btn btn-secondary btn-xs">Ver Monturas (V)</button>
-          <button type="button" class="icon-btn modal-close" data-close="modal-pets" aria-label="Cerrar">✕</button>
+  <!-- VENTANA FLOTANTE: MASCOTA EQUIPADA COMPACTA -->
+  <div id="modal-pets" class="modal floating-side-modal floating-panel-center hidden" role="dialog" aria-modal="false">
+    <div class="modal-card modal-mounts-compact metallic-frame">
+      <div class="modal-head char-head-tabs-only">
+        <div class="tabs-row compact-tabs">
+          <span class="tab-btn active" style="cursor:default">Mascota</span>
         </div>
+        <button type="button" class="modal-close subtle-close" data-close="modal-pets" aria-label="Cerrar">✕</button>
       </div>
-      <div id="pets-grid" class="pets-sanctuary-wrap"></div>
+      <div id="pets-grid" class="mounts-compact-body"></div>
     </div>
   </div>
 
@@ -409,22 +407,15 @@
     </div>
   </div>
 
-  <!-- MODAL: MAPA DE VALORIA ILUSTRADO (VIAJE RÁPIDO + TERRITORIOS) -->
-  <div id="modal-worldmap" class="modal hidden" role="dialog" aria-modal="true">
-    <div class="modal-card modal-xl metallic-frame">
-      <div class="modal-head">
-        <h3 class="pixel-heading">Mapa Continental de Valoria</h3>
-        <div class="worldmap-legend-pills">
-          <span class="wm-pill alba">Alianza del Alba</span>
-          <span class="wm-pill hierro">Legión de Hierro</span>
-          <span class="wm-pill disputed">Frontera / Vacío</span>
-        </div>
-        <button type="button" class="icon-btn modal-close" data-close="modal-worldmap" aria-label="Cerrar">✕</button>
+  <!-- MODAL: MAPA DE VALORIA ILUSTRADO (PANTALLA COMPLETA 100% · PERGAMINO 4 IMÁGENES) -->
+  <div id="modal-worldmap" class="modal modal-worldmap-root hidden" role="dialog" aria-modal="true">
+    <div class="modal-card modal-worldmap-fullscreen">
+      <button type="button" id="btn-worldmap-back" class="worldmap-parchment-btn hidden" title="Volver al Mapa Mundial">← Volver al Mapa Mundial</button>
+      <button type="button" class="worldmap-wax-close modal-close" data-close="modal-worldmap" aria-label="Cerrar (M / Esc)" title="Cerrar (M / Esc)">✕</button>
+      <div class="worldmap-visual-wrap worldmap-fullscreen-wrap">
+        <canvas id="worldmap-canvas" width="1280" height="720" aria-label="Mapa pergamino de Valoria"></canvas>
       </div>
-      <div class="worldmap-visual-wrap">
-        <canvas id="worldmap-canvas" width="840" height="356" aria-label="Mapa ilustrado de Valoria"></canvas>
-      </div>
-      <div id="worldmap-detail-bar" class="worldmap-detail-bar"></div>
+      <div id="worldmap-parchment-tooltip" class="worldmap-parchment-tooltip hidden" role="tooltip"></div>
     </div>
   </div>
 
@@ -456,12 +447,14 @@
 
   <!-- MODAL: TIENDA DE VALORIA -->
   <div id="modal-shop" class="modal hidden" role="dialog" aria-modal="true">
-    <div class="modal-card modal-xl metallic-frame">
+    <div class="modal-card modal-xl metallic-frame shop-fixed-modal">
       <div class="modal-head">
-        <h3 class="pixel-heading">Mercado Real de Valoria</h3>
+        <div class="tabs-row compact-tabs" style="margin:0">
+          <span class="tab-btn active" style="pointer-events:none">Tienda</span>
+        </div>
         <div class="modal-head-right">
           <span id="shop-gold" class="hud-stat gold">0 Oro</span>
-          <button type="button" class="icon-btn modal-close" data-close="modal-shop" aria-label="Cerrar">✕</button>
+          <button type="button" class="icon-btn modal-close subtle-close" data-close="modal-shop" aria-label="Cerrar">✕</button>
         </div>
       </div>
       <div class="shop-toolbar-row">
@@ -469,8 +462,8 @@
           <button type="button" class="tab-btn active" data-shop-tab="consumables">Consumibles</button>
           <button type="button" class="tab-btn" data-shop-tab="specials">Gemas y Forja</button>
           <button type="button" class="tab-btn" data-shop-tab="armory">Armería Base</button>
-          <button type="button" class="tab-btn" data-shop-tab="pets">Compañeros</button>
-          <button type="button" class="tab-btn" data-shop-tab="sell">Vender Mochila</button>
+          <button type="button" class="tab-btn" data-shop-tab="pets">Mascotas</button>
+          <button type="button" class="tab-btn" data-shop-tab="mounts">Monturas</button>
         </div>
         <div class="shop-qty-group" id="shop-qty-group">
           <span class="shop-qty-lbl">Cant:</span>
@@ -660,7 +653,7 @@
   <script>
     // Purga automática de cachés antiguas sin provocar doble recarga tras iniciar el juego
     (function () {
-      var CURRENT_VER = 'cronicas-fractura-v69';
+      var CURRENT_VER = 'cronicas-fractura-v70';
       try {
         var storedVer = localStorage.getItem('valoria_app_ver');
         if (storedVer !== CURRENT_VER) {
@@ -676,7 +669,7 @@
       } catch (e) {}
     })();
   </script>
-  <script type="module" src="./js/app.js?v=69"></script>
-  <script src="./js/wow-actionbar.js?v=69"></script>
+  <script type="module" src="./js/app.js?v=70"></script>
+  <script src="./js/wow-actionbar.js?v=70"></script>
 </body>
 </html>

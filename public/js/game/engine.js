@@ -427,9 +427,9 @@ export class GameEngine {
     else if (code === 'KeyQ') this.useBestHealPotion();
     else if (code === 'KeyC') this.callbacks.onOpenCharacter?.();
     else if (code === 'KeyB' || code === 'KeyI') this.callbacks.onOpenBackpack?.();
-    else if (code === 'KeyM' || code === 'KeyF') this.callbacks.onOpenUpgrades?.();
+    else if (code === 'KeyF') this.callbacks.onOpenUpgrades?.();
     else if (code === 'KeyT') this.callbacks.onOpenShop?.();
-    else if (code === 'KeyN') this.callbacks.onOpenWorldMap?.();
+    else if (code === 'KeyM' || code === 'KeyN') this.callbacks.onOpenWorldMap?.();
     else if (code === 'KeyV') this.callbacks.onOpenMounts?.();
     else if (code === 'KeyP') this.callbacks.onOpenPets?.();
     else if (code === 'KeyL') this.callbacks.onOpenQuests?.();

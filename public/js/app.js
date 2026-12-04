@@ -29,6 +29,7 @@ import {
   renderBackpackModal,
   hideItemHoverTooltip,
   renderPetsModal,
+  stopPetPreviewLoop,
   renderMountsModal,
   stopMountPreviewLoop,
   renderBossesModal,
@@ -37,6 +38,7 @@ import {
   renderShopModal,
   renderAchievementsModal,
   renderWorldMapModal,
+  stopWorldMapLoop,
   showZoneBanner,
   buildNpcDialog
 } from './game/hud.js';
@@ -99,7 +101,7 @@ const engine = new GameEngine(canvas, {
   onOpenShop: () => navigate('tienda'),
   onOpenWorldMap: () => navigate('mapa'),
   onOpenMounts: () => toggleMountsPanel(),
-  onOpenPets: () => navigate('mascotas'),
+  onOpenPets: () => togglePetsPanel(),
   onOpenBosses: () => navigate('jefes'),
   onZoneBanner: (title, sub) => showZoneBanner(title, sub),
   onVictory: () => {
@@ -643,7 +645,7 @@ function renderOpenCharacterPanel() {
     onToast: showToast,
     onSave: () => persistActiveSlot(engine.exportSave(), false),
     onOpenUpgrades: () => toggleUpgradesPanel(true),
-    onOpenPets: () => navigate('mascotas'),
+    onOpenPets: () => togglePetsPanel(true),
     onOpenMounts: () => toggleMountsPanel(true),
     onClose: () => {
       document.getElementById('modal-character')?.classList.add('hidden');
@@ -786,6 +788,19 @@ function toggleMountsPanel(forceOpen = false) {
   modal.classList.remove('hidden');
 }
 
+function togglePetsPanel(forceOpen = false) {
+  const modal = document.getElementById('modal-pets');
+  if (!modal) return;
+  hideItemHoverTooltip();
+  if (!forceOpen && !modal.classList.contains('hidden')) {
+    modal.classList.add('hidden');
+    stopPetPreviewLoop();
+    return;
+  }
+  renderPetsModal(engine, showToast, () => persistActiveSlot(engine.exportSave(), false));
+  modal.classList.remove('hidden');
+}
+
 function toggleCharacterPanel() {
   const modal = document.getElementById('modal-character');
   if (!modal) return;
@@ -867,6 +882,8 @@ function handleRoute({ route, param }) {
   closeDrawer();
   hideAllModals();
   stopMountPreviewLoop();
+  stopPetPreviewLoop();
+  stopWorldMapLoop();
 
   const homeEl = document.getElementById('screen-home');
   const slotsEl = document.getElementById('screen-slots');
@@ -913,7 +930,7 @@ function handleRoute({ route, param }) {
       renderOpenCharacterPanel();
       document.getElementById('modal-character').classList.remove('hidden');
     } else if (route === 'mascotas') {
-      engine.setPaused(true);
+      engine.setPaused(false);
       document.getElementById('modal-pets').classList.remove('hidden');
       renderPetsModal(engine, showToast, () => persistActiveSlot(engine.exportSave(), false));
     } else if (route === 'monturas') {
@@ -1242,7 +1259,7 @@ function bindEvents() {
 
   // HUD
   document.getElementById('btn-hud-char-open').addEventListener('click', () => toggleCharacterPanel());
-  document.getElementById('btn-hud-pet').addEventListener('click', () => navigate('mascotas'));
+  document.getElementById('btn-hud-pet').addEventListener('click', () => togglePetsPanel());
   document.getElementById('btn-hud-bosses').addEventListener('click', () => navigate('jefes'));
   document.getElementById('hud-clock-badge')?.addEventListener('click', () => {
     if (engine.lockedTimeOfDay === null) {
@@ -1366,9 +1383,13 @@ function bindEvents() {
         document.getElementById('modal-mounts')?.classList.add('hidden');
         stopMountPreviewLoop();
         if (getCurrentRoute() === 'monturas') navigate('jugar');
+      } else if (target === 'modal-pets') {
+        document.getElementById('modal-pets')?.classList.add('hidden');
+        stopPetPreviewLoop();
+        if (getCurrentRoute() === 'mascotas') navigate('jugar');
       } else if (target === 'modal-dialog') { document.getElementById('modal-dialog').classList.add('hidden'); engine.setPaused(false); }
       else if (target === 'modal-confirm-delete') { pendingDeleteSlot = null; document.getElementById('modal-confirm-delete').classList.add('hidden'); }
-      else if (['modal-pets', 'modal-bosses', 'modal-shop', 'modal-worldmap', 'modal-pause'].includes(target)) navigate('jugar');
+      else if (['modal-bosses', 'modal-shop', 'modal-worldmap', 'modal-pause'].includes(target)) navigate('jugar');
       else if (target === 'modal-achievements') navigate(achievementsReturnRoute === 'pausa' ? 'pausa' : 'personajes');
       else navigate('personajes');
     });
@@ -1442,14 +1463,23 @@ function bindEvents() {
     chatToggle.textContent = collapsed ? '▴' : '▾';
   });
 
-  // Al oprimir Enter durante el juego, abrir/activar el chat para escribir; con Escape salir del input
+  // Al oprimir M o Escape con el Mapa abierto (en fase de captura), cerrarlo sin abrir Pausa
   window.addEventListener('keydown', (e) => {
+    const active = document.activeElement;
+    const typing = active && (active.tagName === 'INPUT' || active.tagName === 'TEXTAREA' || active.tagName === 'SELECT');
+    const worldModal = document.getElementById('modal-worldmap');
+    if (worldModal && !worldModal.classList.contains('hidden') && !typing && (e.code === 'KeyM' || e.key === 'Escape')) {
+      e.preventDefault();
+      e.stopImmediatePropagation();
+      stopWorldMapLoop();
+      navigate('jugar');
+      return;
+    }
     if (e.key !== 'Enter') return;
     const gameScreen = document.getElementById('screen-game');
     if (!gameScreen || gameScreen.classList.contains('hidden')) return;
-    const active = document.activeElement;
     if (active === chatInput) return; // El submit del formulario procesa el mensaje y hace blur()
-    if (active && (active.tagName === 'INPUT' || active.tagName === 'TEXTAREA' || active.tagName === 'SELECT')) return;
+    if (typing) return;
     if (!chatInput) return;
     e.preventDefault();
     if (chatPanel && chatPanel.classList.contains('collapsed')) {
@@ -1457,7 +1487,7 @@ function bindEvents() {
       if (chatToggle) chatToggle.textContent = '▾';
     }
     chatInput.focus();
-  });
+  }, { capture: true });
 
   chatInput?.addEventListener('keydown', (e) => {
     if (e.key === 'Escape') {

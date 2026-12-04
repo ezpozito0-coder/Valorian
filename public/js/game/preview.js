@@ -991,71 +991,89 @@ export function drawGearScoreAura(ctx, cx, footY, s, auraTier, time) {
   const lvl = auraTier.level;
   const primary = auraTier.color || '#22C55E';
   const glow = auraTier.glow || primary;
-  const pulse = 0.5 + 0.5 * Math.sin(time * (3.2 + lvl * 0.6));
-  const rx = (13.5 + lvl * 1.4) * s;
-  const ry = (5.2 + lvl * 0.55) * s;
+  const pulse = 0.5 + 0.5 * Math.sin(time * (2.6 + lvl * 0.5));
   const bodyCy = footY - 16 * s;
 
   ctx.save();
-  // Halo radial suave alrededor del cuerpo
-  const rad = (18 + lvl * 2.5) * s;
-  const rg = ctx.createRadialGradient(cx, bodyCy, 2 * s, cx, bodyCy, rad);
-  rg.addColorStop(0, `${glow}${lvl >= 4 ? '40' : '28'}`);
-  rg.addColorStop(0.55, `${primary}${lvl >= 3 ? '22' : '14'}`);
+  // Luz tenue principal respirando suavemente alrededor del personaje (sin círculos ni aros)
+  const mainRad = (17 + lvl * 2.2 + pulse * 1.6) * s;
+  const rg = ctx.createRadialGradient(cx, bodyCy, 1.5 * s, cx, bodyCy, mainRad);
+  rg.addColorStop(0, `${glow}${lvl >= 4 ? '36' : '24'}`);
+  rg.addColorStop(0.5, `${primary}${lvl >= 3 ? '1e' : '12'}`);
   rg.addColorStop(1, 'rgba(0,0,0,0)');
   ctx.fillStyle = rg;
   ctx.beginPath();
-  ctx.arc(cx, bodyCy, rad, 0, Math.PI * 2);
+  ctx.arc(cx, bodyCy, mainRad, 0, Math.PI * 2);
   ctx.fill();
 
-  // Anillo base en los pies
-  ctx.strokeStyle = primary;
-  ctx.globalAlpha = 0.42 + pulse * 0.34;
-  ctx.lineWidth = Math.max(1.4, (0.9 + lvl * 0.25) * s * 0.45);
-  ctx.beginPath();
-  ctx.ellipse(cx, footY - 1 * s, rx, ry, 0, 0, Math.PI * 2);
-  ctx.stroke();
-
-  // Segundo anillo brillante para Épica+ (lvl >= 3)
-  if (lvl >= 3) {
-    ctx.strokeStyle = glow;
-    ctx.globalAlpha = 0.34 + (1 - pulse) * 0.32;
-    ctx.lineWidth = Math.max(1.2, 0.7 * s * 0.45);
+  // Lóbulos de luz tenue moviéndose alrededor del cuerpo
+  const lobes = lvl >= 3 ? 3 : 2;
+  for (let i = 0; i < lobes; i++) {
+    const a = time * (1.35 + i * 0.35) + (i * Math.PI * 2) / lobes;
+    const lx = cx + Math.cos(a) * (5.5 + lvl * 0.9) * s;
+    const ly = bodyCy + Math.sin(a * 1.2) * (6.5 + lvl * 0.7) * s;
+    const lRad = (8.5 + lvl * 1.1) * s;
+    const lg = ctx.createRadialGradient(lx, ly, 0.5 * s, lx, ly, lRad);
+    lg.addColorStop(0, `${i % 2 === 0 ? glow : primary}28`);
+    lg.addColorStop(1, 'rgba(0,0,0,0)');
+    ctx.fillStyle = lg;
     ctx.beginPath();
-    ctx.ellipse(cx, footY - 1 * s, rx * 1.18, ry * 1.18, 0, 0, Math.PI * 2);
-    ctx.stroke();
+    ctx.arc(lx, ly, lRad, 0, Math.PI * 2);
+    ctx.fill();
   }
 
-  // Sigilo rúnico rotatorio para Legendaria / Mítica (lvl >= 4)
-  if (lvl >= 4) {
-    const pts = lvl >= 5 ? 6 : 4;
-    const rot = time * (lvl >= 5 ? 1.1 : 0.75);
-    ctx.strokeStyle = glow;
-    ctx.globalAlpha = 0.45 + pulse * 0.25;
-    ctx.lineWidth = Math.max(1.2, 0.4 * s);
-    for (let i = 0; i < pts; i++) {
-      const a = rot + (i * Math.PI * 2) / pts;
-      const px = cx + Math.cos(a) * rx * 1.08;
-      const py = footY - 1 * s + Math.sin(a) * ry * 1.08;
-      ctx.fillStyle = i % 2 === 0 ? primary : glow;
-      ctx.beginPath();
-      ctx.arc(px, py, Math.max(1.5, 0.75 * s), 0, Math.PI * 2);
-      ctx.fill();
-    }
-  }
-
-  // Partículas ascendentes alrededor del personaje
+  // Motas tenues de luz ascendentes alrededor del personaje
   const count = 3 + lvl * 2;
   for (let i = 0; i < count; i++) {
-    const phase = ((time * (0.55 + lvl * 0.08) + i / count) % 1);
-    const angle = (i * 2.39996) + time * 0.6;
-    const spreadX = Math.cos(angle) * (8.5 + lvl * 1.1) * s;
-    const py = footY - phase * (28 + lvl * 3) * s;
-    const alpha = Math.sin(phase * Math.PI) * (0.55 + lvl * 0.08);
-    const sz = Math.max(1.5, (0.65 + (i % 2) * 0.35) * s);
+    const phase = ((time * (0.5 + lvl * 0.07) + i / count) % 1);
+    const angle = (i * 2.39996) + time * 0.85;
+    const spreadX = Math.cos(angle) * (7.5 + lvl * 1.0) * s;
+    const py = footY - 2 * s - phase * (27 + lvl * 2.5) * s;
+    const alpha = Math.sin(phase * Math.PI) * (0.42 + lvl * 0.06);
+    const sz = Math.max(1.4, (0.55 + (i % 2) * 0.3) * s);
     ctx.globalAlpha = Math.max(0, Math.min(1, alpha));
     ctx.fillStyle = i % 2 === 0 ? glow : primary;
     ctx.fillRect(Math.round(cx + spreadX - sz * 0.5), Math.round(py - sz * 0.5), Math.round(sz), Math.round(sz));
+  }
+  ctx.restore();
+}
+
+export function drawWeaponAura(ctx, wx, wy, s, weaponAura, time) {
+  if (!weaponAura || !weaponAura.level || weaponAura.level <= 0) return;
+  const lvl = weaponAura.level;
+  const primary = weaponAura.color || '#22C55E';
+  const glow = weaponAura.glow || primary;
+  const pulse = 0.5 + 0.5 * Math.sin(time * (4.2 + lvl * 0.7));
+  const rad = (5.5 + lvl * 1.15) * s;
+
+  ctx.save();
+  const rg = ctx.createRadialGradient(wx, wy, 0.8 * s, wx, wy, rad);
+  rg.addColorStop(0, `${glow}88`);
+  rg.addColorStop(0.5, `${primary}44`);
+  rg.addColorStop(1, 'rgba(0,0,0,0)');
+  ctx.fillStyle = rg;
+  ctx.beginPath();
+  ctx.arc(wx, wy, rad, 0, Math.PI * 2);
+  ctx.fill();
+
+  const sparks = 2 + lvl;
+  for (let i = 0; i < sparks; i++) {
+    const ph = ((time * (1.1 + lvl * 0.14) + i / sparks) % 1);
+    const sx = wx + Math.sin(time * 3.5 + i * 2.1) * (2.6 + lvl * 0.45) * s;
+    const sy = wy - ph * (8 + lvl * 1.6) * s;
+    const sz = Math.max(1.2, (0.55 + (i % 2) * 0.25) * s);
+    ctx.globalAlpha = Math.sin(ph * Math.PI) * 0.9;
+    ctx.fillStyle = i % 2 === 0 ? glow : primary;
+    ctx.fillRect(Math.round(sx - sz * 0.5), Math.round(sy - sz * 0.5), Math.round(sz), Math.round(sz));
+  }
+
+  if (lvl >= 4) {
+    ctx.strokeStyle = glow;
+    ctx.globalAlpha = 0.45 + pulse * 0.35;
+    ctx.lineWidth = Math.max(1, 0.4 * s);
+    ctx.beginPath();
+    ctx.arc(wx, wy, (3.2 + lvl * 0.6) * s, 0, Math.PI * 2);
+    ctx.stroke();
   }
   ctx.restore();
 }
@@ -1244,6 +1262,15 @@ export function drawDetailedHeroSprite(ctx, cx, cy, scale, state, time) {
         false,
         facingLeft
       );
+    }
+
+    // Aura propia del arma en la mano del héroe
+    if (state.weaponAura && state.weaponAura.level > 0) {
+      const wOffX = cellAnchors
+        ? (facingLeft ? -cellAnchors.rightHandX : cellAnchors.rightHandX) * estDrawW
+        : (facingLeft ? -6.5 * s : 6.5 * s);
+      const wOffY = cellAnchors ? cellAnchors.rightHandY * estDrawH : -16 * s;
+      drawWeaponAura(ctx, spriteFootX + wOffX, spriteFootY + wOffY, s, state.weaponAura, time);
     }
 
     // Efecto visual de ataque usando exclusivamente los spritesheets 16-bit en el pedestal ("Probar Ataque")
@@ -2180,185 +2207,213 @@ export function drawCampScene(canvas, slotsMap, selectedKey, time) {
 /* =========================================================
    MAPA ILUSTRADO DE VALORIA (PIXEL ART 16-BIT CON COSTAS, BIOMAS Y VIAJE RÁPIDO)
    ========================================================= */
-export function drawIllustratedWorldMap(canvas, mapsMeta, player, selectedMapId, time) {
-  if (!canvas) return [];
+/* =========================================================
+   MAPA ILUSTRADO DE VALORIA (4 IMÁGENES PERGAMINO REALES)
+   ========================================================= */
+export const PARCHMENT_CONTINENTS = {
+  alba: {
+    id: 'alba',
+    name: 'Alianza del Alba',
+    assetKey: 'mapa_alianza',
+    // Silueta de América en mapa_mundo.png (coordenadas normalizadas 0..1)
+    poly: [
+      [0.04, 0.22], [0.22, 0.14], [0.36, 0.16], [0.38, 0.29], [0.31, 0.38],
+      [0.29, 0.48], [0.36, 0.56], [0.45, 0.65], [0.41, 0.80], [0.34, 0.93],
+      [0.29, 0.88], [0.28, 0.69], [0.24, 0.55], [0.16, 0.44], [0.09, 0.34]
+    ],
+    // Puntos de interés en mapa_alianza.png (sobre los castillos y bosques dibujados)
+    zones: {
+      aldea: { world: [0.255, 0.375], local: [0.425, 0.395], r: 36 },
+      bosque: { world: [0.275, 0.315], local: [0.475, 0.295], r: 36 }
+    }
+  },
+  disputed: {
+    id: 'disputed',
+    name: 'Frontera / Vacío',
+    assetKey: 'mapa_vacio',
+    // Silueta de Groenlandia en mapa_mundo.png
+    poly: [
+      [0.35, 0.14], [0.48, 0.06], [0.63, 0.08], [0.61, 0.22],
+      [0.54, 0.36], [0.48, 0.49], [0.42, 0.42], [0.38, 0.28]
+    ],
+    // Puntos de interés en mapa_vacio.png (ruinas, campamento, picos nevados, portal oscuro)
+    zones: {
+      cueva: { world: [0.475, 0.425], local: [0.295, 0.615], r: 38 },
+      desierto: { world: [0.460, 0.375], local: [0.185, 0.775], r: 38 },
+      hielo: { world: [0.475, 0.255], local: [0.465, 0.445], r: 42 },
+      fortaleza: { world: [0.535, 0.245], local: [0.650, 0.285], r: 40 }
+    }
+  },
+  hierro: {
+    id: 'hierro',
+    name: 'Legión de Hierro',
+    assetKey: 'mapa_hierro',
+    // Silueta de África en mapa_mundo.png
+    poly: [
+      [0.62, 0.25], [0.78, 0.22], [0.85, 0.36], [0.93, 0.45],
+      [0.86, 0.64], [0.81, 0.85], [0.76, 0.90], [0.72, 0.66],
+      [0.60, 0.50], [0.58, 0.36]
+    ],
+    // Puntos de interés en mapa_hierro.png (fortaleza norte, centro volcánico, torres sur)
+    zones: {
+      bastion: { world: [0.735, 0.475], local: [0.425, 0.255], r: 40 },
+      estepas: { world: [0.775, 0.415], local: [0.485, 0.455], r: 38 },
+      fundicion: { world: [0.825, 0.745], local: [0.675, 0.725], r: 38 }
+    }
+  }
+};
+
+function computeContainedRect(canvasW, canvasH, img) {
+  if (!img || !img.width || !img.height) {
+    return { x: 0, y: 0, w: canvasW, h: canvasH };
+  }
+  const scale = Math.min(canvasW / img.width, canvasH / img.height);
+  const w = Math.round(img.width * scale);
+  const h = Math.round(img.height * scale);
+  return {
+    x: Math.round((canvasW - w) / 2),
+    y: Math.round((canvasH - h) / 2),
+    w,
+    h
+  };
+}
+
+function drawParchmentPolygon(ctx, pts, bx, by, bw, bh) {
+  ctx.beginPath();
+  pts.forEach(([pxRel, pyRel], idx) => {
+    const x = bx + pxRel * bw;
+    const y = by + pyRel * bh;
+    if (idx === 0) ctx.moveTo(x, y);
+    else ctx.lineTo(x, y);
+  });
+  ctx.closePath();
+}
+
+export function pointInNormPoly(nx, ny, poly) {
+  let inside = false;
+  for (let i = 0, j = poly.length - 1; i < poly.length; j = i++) {
+    const xi = poly[i][0], yi = poly[i][1];
+    const xj = poly[j][0], yj = poly[j][1];
+    const intersect = ((yi > ny) !== (yj > ny)) && (nx < ((xj - xi) * (ny - yi)) / (yj - yi + 1e-9) + xi);
+    if (intersect) inside = !inside;
+  }
+  return inside;
+}
+
+function drawBlinkingRedPlayerDot(ctx, pxX, pxY, time) {
+  const blink = 0.5 + 0.5 * Math.sin(time * 5.2);
+  ctx.save();
+  // Halo tenue pulsante
+  ctx.fillStyle = `rgba(239, 68, 68, ${(0.22 + blink * 0.35).toFixed(2)})`;
+  ctx.beginPath();
+  ctx.arc(pxX, pxY, 7 + blink * 4, 0, Math.PI * 2);
+  ctx.fill();
+
+  // Punto rojo pequeño principal
+  ctx.fillStyle = blink > 0.25 ? '#EF4444' : '#DC2626';
+  ctx.strokeStyle = '#450A0A';
+  ctx.lineWidth = 1.5;
+  ctx.beginPath();
+  ctx.arc(pxX, pxY, 4.5, 0, Math.PI * 2);
+  ctx.fill();
+  ctx.stroke();
+  ctx.restore();
+}
+
+export function drawIllustratedWorldMap(canvas, mapsMeta, player, _selectedMapId, time, options = {}) {
+  if (!canvas) return { rect: { x: 0, y: 0, w: canvas.width, h: canvas.height }, nodes: [] };
   const ctx = canvas.getContext('2d');
   const w = canvas.width;
   const h = canvas.height;
-  ctx.imageSmoothingEnabled = false;
+  const activeContinent = typeof options === 'string' ? options : (options.activeContinent || null);
+  const hoveredContinent = typeof options === 'object' ? (options.hoveredContinent || null) : null;
+  const fadeAlpha = typeof options === 'object' && typeof options.fadeAlpha === 'number' ? options.fadeAlpha : 1;
+  const mapW = typeof options === 'object' && options.mapWidth ? options.mapWidth : 1600;
+  const mapH = typeof options === 'object' && options.mapHeight ? options.mapHeight : 1040;
 
-  const mapImg = getAsset('mapa_valoria');
-  if (mapImg) {
-    // Dibujar mapa_valoria.png limpio a pantalla completa del canvas del mapa
-    ctx.drawImage(mapImg, 0, 0, w, h);
-  } else {
-    // Fallback procedural: Océano profundo con franjas y olas pixel art animadas
-    ctx.fillStyle = '#093567';
-    ctx.fillRect(0, 0, w, h);
-    for (let y = 0; y < h; y += 16) {
-      if ((y / 16) % 2 === 0) px(ctx, 0, y, w, 8, '#0B3E78');
-    }
-    for (let i = 0; i < 28; i++) {
-      const wx = Math.round((i * 79 + time * 9) % (w - 30));
-      const wy = Math.round(14 + ((i * 43) % (h - 28)));
-      px(ctx, wx, wy, 16, 2, '#38BDF8');
-      px(ctx, wx + 4, wy + 2, 8, 2, '#BAE6FD');
-    }
+  ctx.clearRect(0, 0, w, h);
+  ctx.fillStyle = '#1a140e';
+  ctx.fillRect(0, 0, w, h);
 
-    // Silueta irregular pixel-art del continente de Valoria (bloque a bloque de 6px)
-    const coastBlocks = [
-      [100, 126, 560, 110],
-      [82, 142, 596, 84],
-      [126, 98, 510, 162],
-      [164, 74, 444, 206],
-      [220, 56, 336, 236],
-      [270, 44, 210, 250],
-      [430, 62, 230, 216],
-      [468, 170, 206, 124],
-      [150, 210, 260, 74]
-    ];
+  const contDef = activeContinent ? PARCHMENT_CONTINENTS[activeContinent] : null;
+  const assetKey = contDef ? contDef.assetKey : 'mapa_mundo';
+  const img = getAsset(assetKey);
+  const rect = computeContainedRect(w, h, img);
 
-    for (const [bx, by, bw, bh] of coastBlocks) {
-      px(ctx, bx - 10, by - 10, bw + 20, bh + 20, '#1D6FA5');
-    }
-    for (const [bx, by, bw, bh] of coastBlocks) {
-      px(ctx, bx - 5, by - 5, bw + 10, bh + 10, '#D9B382');
-    }
-    for (const [bx, by, bw, bh] of coastBlocks) {
-      px(ctx, bx, by, bw, bh, '#2E6F34');
-    }
-    px(ctx, 108, 128, 240, 102, '#3B853F');
-    px(ctx, 142, 106, 210, 134, '#347A38');
-    px(ctx, 355, 192, 130, 82, '#2B223C');
-    px(ctx, 370, 204, 102, 62, '#3B2854');
-    px(ctx, 492, 174, 172, 110, '#574C44');
-    px(ctx, 506, 184, 146, 90, '#6E5A4F');
-    px(ctx, 540, 202, 68, 38, '#291D1A');
-    px(ctx, 550, 210, 48, 22, '#EA580C');
-    px(ctx, 560, 215, 28, 12, '#FEF08A');
-    px(ctx, 496, 68, 168, 104, '#CBD5E1');
-    px(ctx, 510, 78, 140, 84, '#E2E8F0');
-    [[525, 86], [562, 76], [602, 88], [546, 114], [590, 116]].forEach(([mx, my]) => {
-      px(ctx, mx, my, 28, 20, '#64748B');
-      px(ctx, mx + 4, my - 8, 20, 12, '#94A3B8');
-      px(ctx, mx + 8, my - 14, 12, 10, '#FFFFFF');
-    });
-    px(ctx, 326, 48, 152, 84, '#1F1137');
-    px(ctx, 340, 56, 124, 68, '#3B1464');
-    px(ctx, 376, 40, 14, 34, '#141018');
-    px(ctx, 392, 30, 18, 44, '#141018');
-    px(ctx, 412, 40, 14, 34, '#141018');
-    px(ctx, 397, 36, 8, 14, '#C084FC');
-    [
-      [136, 140], [164, 134], [218, 122], [248, 114], [272, 128],
-      [302, 118], [236, 174], [268, 182], [312, 168], [186, 212]
-    ].forEach(([tx, ty]) => {
-      px(ctx, tx, ty + 6, 12, 6, '#14532D');
-      px(ctx, tx + 2, ty, 8, 8, '#22C55E');
-    });
-    px(ctx, 126, 166, 26, 20, '#94A3B8');
-    px(ctx, 124, 158, 10, 10, '#1E4E8C');
-    px(ctx, 144, 158, 10, 10, '#1E4E8C');
-    px(ctx, 134, 162, 10, 8, '#F2B63D');
-  }
-
-  const ordered = Object.values(mapsMeta).sort((a, b) => a.order - b.order);
-
-  // Trazar rutas reales de portales entre las 9 regiones (tanto sobre mapa_valoria.png como fallback)
   ctx.save();
-  for (const [idA, idB] of MAP_CONNECTIONS) {
-    const a = mapsMeta[idA];
-    const b = mapsMeta[idB];
-    if (!a || !b) continue;
-    const x1 = a.mapX * w;
-    const y1 = a.mapY * h;
-    const x2 = b.mapX * w;
-    const y2 = b.mapY * h;
-    const bothVisited = player.visitedMaps.includes(idA) && player.visitedMaps.includes(idB);
-
-    // Sombra exterior oscura para contraste nítido
-    ctx.strokeStyle = 'rgba(8, 12, 22, 0.78)';
-    ctx.lineWidth = 5;
-    ctx.setLineDash([7, 6]);
-    ctx.beginPath();
-    ctx.moveTo(x1, y1);
-    ctx.lineTo(x2, y2);
-    ctx.stroke();
-
-    // Hilo energético de ruta
-    ctx.strokeStyle = bothVisited ? 'rgba(253, 224, 71, 0.90)' : 'rgba(148, 163, 184, 0.55)';
-    ctx.lineWidth = 2.4;
-    ctx.beginPath();
-    ctx.moveTo(x1, y1);
-    ctx.lineTo(x2, y2);
-    ctx.stroke();
+  ctx.globalAlpha = fadeAlpha;
+  ctx.imageSmoothingEnabled = true;
+  if (img) {
+    ctx.drawImage(img, rect.x, rect.y, rect.w, rect.h);
   }
-  ctx.setLineDash([]);
-  ctx.restore();
 
-  // Nodos de las 9 regiones con halo territorial, estado de Jefe y etiquetas traslúcidas
-  const nodes = [];
-  const pulse = 0.8 + Math.sin(time * 4.5) * 0.2;
-  for (const m of ordered) {
-    const mx = Math.round(m.mapX * w);
-    const my = Math.round(m.mapY * h);
-    const locked = player.level < m.reqLevel;
-    const visited = player.visitedMaps.includes(m.id) || !locked;
-    const isCurrent = player.currentMap === m.id;
-    const isSel = selectedMapId === m.id;
+  const playerMapId = player?.currentMap || 'aldea';
+  const playerCont = mapsMeta[playerMapId]?.territory || 'alba';
+  const microX = ((player?.x ?? mapW * 0.5) / mapW) - 0.5;
+  const microY = ((player?.y ?? mapH * 0.5) / mapH) - 0.5;
 
-    const terrBorder =
-      m.territory === 'alba' ? '#60A5FA' :
-      m.territory === 'hierro' ? '#F87171' : '#C084FC';
-
-    if (isCurrent) {
+  // 1) VISTA DEL MAPA MUNDIAL (mapa_mundo.png)
+  if (!contDef) {
+    if (hoveredContinent && PARCHMENT_CONTINENTS[hoveredContinent]) {
+      const hc = PARCHMENT_CONTINENTS[hoveredContinent];
       ctx.save();
-      ctx.strokeStyle = `rgba(253, 224, 71, ${(0.45 * pulse).toFixed(2)})`;
-      ctx.lineWidth = 3;
-      ctx.beginPath();
-      ctx.arc(mx, my, 21 + pulse * 4, 0, Math.PI * 2);
+      drawParchmentPolygon(ctx, hc.poly, rect.x, rect.y, rect.w, rect.h);
+      ctx.fillStyle = 'rgba(254, 240, 138, 0.16)';
+      ctx.fill();
+      ctx.strokeStyle = 'rgba(245, 158, 11, 0.82)';
+      ctx.lineWidth = 2.5;
+      ctx.lineJoin = 'round';
       ctx.stroke();
       ctx.restore();
     }
 
-    // Medallón territorial del nodo
-    const r = isSel ? 14 : 11;
-    px(ctx, mx - r - 2, my - r - 2, (r + 2) * 2, (r + 2) * 2, '#0A0D12');
-    px(ctx, mx - r, my - r, r * 2, r * 2, isSel ? '#FDE047' : isCurrent ? '#FFFFFF' : terrBorder);
-    px(ctx, mx - r + 2, my - r + 2, (r - 2) * 2, (r - 2) * 2, visited ? m.color : '#334155');
-    if (isCurrent) {
-      px(ctx, mx - 3, my - 3, 6, 6, '#FEF08A');
+    // Punto rojo dinámico en mapa_mundo.png
+    const pZoneCfg = PARCHMENT_CONTINENTS[playerCont]?.zones?.[playerMapId];
+    if (pZoneCfg) {
+      const dx = (pZoneCfg.world[0] + microX * 0.012) * rect.w + rect.x;
+      const dy = (pZoneCfg.world[1] + microY * 0.012) * rect.h + rect.y;
+      drawBlinkingRedPlayerDot(ctx, dx, dy, time);
     }
 
-    // Icono Pixel Art de Corona (jefe derrotado) o Calavera (jefe pendiente)
-    if (m.bossId) {
-      const defeated = player.defeatedBosses.includes(m.bossId);
-      drawCanvasPixelBadge(ctx, defeated ? 'crown' : 'skull', mx + 20, my - 10, 1.25);
-    }
-    if (locked) {
-      drawCanvasPixelBadge(ctx, 'lock', mx - 20, my - 10, 1.25);
-    }
-
-    // Etiqueta de cristal oscuro con borde de territorio
-    ctx.font = 'bold 11px "Pixelify Sans", monospace';
-    ctx.textAlign = 'center';
-    const label = m.name;
-    const tw = Math.ceil(ctx.measureText(label).width) + 14;
-    ctx.fillStyle = isSel ? 'rgba(42, 32, 12, 0.88)' : 'rgba(8, 12, 22, 0.78)';
-    ctx.fillRect(Math.round(mx - tw / 2), my + 16, tw, 18);
-    ctx.strokeStyle = isSel ? '#FDE047' : terrBorder + 'AA';
-    ctx.lineWidth = 1;
-    ctx.strokeRect(Math.round(mx - tw / 2) + 0.5, my + 16.5, tw - 1, 17);
-
-    ctx.fillStyle = '#000000';
-    ctx.fillText(label, mx + 1, my + 29);
-    ctx.fillStyle = isSel ? '#FDE047' : isCurrent ? '#FEF08A' : '#F8FAFC';
-    ctx.fillText(label, mx, my + 28);
-
-    nodes.push({ id: m.id, x: mx - 54, y: my - 26, w: 108, h: 66 });
+    ctx.restore();
+    return {
+      rect,
+      nodes: Object.values(PARCHMENT_CONTINENTS).map((c) => ({
+        type: 'continent',
+        id: c.id,
+        poly: c.poly
+      }))
+    };
   }
 
-  return nodes;
+  // 2) VISTA DETALLADA DE CONTINENTE (mapa_alianza / mapa_hierro / mapa_vacio)
+  const nodes = [];
+  for (const [zoneId, zCfg] of Object.entries(contDef.zones)) {
+    const cx = Math.round(rect.x + zCfg.local[0] * rect.w);
+    const cy = Math.round(rect.y + zCfg.local[1] * rect.h);
+    const r = zCfg.r || 38;
+    nodes.push({
+      type: 'zone',
+      id: zoneId,
+      cx,
+      cy,
+      x: cx - r,
+      y: cy - r,
+      w: r * 2,
+      h: r * 2
+    });
+  }
+
+  // Mostrar el punto rojo solo si el jugador está actualmente en ESTE continente
+  if (playerCont === contDef.id && contDef.zones[playerMapId]) {
+    const zCfg = contDef.zones[playerMapId];
+    const dx = rect.x + (zCfg.local[0] + microX * 0.032) * rect.w;
+    const dy = rect.y + (zCfg.local[1] + microY * 0.032) * rect.h;
+    drawBlinkingRedPlayerDot(ctx, dx, dy, time);
+  }
+
+  ctx.restore();
+  return { rect, nodes };
 }
 
 /* =========================================================

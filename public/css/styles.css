@@ -3999,18 +3999,20 @@ body.in-game .app-main {
 }
 
 .hud-class-emblem {
-  background: rgba(8, 12, 20, 0.62) !important;
-  border: 1.5px solid rgba(242, 182, 61, 0.78) !important;
+  background: radial-gradient(circle at 40% 35%, rgba(30, 41, 59, 0.92), rgba(8, 12, 20, 0.96)) !important;
+  border: 2.5px solid rgba(251, 191, 36, 0.92) !important;
+  box-shadow: 0 0 14px rgba(251, 191, 36, 0.28), inset 0 0 10px rgba(0, 0, 0, 0.65) !important;
   border-radius: 50% !important;
   outline: none !important;
-  width: 46px !important;
-  height: 46px !important;
+  width: 60px !important;
+  height: 60px !important;
   position: relative;
+  margin-left: -4px;
 }
 
 #hud-hero-portrait {
-  width: 42px;
-  height: 42px;
+  width: 54px;
+  height: 54px;
   border-radius: 50%;
   display: block;
   image-rendering: pixelated;
@@ -4018,9 +4020,9 @@ body.in-game .app-main {
 
 .hud-bar-wrap,
 .hud-bar-wrap.mp-wrap {
-  background: rgba(6, 9, 15, 0.62) !important;
-  border: 1px solid rgba(148, 163, 184, 0.34) !important;
-  border-radius: 4px !important;
+  background: rgba(6, 9, 15, 0.68) !important;
+  border: 1px solid rgba(148, 163, 184, 0.36) !important;
+  border-radius: 999px !important;
 }
 
 .hud-xp-wrap {
@@ -4300,6 +4302,213 @@ body.in-game .app-main {
   height: 7px;
   border-radius: 50%;
   flex-shrink: 0;
+}
+
+.dual-aura-scores-row {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  width: 100%;
+  max-width: 196px;
+  margin-top: 6px;
+  padding: 0 6px;
+}
+
+.score-num-pill {
+  font-family: var(--font-pixel);
+  font-size: 0.78rem;
+  font-weight: 700;
+  padding: 2px 8px;
+  border-radius: 6px;
+  background: rgba(15, 23, 42, 0.76);
+  border: 1px solid rgba(148, 163, 184, 0.25);
+  cursor: help;
+  text-shadow: 0 1px 4px rgba(0, 0, 0, 0.85);
+}
+
+.modal-worldmap-root {
+  padding: 0 !important;
+  background: rgba(10, 8, 6, 0.94) !important;
+}
+
+.modal-worldmap-fullscreen {
+  position: relative !important;
+  width: 100vw !important;
+  height: 100vh !important;
+  max-width: none !important;
+  max-height: none !important;
+  border-radius: 0 !important;
+  border: none !important;
+  margin: 0 !important;
+  padding: 0 !important;
+  background: #1a140e !important;
+  overflow: hidden !important;
+}
+
+.worldmap-fullscreen-wrap {
+  width: 100vw;
+  height: 100vh;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  position: relative;
+}
+
+.worldmap-fullscreen-wrap #worldmap-canvas {
+  width: 100% !important;
+  height: 100% !important;
+  max-height: none !important;
+  object-fit: fill !important;
+  display: block;
+}
+
+.worldmap-wax-close {
+  position: fixed;
+  top: 16px;
+  right: 18px;
+  z-index: 40;
+  width: 34px;
+  height: 34px;
+  border-radius: 50%;
+  border: 2px solid #5c1916;
+  background: radial-gradient(circle at 35% 30%, #b91c1c, #7f1d1d 70%, #450a0a);
+  color: #fef3c7;
+  font-size: 0.95rem;
+  font-weight: 700;
+  display: grid;
+  place-items: center;
+  box-shadow: 0 4px 12px rgba(0, 0, 0, 0.55), inset 0 1px 2px rgba(254, 240, 138, 0.35);
+  transition: transform 0.14s ease, filter 0.14s ease;
+}
+
+.worldmap-wax-close:hover {
+  transform: scale(1.08);
+  filter: brightness(1.12);
+}
+
+.worldmap-parchment-btn {
+  position: fixed;
+  top: 16px;
+  left: 18px;
+  z-index: 40;
+  padding: 7px 14px;
+  border-radius: 6px;
+  border: 1.5px solid #6b4c35;
+  background: linear-gradient(180deg, #efe0be 0%, #d8bc8c 100%);
+  color: #3b2618;
+  font-family: var(--font-pixel);
+  font-size: 0.82rem;
+  font-weight: 700;
+  box-shadow: 0 4px 12px rgba(0, 0, 0, 0.45), inset 0 1px 0 rgba(255, 250, 235, 0.65);
+  transition: transform 0.14s ease, filter 0.14s ease;
+}
+
+.worldmap-parchment-btn:hover {
+  transform: translateY(-1px);
+  filter: brightness(1.06);
+}
+
+.worldmap-parchment-tooltip {
+  position: fixed;
+  z-index: 50;
+  width: 248px;
+  padding: 10px 12px;
+  border-radius: 8px;
+  border: 2px solid #6b4c35;
+  background: linear-gradient(180deg, #f5e9cb 0%, #e1c699 100%);
+  color: #2e1d12;
+  box-shadow: 0 10px 26px rgba(15, 10, 5, 0.62), inset 0 0 14px rgba(139, 94, 52, 0.22);
+  pointer-events: auto;
+}
+
+.worldmap-pt-title {
+  font-family: var(--font-pixel);
+  font-size: 0.94rem;
+  font-weight: 700;
+  color: #3b2110;
+  margin-bottom: 2px;
+}
+
+.worldmap-pt-faction {
+  font-size: 0.72rem;
+  font-weight: 700;
+  color: #7c3f1d;
+  margin-bottom: 5px;
+}
+
+.worldmap-pt-desc {
+  font-size: 0.74rem;
+  line-height: 1.35;
+  color: #4a3222;
+  margin-bottom: 8px;
+}
+
+.worldmap-pt-travel {
+  width: 100%;
+  padding: 5px 10px;
+  border-radius: 5px;
+  border: 1.5px solid #5c3a21;
+  background: linear-gradient(180deg, #c98a3b 0%, #9a5d1c 100%);
+  color: #fffbeb;
+  font-family: var(--font-pixel);
+  font-size: 0.76rem;
+  font-weight: 700;
+  cursor: pointer;
+}
+
+.worldmap-pt-travel:hover {
+  filter: brightness(1.1);
+}
+
+.worldmap-pt-status {
+  font-size: 0.72rem;
+  font-weight: 700;
+  color: #6b4c35;
+  text-align: center;
+  padding: 3px 0 0;
+  border-top: 1px dashed rgba(107, 76, 53, 0.35);
+}
+
+.vtt-tooltip,
+#vtt-item-tooltip,
+.vtt-hover-tooltip {
+  z-index: 9999 !important;
+}
+
+.shop-fixed-modal {
+  width: min(840px, 94vw) !important;
+  height: 520px !important;
+  max-height: 88vh !important;
+  display: flex !important;
+  flex-direction: column !important;
+}
+
+.shop-fixed-modal #shop-content {
+  flex: 1;
+  min-height: 0;
+  overflow-y: auto;
+  padding-right: 4px;
+}
+
+/* Tarjeta de personaje esculpida (no cuadrada) con retrato circular grande */
+.hud-hero-card {
+  border-radius: 38px 18px 26px 38px !important;
+  padding: 6px 14px 6px 8px !important;
+  min-width: 266px !important;
+  max-width: 298px !important;
+  background: linear-gradient(100deg, rgba(10, 15, 28, 0.9) 0%, rgba(16, 24, 42, 0.78) 65%, rgba(16, 24, 42, 0.42) 100%) !important;
+  border: 1.5px solid rgba(214, 172, 84, 0.55) !important;
+  box-shadow: 0 8px 22px rgba(2, 6, 23, 0.52), inset 0 1px 0 rgba(254, 240, 138, 0.16) !important;
+}
+
+.hud-lvl-pill {
+  bottom: -6px !important;
+  border-radius: 999px !important;
+  padding: 1px 7px !important;
+  font-size: 0.66rem !important;
+  background: #0b1120 !important;
+  border: 1.5px solid #fbbf24 !important;
+  box-shadow: 0 2px 6px rgba(0, 0, 0, 0.75);
 }
 
 .gear-slot-btn.mount-dock-slot {
@@ -5153,7 +5362,7 @@ body.in-game .app-main {
 }
 
 /* =========================================================
-   CURSOR PROPIO RPG 16-BIT (NANO BANANA CUSTOM CURSORS)
+   CURSOR PROPIO RPG 16-BIT REDISEÑADO
    ========================================================= */
 html,
 body,
@@ -5162,7 +5371,7 @@ canvas,
 .modal-card,
 .hud,
 .screen {
-  cursor: url('../assets/ui/cursor_default.png') 1 1, auto !important;
+  cursor: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='24' height='24' viewBox='0 0 24 24'%3E%3Cpath d='M3 2l13 7-5 2 5 6-2.5 2.5-5-6-2 5z' fill='%23fef08a' stroke='%230f172a' stroke-width='2' stroke-linejoin='round'/%3E%3Cpath d='M4.5 4l8.5 4.8-3.4 1.3-1.3 3.4z' fill='%23f59e0b'/%3E%3C/svg%3E") 3 2, auto !important;
 }
 
 button,
@@ -5175,6 +5384,7 @@ label,
 .icon-btn,
 .gear-slot-btn,
 .bag-slot,
+.bag-slot-btn,
 .wow-slot,
 .icon-slot-box,
 .icon-slot-card,
@@ -5185,6 +5395,7 @@ label,
 .hud-clock-badge,
 .minimap-btn,
 .hud-chat-send,
-.hud-chat-toggle {
-  cursor: url('../assets/ui/cursor_pointer.png') 2 1, pointer !important;
+.hud-chat-toggle,
+.wm-pill[data-wm-cont] {
+  cursor: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='24' height='24' viewBox='0 0 24 24'%3E%3Cpath d='M3 2l14 7.5-5.4 2.1 5 5.8-2.6 2.6-5-5.8-2.1 5.4z' fill='%23fde047' stroke='%230f172a' stroke-width='2' stroke-linejoin='round'/%3E%3Ccircle cx='5' cy='4' r='1.6' fill='%23ffffff'/%3E%3C/svg%3E") 3 2, pointer !important;
 }

@@ -10,6 +10,10 @@ export const ASSET_MANIFEST = {
   bg_creacion_alba: { path: './assets/bg_creacion_alba.png', floodFill: false },
   bg_creacion_hierro: { path: './assets/bg_creacion_hierro.png', floodFill: false },
   mapa_valoria: { path: './assets/mapa_valoria.png', floodFill: false },
+  mapa_mundo: { path: './assets/maps/mapa_mundo.png', floodFill: false },
+  mapa_alianza: { path: './assets/maps/mapa_alianza.png', floodFill: false },
+  mapa_hierro: { path: './assets/maps/mapa_hierro.png', floodFill: false },
+  mapa_vacio: { path: './assets/maps/mapa_vacio.png', floodFill: false },
 
   // Jefes (4)
   jefe_malakor: { path: './assets/jefe_malakor.png', floodFill: true },

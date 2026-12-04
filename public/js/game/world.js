@@ -853,8 +853,8 @@ export function buildMapInstance(mapId, { faction = 'alba', defeatedBosses = [],
       // al oriente con el Cañón de la Fundición (ruta hacia las Estepas de Sangre y Bastión de Hierro) y al norte con la Fortaleza del Vacío.
       base.portals.push({
         id: 'portal_cruce_hierro',
-        x: 920,
-        y: 830,
+        x: 1380,
+        y: 170,
         targetMap: 'fundicion_hierro',
         targetX: 800,
         targetY: 200,
