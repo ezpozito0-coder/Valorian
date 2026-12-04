@@ -633,25 +633,7 @@ export function drawNpc(ctx, npc, time) {
     px(ctx, x - 18, y - 39, 36, 5, '#0D0A14');
     px(ctx, x - 17, y - 38, Math.round(34 * hpRatio), 3, barColor);
 
-    const goalLabels = {
-      talar: 'Talando',
-      minar: 'Minando',
-      reparar: 'Reparando',
-      descansar: 'Descansando',
-      refugiarse: 'Descansando',
-      patrullar: 'Patrullando'
-    };
-    const tag = npc.fleeing
-      ? '¡Huyendo!'
-      : npc.hostile
-      ? '¡Hostil!'
-      : npc.isCompanion
-      ? 'Acompañante'
-      : npc.isPortalGuard
-      ? null
-      : (goalLabels[npc.goal] || 'Patrullando');
-    const baseName = npc.shortName || npc.name.split(' ')[0];
-    const titleStr = tag ? `${baseName} · ${tag}` : baseName;
+    const titleStr = npc.shortName || npc.name.split(' ')[0];
     ctx.font = 'bold 10px "Pixelify Sans", monospace';
     ctx.textAlign = 'center';
     ctx.fillStyle = '#0D0A14';

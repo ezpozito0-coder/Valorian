@@ -44,18 +44,6 @@ html[data-theme="dark"] {
   --accent-hover: #2563EB;
 }
 
-html[data-theme="light"] {
-  --bg: #F7F8FA;
-  --surface: #FFFFFF;
-  --surface-alt: #EFF2F7;
-  --border: #E2E6EE;
-  --text: #141824;
-  --text-muted: #5B6478;
-  --accent: #1E4E8C;
-  --accent-hover: #173D70;
-  --shadow: 0 8px 24px rgba(20, 24, 36, 0.08);
-}
-
 * {
   box-sizing: border-box;
   margin: 0;
