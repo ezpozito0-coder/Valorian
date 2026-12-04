@@ -21,7 +21,7 @@
   <link rel="preconnect" href="https://fonts.googleapis.com" />
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
   <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=Pixelify+Sans:wght@600;700&display=swap" rel="stylesheet" />
-  <link rel="stylesheet" href="./css/styles.css?v=79" />
+  <link rel="stylesheet" href="./css/styles.css?v=80" />
 </head>
 <body>
   <!-- Barra superior metálica para pantallas fuera del mapa -->
@@ -503,14 +503,6 @@
     <div class="modal-card metallic-frame">
       <div class="modal-head"><h3 class="pixel-heading">Pausa</h3></div>
       <div class="pause-actions">
-        <div class="gemini-config-box" style="width:100%;padding:10px;border-radius:8px;background:rgba(15,23,42,0.85);border:1px solid rgba(251,191,36,0.45);margin-bottom:8px;text-align:left;">
-          <div style="font-size:12px;font-weight:bold;color:#fbbf24;margin-bottom:4px;">IA Gemini Flash (4 Personajes Vivos)</div>
-          <div id="gemini-key-status" style="font-size:11px;color:#94a3b8;margin-bottom:6px;">Sin clave guardada (usando IA Local automática)</div>
-          <div style="display:flex;gap:6px;">
-            <input type="password" id="input-gemini-key" placeholder="Pega tu clave de Gemini API aquí..." style="flex:1;padding:6px 8px;border-radius:6px;border:1px solid #475569;background:#0f172a;color:#f8fafc;font-size:12px;" autocomplete="off" />
-            <button type="button" id="btn-save-gemini-key" class="btn btn-gold btn-xs">Guardar Clave</button>
-          </div>
-        </div>
         <button type="button" id="btn-pause-resume" class="btn btn-gold">Reanudar</button>
         <button type="button" id="btn-pause-install" class="btn btn-gold">⬇ Descargar / Instalar App</button>
         <button type="button" id="btn-pause-save" class="btn btn-secondary">Guardar y Sincronizar</button>
@@ -636,7 +628,7 @@
   <script>
     // Purga automática de cachés antiguas sin provocar doble recarga tras iniciar el juego
     (function () {
-      var CURRENT_VER = 'cronicas-fractura-v79';
+      var CURRENT_VER = 'cronicas-fractura-v80';
       try {
         var storedVer = localStorage.getItem('valoria_app_ver');
         if (storedVer !== CURRENT_VER) {
@@ -652,7 +644,7 @@
       } catch (e) {}
     })();
   </script>
-  <script type="module" src="./js/app.js?v=79"></script>
-  <script src="./js/wow-actionbar.js?v=79"></script>
+  <script type="module" src="./js/app.js?v=80"></script>
+  <script src="./js/wow-actionbar.js?v=80"></script>
 </body>
 </html>

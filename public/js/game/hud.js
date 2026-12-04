@@ -2530,7 +2530,7 @@ export function buildNpcDialog(npc, engine, { onClose, onOpenUpgrades, onSave })
       <span><strong>Amistad:</strong> ${mem.friendship ?? 15}/100</span>
       <span><strong>Oficio:</strong> ${npc.profession || def?.profession || 'Habitante'}</span>
       <span><strong>Economía:</strong> x${priceMult.toFixed(2)}</span>
-      <span style="color:${hasGeminiApiKey() ? '#4ade80' : '#fbbf24'};"><strong>IA:</strong> ${hasGeminiApiKey() ? 'Gemini Flash Activo' : 'IA Local (Configura clave en Pausa)'}</span>
+      <span style="color:${hasGeminiApiKey() ? '#4ade80' : '#fbbf24'};"><strong>IA:</strong> ${hasGeminiApiKey() ? 'Gemini Flash Activo' : 'IA Local'}</span>
     </div>
     ${npc.isAiHero ? `<div style="font-size:10px;color:#94a3b8;margin-bottom:6px;">PV: ${Math.round(npc.hp || 1800)}/${npc.maxHp || 1800} · Hambre: ${Math.round(mem.hunger || 18)}% · Energía: ${Math.round(mem.energy || 85)}% · Tarea: ${npc.goal || 'patrullar'}</div>` : ''}
     <div style="display:flex;gap:6px;">

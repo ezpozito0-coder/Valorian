@@ -1326,29 +1326,8 @@ function bindEvents() {
     });
   });
 
-  // Pausa + Configuración de Gemini Flash en el navegador
-  const refreshGeminiKeyUi = () => {
-    const inp = document.getElementById('input-gemini-key');
-    const st = document.getElementById('gemini-key-status');
-    if (inp && !inp.value && hasGeminiApiKey()) {
-      inp.value = getGeminiApiKey();
-    }
-    if (st) {
-      st.textContent = hasGeminiApiKey()
-        ? '✓ Clave Gemini Flash guardada en este navegador (IA Híbrida Activa)'
-        : 'Sin clave guardada (funcionando normal con IA Local)';
-      st.style.color = hasGeminiApiKey() ? '#4ade80' : '#fbbf24';
-    }
-  };
-  refreshGeminiKeyUi();
-  syncLocalEnvGeminiKey().then(() => refreshGeminiKeyUi());
-  document.getElementById('btn-save-gemini-key')?.addEventListener('click', () => {
-    const val = document.getElementById('input-gemini-key')?.value || '';
-    setGeminiApiKey(val);
-    refreshGeminiKeyUi();
-  syncLocalEnvGeminiKey().then(() => refreshGeminiKeyUi());
-    showToast(hasGeminiApiKey() ? 'Clave de Gemini Flash guardada en tu navegador.' : 'Clave eliminada. Usando IA Local.', 'success');
-  });
+  // Sincronización automática de la clave Gemini Flash incluida en el código
+  syncLocalEnvGeminiKey();
   document.getElementById('btn-touch-stealth')?.addEventListener('click', () => {
     engine.toggleStealth();
   });
