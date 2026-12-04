@@ -25,6 +25,110 @@ app.use(securityHeaders);
 app.use(express.json({ limit: '100kb' }));
 app.use(inspectSuspiciousInput);
 
+// Multijugador en tiempo real en memoria (montado antes del rate limiter general)
+const mpPlayers = new Map();
+const mpChatQueue = [];
+const mpPvpHits = new Map();
+let mpChatSeq = 0;
+
+function pruneInactiveMpPlayers(now = Date.now()) {
+  for (const [id, entry] of mpPlayers.entries()) {
+    if (now - entry.lastSeen > 5500) {
+      mpPlayers.delete(id);
+      mpPvpHits.delete(id);
+    }
+  }
+}
+
+app.post('/api/mp/sync', (req, res) => {
+  const now = Date.now();
+  pruneInactiveMpPlayers(now);
+
+  const { clientId, lastChatSeq = 0, state, chats = [], hits = [] } = req.body || {};
+  if (!clientId || typeof clientId !== 'string' || !state || !state.mapId) {
+    return res.status(400).json({ error: 'Datos de sincronización inválidos.' });
+  }
+
+  mpPlayers.set(clientId, {
+    clientId,
+    lastSeen: now,
+    ...state
+  });
+
+  if (Array.isArray(chats)) {
+    for (const c of chats) {
+      const text = typeof c?.text === 'string' ? c.text.trim().slice(0, 140) : '';
+      if (!text) continue;
+      mpChatSeq += 1;
+      mpChatQueue.push({
+        seq: mpChatSeq,
+        clientId,
+        name: state.name || 'Aventurero',
+        mapId: state.mapId,
+        text
+      });
+      if (mpChatQueue.length > 60) mpChatQueue.shift();
+    }
+  }
+
+  if (Array.isArray(hits)) {
+    for (const h of hits) {
+      if (!h?.targetClientId || !(Number(h.dmg) > 0)) continue;
+      if (!mpPvpHits.has(h.targetClientId)) mpPvpHits.set(h.targetClientId, []);
+      mpPvpHits.get(h.targetClientId).push({
+        fromClientId: clientId,
+        fromName: state.name || 'Rival',
+        dmg: Math.min(2500, Math.round(Number(h.dmg)))
+      });
+    }
+  }
+
+  const sameMapPlayers = [];
+  for (const pEntry of mpPlayers.values()) {
+    if (pEntry.clientId !== clientId && pEntry.mapId === state.mapId) {
+      sameMapPlayers.push(pEntry);
+    }
+  }
+
+  const newChats = mpChatQueue.filter(
+    (m) => m.seq > Number(lastChatSeq) && m.mapId === state.mapId && m.clientId !== clientId
+  );
+
+  const incomingHits = mpPvpHits.get(clientId) || [];
+  mpPvpHits.delete(clientId);
+
+  res.json({
+    ok: true,
+    totalOnline: mpPlayers.size,
+    chatSeq: mpChatSeq,
+    players: sameMapPlayers,
+    chatMessages: newChats,
+    pvpHits: incomingHits
+  });
+});
+
+app.post('/api/mp/leave', (req, res) => {
+  const { clientId } = req.body || {};
+  if (clientId && typeof clientId === 'string') {
+    mpPlayers.delete(clientId);
+    mpPvpHits.delete(clientId);
+  }
+  res.json({ ok: true });
+});
+
+app.get('/api/mp/status', (_req, res) => {
+  pruneInactiveMpPlayers();
+  res.json({
+    online: mpPlayers.size,
+    players: Array.from(mpPlayers.values()).map((p) => ({
+      name: p.name,
+      faction: p.faction,
+      level: p.level,
+      mapId: p.mapId
+    }))
+  });
+});
+
 // API con rate limiting
 app.use('/api', rateLimiter({ windowMs: 60_000, maxRequests: 120, bucketName: 'api' }));
 

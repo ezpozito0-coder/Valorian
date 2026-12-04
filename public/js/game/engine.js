@@ -42,6 +42,7 @@ import {
 } from './geminiAI.js';
 import {
   drawHero,
+  drawRemotePlayer,
   drawPet,
   drawBossAltar,
   drawCampfire,
@@ -57,6 +58,13 @@ import {
   drawProp
 } from './sprites.js';
 import { getAsset, getSpriteFrameMetrics, drawFootAnchoredSprite, drawGridEffectSprite, drawMapSheetSprite } from './assetLoader.js';
+import {
+  syncMultiplayer,
+  leaveMultiplayer,
+  getRemotePlayers,
+  updateRemotePlayers,
+  sendMultiplayerHit
+} from './multiplayer.js';
 import { sfx } from '../audio.js';
 
 export class GameEngine {
@@ -373,6 +381,7 @@ export class GameEngine {
 
   stop() {
     this.running = false;
+    leaveMultiplayer();
     sfx.stopMusic();
     if (this.rafId) cancelAnimationFrame(this.rafId);
     window.removeEventListener('resize', this._boundResize);
@@ -691,6 +700,16 @@ export class GameEngine {
 
     this.updatePet(dt);
     this.updateAiCharactersAndWorld(dt);
+    updateRemotePlayers(dt);
+    syncMultiplayer(this.player, this.map.id, {
+      onRemoteChat: (senderName, msg) => this.callbacks.onRemoteChat?.(senderName, msg),
+      onIncomingHit: (dmg, fromName) => {
+        if (!this.map?.safeZone) {
+          this.damagePlayer(dmg, this.player.x, this.player.y);
+          this.addFloatingText(this.player.x, this.player.y - 34, `-${dmg} (${fromName})`, '#EF4444');
+        }
+      }
+    });
     this.updateHazards(dt);
 
     // Trampas de Arquero
@@ -1715,6 +1734,20 @@ export class GameEngine {
         }
       }
     }
+
+    // Combate PvP en vivo contra jugadores conectados del bando contrario (fuera de zona segura)
+    if (!this.map.safeZone) {
+      for (const rp of getRemotePlayers()) {
+        if (!rp || rp.faction === this.player.faction) continue;
+        if (Math.hypot((rp.x || 0) - x, (rp.y || 0) - y) <= radius + 18) {
+          const effDmg = Math.max(8, Math.round(dmg * 0.45));
+          rp.hitFlash = 0.25;
+          sfx.playHit();
+          this.addFloatingText(rp.x, rp.y - 26, `-${effDmg}`, '#F87171');
+          sendMultiplayerHit(rp.clientId, effDmg);
+        }
+      }
+    }
   }
 
   hitEnemiesInRadius(x, y, radius, rawDmg, onHit = null) {
@@ -2450,6 +2483,9 @@ export class GameEngine {
             this.elapsed
           )
       });
+    }
+    for (const rp of getRemotePlayers()) {
+      renderables.push({ y: rp.y, draw: () => drawRemotePlayer(ctx, rp, this.elapsed) });
     }
     renderables.push({ y: this.player.y, draw: () => drawHero(ctx, this.player, this.elapsed) });
 

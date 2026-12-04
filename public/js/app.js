@@ -17,6 +17,7 @@ import {
 import { GameEngine } from './game/engine.js';
 import { preloadAllGameAssets } from './game/assetLoader.js';
 import { getGeminiApiKey, setGeminiApiKey, hasGeminiApiKey, syncLocalEnvGeminiKey, chatWithAiCharacter } from './game/geminiAI.js';
+import { sendMultiplayerChat, leaveMultiplayer } from './game/multiplayer.js';
 import {
   drawHomeValoriaBg,
   drawCreatorPreviewCanvas,
@@ -111,7 +112,8 @@ const engine = new GameEngine(canvas, {
     document.getElementById('modal-victory').classList.remove('hidden');
   },
   onTogglePause: () => togglePauseRoute(),
-  onInteractNpc: (npc) => openNpcDialog(npc)
+  onInteractNpc: (npc) => openNpcDialog(npc),
+  onRemoteChat: (senderName, msg) => appendChatMessage(msg, 'info', senderName)
 });
 
 /* =========================================================
@@ -308,9 +310,10 @@ function executeGmCommand(rawText) {
     return;
   }
 
-  // Mensaje libre en el chat: burbuja transparente sobre el jugador + respuesta de NPC cercano en chat y burbuja
+  // Mensaje libre en el chat: burbuja transparente sobre el jugador + envío multijugador + respuesta de NPC cercano
   appendChatMessage(text, 'info', p.name || 'Héroe');
   p.chatBubble = { text, timer: 5.5 };
+  sendMultiplayerChat(text);
 
   const npcs = engine.map?.npcs || [];
   let nearestAi = null;

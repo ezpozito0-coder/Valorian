@@ -287,6 +287,31 @@ export function drawHero(ctx, p, time) {
   }
 }
 
+export function drawRemotePlayer(ctx, rp, time) {
+  if (!rp) return;
+  drawHero(ctx, rp, time);
+
+  const x = Math.round(rp.x);
+  const y = Math.round(rp.y);
+  const hpRatio = Math.max(0, Math.min(1, (rp.hp || 100) / Math.max(1, rp.maxHp || 100)));
+  const isHierro = rp.faction === 'hierro';
+  const barColor = isHierro ? '#EF4444' : '#38BDF8';
+
+  // Barra de vida y nombre/nivel del otro jugador conectado
+  px(ctx, x - 18, y - 38, 36, 5, '#0D0A14');
+  px(ctx, x - 17, y - 37, Math.round(34 * hpRatio), 3, barColor);
+
+  const label = `${rp.name || 'Aventurero'} · Nv.${rp.level || 1}`;
+  ctx.save();
+  ctx.font = 'bold 10px "Pixelify Sans", monospace';
+  ctx.textAlign = 'center';
+  ctx.fillStyle = '#0D0A14';
+  ctx.fillText(label, x + 1, y - 41);
+  ctx.fillStyle = isHierro ? '#FCA5A5' : '#BAE6FD';
+  ctx.fillText(label, x, y - 42);
+  ctx.restore();
+}
+
 export function drawPet(ctx, pet, time) {
   drawPetSprite(ctx, pet.id, pet.x, pet.y, 1.35, time, {
     dirX: pet.dirX,
