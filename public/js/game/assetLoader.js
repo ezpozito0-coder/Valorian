@@ -22,11 +22,11 @@ export const ASSET_MANIFEST = {
   jefe_vaelor: { path: './assets/jefe_vaelor.png', floodFill: true },
 
   //Mascotas (4) + Montura de Guerra Blindada
-  mascota_lobo: { path: './assets/mascota_lobo.png', floodFill: true },
-  mascota_fantasma: { path: './assets/mascota_fantasma.png', floodFill: true },
+  mascota_lobo: { path: './assets/mascota_lobo.png', floodFill: false, grid3x5: true },
+  mascota_fantasma: { path: './assets/mascota_fantasma.png', floodFill: false, grid3x5: true },
   mascota_gato: { path: './assets/mascota_gato.png', floodFill: true },
   mascota_dragon: { path: './assets/mascota_dragon.png', floodFill: true },
-  montura_caballo: { path: './assets/montura_caballo.png', floodFill: false },
+  montura_caballo: { path: './assets/montura_caballo.png', floodFill: false, grid3x5: true },
 
   // Heroínas Femeninas (3)
   heroina_guerrera: { path: './assets/heroina_guerrera.png', floodFill: true },

@@ -194,7 +194,18 @@ export function drawHero(ctx, p, time) {
     : 0;
   const riderYOffset = p.mounted ? -15 + mountStrideBob : -2;
   if (mountSheet && mountDef) {
-    const mFrame = p.moving ? Math.floor(time * 11) % 4 : Math.floor(time * 3) % 4;
+    const mMetrics = getSpriteFrameMetrics(mountSheet, 0, 0);
+    const mdx = p.dirX ?? 0;
+    const mdy = p.dirY ?? 1;
+    let mRow = 0;
+    if (mMetrics.isGrid3x5) {
+      if (Math.abs(mdx) > Math.abs(mdy) * 0.92 || dir === 1 || dir === 3) mRow = 1;
+      else if (mdy < -0.25 || dir === 2) mRow = 2;
+      else mRow = 0;
+    }
+    const mFrame = mMetrics.isGrid3x5
+      ? (p.moving ? (Math.floor(time * 10) % 2 === 0 ? 1 : 2) : 0)
+      : (p.moving ? Math.floor(time * 11) % 4 : Math.floor(time * 3) % 4);
     const faceLeft = (p.dirX || 0) < -0.05 || dir === 3;
     drawShadow(ctx, x, y + 15, 28, 11);
     ctx.save();
@@ -209,6 +220,7 @@ export function drawHero(ctx, p, time) {
     const mountDrawSz = isFlyingMount ? 72 : 64;
     drawFootAnchoredSprite(ctx, mountSheet, x, y + 18 + mountStrideBob, mountDrawSz, {
       frameIndex: mFrame,
+      rowIndex: mRow,
       flipX: faceLeft
     });
     ctx.restore();
