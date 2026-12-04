@@ -421,6 +421,78 @@ export function drawPortal(ctx, portal, time, playerLevel) {
   }
 }
 
+export function drawDoor(ctx, door, time, chamberSealed = false) {
+  const x = Math.round(door.x);
+  const y = Math.round(door.y);
+  const pulse = 0.25 + Math.sin(time * 4.5) * 0.1;
+
+  if (door.kind === 'boss_door') {
+    // Puerta monumental de Cámara de Jefe
+    drawShadow(ctx, x, y + 14, 42, 12);
+    px(ctx, x - 34, y - 62, 68, 72, '#0D0A14');
+    px(ctx, x - 30, y - 58, 60, 64, '#1E293B');
+    px(ctx, x - 26, y - 54, 52, 56, '#334155');
+    // Arco interior brillante con color del jefe
+    const col = door.color || '#A855F7';
+    ctx.save();
+    ctx.fillStyle = col;
+    ctx.globalAlpha = 0.35 + pulse;
+    ctx.fillRect(x - 18, y - 42, 36, 44);
+    ctx.globalAlpha = 0.92;
+    ctx.fillStyle = '#0B0F1A';
+    ctx.fillRect(x - 14, y - 38, 28, 40);
+    ctx.fillStyle = col;
+    ctx.globalAlpha = 0.55 + pulse * 0.6;
+    ctx.beginPath();
+    ctx.ellipse(x, y - 18, 10, 15, 0, 0, Math.PI * 2);
+    ctx.fill();
+    // Calavera rúnica en el dintel
+    ctx.globalAlpha = 1;
+    px(ctx, x - 5, y - 52, 10, 7, '#E2E8F0');
+    px(ctx, x - 3, y - 50, 2, 2, col);
+    px(ctx, x + 1, y - 50, 2, 2, col);
+    ctx.restore();
+    return;
+  }
+
+  if (door.kind === 'chamber_exit') {
+    const col = chamberSealed ? '#EF4444' : '#22C55E';
+    drawShadow(ctx, x, y + 10, 34, 10);
+    px(ctx, x - 28, y - 46, 56, 54, '#0D0A14');
+    px(ctx, x - 24, y - 42, 48, 46, '#1E293B');
+    ctx.save();
+    ctx.fillStyle = col;
+    ctx.globalAlpha = chamberSealed ? 0.45 + pulse : 0.35 + pulse;
+    ctx.fillRect(x - 16, y - 34, 32, 38);
+    if (chamberSealed) {
+      // Rejas / sello mágico carmesí mientras el jefe sigue vivo
+      ctx.fillStyle = '#FCA5A5';
+      for (let bx = x - 12; bx <= x + 12; bx += 8) {
+        ctx.fillRect(bx, y - 34, 2, 38);
+      }
+    }
+    ctx.restore();
+    return;
+  }
+
+  if (door.kind === 'interior_exit') {
+    // Tapete de salida en interiores
+    px(ctx, x - 26, y - 10, 52, 22, '#0D0A14');
+    px(ctx, x - 22, y - 7, 44, 16, '#92400E');
+    px(ctx, x - 18, y - 4, 36, 10, '#FDE047');
+    return;
+  }
+
+  // Puerta de edificio exterior (umbral luminoso sutil al pie de la puerta)
+  ctx.save();
+  ctx.fillStyle = door.color || '#FDE047';
+  ctx.globalAlpha = 0.22 + pulse * 0.4;
+  ctx.beginPath();
+  ctx.ellipse(x, y - 4, 18, 7, 0, 0, Math.PI * 2);
+  ctx.fill();
+  ctx.restore();
+}
+
 export function drawChest(ctx, chest, time) {
   const x = Math.round(chest.x);
   const y = Math.round(chest.y);

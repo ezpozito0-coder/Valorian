@@ -47,6 +47,7 @@ import {
   drawBossAltar,
   drawCampfire,
   drawPortal,
+  drawDoor,
   drawChest,
   drawGemNode,
   drawGroundDrop,
@@ -660,6 +661,11 @@ export class GameEngine {
             this.loadMap(pt.targetMap, pt.targetX, pt.targetY, true);
             return;
           }
+        }
+      }
+      for (const dr of this.map.doors || []) {
+        if (dr.kind !== 'building_door' && Math.hypot(p.x - dr.x, p.y - dr.y) < 34) {
+          if (this.enterDoor(dr)) return;
         }
       }
     }
@@ -2212,12 +2218,46 @@ export class GameEngine {
         return { type: 'altar', target: this.map.bossAltar, label: `${this.map.bossAltar.label} (E)` };
       }
     }
+    for (const dr of this.map.doors || []) {
+      if (Math.hypot(dr.x - p.x, dr.y - p.y) < 62) {
+        return { type: 'door', target: dr, label: `${dr.label} (E)` };
+      }
+    }
     return null;
+  }
+
+  enterDoor(dr) {
+    if (!dr) return false;
+    if (dr.kind === 'chamber_exit' && this.map.enemies.some((e) => e.isBoss && e.alive)) {
+      if (this.portalLockMsgCooldown <= 0) {
+        this.portalLockMsgCooldown = 2.5;
+        this.callbacks.onToast?.('¡La puerta está sellada! Derrota al Jefe o usa un Pergamino de Teleporte para salir.', 'error');
+      }
+      return false;
+    }
+    if (dr.kind === 'building_door') {
+      this.lastExteriorPos = { mapId: this.map.id, x: dr.x, y: dr.y + 34 };
+    }
+    if (dr.kind === 'interior_exit' && this.lastExteriorPos) {
+      const ret = this.lastExteriorPos;
+      this.lastExteriorPos = null;
+      sfx.playPortal();
+      this.loadMap(ret.mapId, ret.x, ret.y, true);
+      return true;
+    }
+    sfx.playPortal();
+    this.loadMap(dr.targetMap, dr.targetX, dr.targetY, true);
+    return true;
   }
 
   interactNearest() {
     const found = this.getNearestInteractable();
     if (!found) return;
+
+    if (found.type === 'door') {
+      this.enterDoor(found.target);
+      return;
+    }
 
     if (found.type === 'altar') {
       const alt = found.target;
@@ -2419,6 +2459,8 @@ export class GameEngine {
 
     for (const fire of this.map.campfires) drawCampfire(ctx, fire, this.elapsed);
     for (const pt of this.map.portals) drawPortal(ctx, pt, this.elapsed, this.player.level);
+    const chamberSealed = Boolean(this.map.isBossChamber && this.map.enemies.some((e) => e.isBoss && e.alive));
+    for (const dr of this.map.doors || []) drawDoor(ctx, dr, this.elapsed, chamberSealed);
     if (this.map.bossAltar && !this.map.enemies.some((e) => e.isBoss && e.alive)) {
       drawBossAltar(ctx, this.map.bossAltar, this.elapsed);
     }

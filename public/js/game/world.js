@@ -45,11 +45,14 @@ export function buildMapInstance(mapId, { faction = 'alba', defeatedBosses = [],
     name: mapId === 'aldea' ? 'Villa Alba' : mapId === 'aldea_hierro' ? 'Bastión de Hierro' : MAPS_META[mapId]?.name || 'Valoria',
     width: MAP_WIDTH,
     height: MAP_HEIGHT,
-    safeZone: (mapId === 'aldea' && faction === 'alba') || (mapId === 'aldea_hierro' && faction === 'hierro'),
+    safeZone: (mapId === 'aldea' && faction === 'alba') || (mapId === 'aldea_hierro' && faction === 'hierro') || Boolean(MAPS_META[mapId]?.isInterior),
     villageFaction: isVillageMap ? villageFaction : null,
-    darkness: mapId === 'cueva',
+    isBossChamber: Boolean(MAPS_META[mapId]?.isBossChamber),
+    isInterior: Boolean(MAPS_META[mapId]?.isInterior),
+    darkness: mapId === 'cueva' || mapId === 'camara_malakor',
     weather: mapId === 'bosque' ? 'butterflies' : mapId === 'desierto' || mapId === 'estepas_hierro' || mapId === 'fundicion_hierro' ? 'ash' : mapId === 'montanas' ? 'snow' : mapId === 'fortaleza' ? 'void_storm' : 'none',
     buildings: [],
+    doors: [],
     npcs: [],
     campfires: [],
     trees: [],
@@ -370,10 +373,18 @@ export function buildMapInstance(mapId, { faction = 'alba', defeatedBosses = [],
       spawnEnemy('esqueleto', 640, 520),
       spawnEnemy('esqueleto', 960, 520)
     );
-    base.bossAltar = { bossKind: 'malakor', x: 800, y: 265, label: 'Invocar a Malakor (Revancha)' };
-    if (!defeatedBosses.includes('malakor')) {
-      base.enemies.push(spawnEnemy('malakor', 800, 265));
-    }
+    base.doors.push({
+      id: 'door_malakor',
+      kind: 'boss_door',
+      bossKind: 'malakor',
+      x: 800,
+      y: 265,
+      targetMap: 'camara_malakor',
+      targetX: 800,
+      targetY: 1010,
+      label: 'Entrar a Cámara de Malakor',
+      color: '#9333EA'
+    });
 
     base.portals.push(
       { id: 'back_bosque', x: 800, y: 1225, targetMap: 'bosque', targetX: 800, targetY: 210, label: 'Bosque de la Fractura', color: '#22C55E', reqLevel: 1 },
@@ -428,10 +439,18 @@ export function buildMapInstance(mapId, { faction = 'alba', defeatedBosses = [],
       spawnEnemy('nomada', 960, 620),
       spawnEnemy('escorpion', 800, 500)
     );
-    base.bossAltar = { bossKind: 'ignis', x: 800, y: 260, label: 'Invocar a Ignis (Revancha)' };
-    if (!defeatedBosses.includes('ignis')) {
-      base.enemies.push(spawnEnemy('ignis', 800, 260));
-    }
+    base.doors.push({
+      id: 'door_ignis',
+      kind: 'boss_door',
+      bossKind: 'ignis',
+      x: 800,
+      y: 260,
+      targetMap: 'camara_ignis',
+      targetX: 800,
+      targetY: 1010,
+      label: 'Entrar a Cámara de Ignis',
+      color: '#EA580C'
+    });
 
     base.portals.push(
       { id: 'back_cueva', x: 800, y: 1225, targetMap: 'cueva', targetX: 800, targetY: 190, label: 'Cueva del Vacío', color: '#9333EA', reqLevel: 1 },
@@ -536,10 +555,18 @@ export function buildMapInstance(mapId, { faction = 'alba', defeatedBosses = [],
       spawnEnemy('golem_hielo', 660, 480),
       spawnEnemy('golem_hielo', 940, 480)
     );
-    base.bossAltar = { bossKind: 'boreas', x: 800, y: 255, label: 'Invocar a Boreas (Revancha)' };
-    if (!defeatedBosses.includes('boreas')) {
-      base.enemies.push(spawnEnemy('boreas', 800, 255));
-    }
+    base.doors.push({
+      id: 'door_boreas',
+      kind: 'boss_door',
+      bossKind: 'boreas',
+      x: 800,
+      y: 255,
+      targetMap: 'camara_boreas',
+      targetX: 800,
+      targetY: 1010,
+      label: 'Entrar a Cámara de Boreas',
+      color: '#38BDF8'
+    });
 
     base.portals.push(
       { id: 'back_desierto', x: 225, y: 1185, targetMap: 'desierto', targetX: 800, targetY: 190, label: 'Desierto de Ceniza', color: '#EA580C', reqLevel: 30 },
@@ -604,10 +631,18 @@ export function buildMapInstance(mapId, { faction = 'alba', defeatedBosses = [],
       spawnEnemy('mago_sombrio', 560, 560),
       spawnEnemy('mago_sombrio', 1040, 560)
     );
-    base.bossAltar = { bossKind: 'vaelor', x: 800, y: 300, label: 'Invocar a Vaelor (Revancha)' };
-    if (!defeatedBosses.includes('vaelor')) {
-      base.enemies.push(spawnEnemy('vaelor', 800, 300));
-    }
+    base.doors.push({
+      id: 'door_vaelor',
+      kind: 'boss_door',
+      bossKind: 'vaelor',
+      x: 800,
+      y: 300,
+      targetMap: 'camara_vaelor',
+      targetX: 800,
+      targetY: 1010,
+      label: 'Entrar a Cámara de Vaelor',
+      color: '#A855F7'
+    });
 
     base.portals.push({
       id: 'back_montanas',
@@ -918,6 +953,150 @@ export function buildMapInstance(mapId, { faction = 'alba', defeatedBosses = [],
       { id: `${mapId}_ore_1`, itemId: 'mineral_hierro', x: 490, y: 720, collected: false, respawnTimer: 0 },
       { id: `${mapId}_stone_1`, itemId: 'piedra_runica', x: 1110, y: 720, collected: false, respawnTimer: 0 }
     );
+  } else if (MAPS_META[mapId]?.isBossChamber) {
+    const meta = MAPS_META[mapId];
+    // Muros de cámara cerrada (arena 1120x980)
+    base.solids.push(
+      { x: 0, y: 0, w: MAP_WIDTH, h: 185 },
+      { x: 0, y: 1155, w: MAP_WIDTH, h: MAP_HEIGHT - 1155 },
+      { x: 0, y: 0, w: 245, h: MAP_HEIGHT },
+      { x: 1355, y: 0, w: MAP_WIDTH - 1355, h: MAP_HEIGHT }
+    );
+    // El Jefe siempre aparece esperando al entrar a su cámara
+    base.enemies.push(spawnEnemy(meta.bossId, 800, 420));
+    base.doors.push({
+      id: `exit_${mapId}`,
+      kind: 'chamber_exit',
+      x: 800,
+      y: 1125,
+      targetMap: meta.parentMap,
+      targetX: 800,
+      targetY: 360,
+      label: 'Salir de la Cámara',
+      color: meta.color
+    });
+    if (mapId === 'camara_malakor') {
+      base.props.push(
+        { kind: 'torch_void', x: 420, y: 320 },
+        { kind: 'torch_void', x: 1180, y: 320 },
+        { kind: 'torch_void', x: 420, y: 960 },
+        { kind: 'torch_void', x: 1180, y: 960 }
+      );
+    } else if (mapId === 'camara_ignis') {
+      base.props.push(
+        { kind: 'torch', x: 420, y: 320 },
+        { kind: 'torch', x: 1180, y: 320 },
+        { kind: 'craneo_desierto', x: 460, y: 780 },
+        { kind: 'craneo_desierto', x: 1140, y: 780 }
+      );
+    } else if (mapId === 'camara_boreas') {
+      base.iceZones.push({ x: 340, y: 300, w: 920, h: 680 });
+      base.props.push(
+        { kind: 'totem_hielo', x: 440, y: 340 },
+        { kind: 'totem_hielo', x: 1160, y: 340 },
+        { kind: 'ice_crystal', x: 440, y: 860 },
+        { kind: 'ice_crystal', x: 1160, y: 860 }
+      );
+    } else if (mapId === 'camara_vaelor') {
+      base.props.push(
+        { kind: 'trono_vaelor', x: 800, y: 245 },
+        { kind: 'pilar_trono_vacio', x: 560, y: 380 },
+        { kind: 'pilar_trono_vacio', x: 1040, y: 380 },
+        { kind: 'pilar_trono_vacio', x: 560, y: 820 },
+        { kind: 'pilar_trono_vacio', x: 1040, y: 820 }
+      );
+    }
+  } else if (MAPS_META[mapId]?.isInterior) {
+    const meta = MAPS_META[mapId];
+    // Habitación interior cerrada (920x780)
+    base.solids.push(
+      { x: 0, y: 0, w: MAP_WIDTH, h: 260 },
+      { x: 0, y: 1040, w: MAP_WIDTH, h: MAP_HEIGHT - 1040 },
+      { x: 0, y: 0, w: 340, h: MAP_HEIGHT },
+      { x: 1260, y: 0, w: MAP_WIDTH - 1260, h: MAP_HEIGHT }
+    );
+    base.safeBoxes.push({ x: 340, y: 260, w: 920, h: 780 });
+    base.campfires.push({ x: 800, y: 400, radius: 95 });
+    const npcFaction = meta.isHierro ? 'hierro' : 'alba';
+    if (meta.interiorKind === 'taberna') {
+      base.npcs.push({
+        id: 'tabernero',
+        kind: 'tabernero',
+        name: meta.isHierro ? 'Tabernero del Bastión' : 'Tabernero de Villa Alba',
+        faction: npcFaction,
+        x: 800,
+        y: 540,
+        radius: 18,
+        marker: '!'
+      });
+      base.props.push(
+        { kind: 'barrel', x: 460, y: 360 },
+        { kind: 'barrel', x: 520, y: 360 },
+        { kind: 'barrel', x: 1120, y: 360 }
+      );
+    } else if (meta.interiorKind === 'forja') {
+      base.npcs.push({
+        id: 'herrero',
+        kind: 'herrero',
+        name: meta.isHierro ? 'Forjador de Hierro' : 'Maestro Herrero',
+        faction: npcFaction,
+        x: 800,
+        y: 540,
+        radius: 18
+      });
+      base.props.push(
+        { kind: 'anvil', x: 670, y: 450 },
+        { kind: 'anvil', x: 930, y: 450 },
+        { kind: 'barrel', x: 460, y: 380 }
+      );
+    } else {
+      base.npcs.push({
+        id: 'mercader_refugio',
+        kind: 'mercader',
+        name: meta.isHierro ? 'Intendente de Hierro' : 'Intendente del Alba',
+        faction: npcFaction,
+        x: 800,
+        y: 540,
+        radius: 18
+      });
+      base.props.push(
+        { kind: 'barrel', x: 480, y: 380 },
+        { kind: 'anvil', x: 1100, y: 390 }
+      );
+    }
+    base.doors.push({
+      id: `exit_${mapId}`,
+      kind: 'interior_exit',
+      x: 800,
+      y: 1015,
+      targetMap: meta.parentMap,
+      targetX: 800,
+      targetY: 740,
+      label: 'Salir al Exterior',
+      color: '#FDE047'
+    });
+  }
+
+  // Añadir puertas de entrada activas a todas las edificaciones exteriores (Taberna, Herrería, Refugios)
+  if (!base.isInterior && !base.isBossChamber && base.buildings.length > 0) {
+    for (const b of base.buildings) {
+      const side = b.isHierro ? 'hierro' : 'alba';
+      const kindSuffix = b.id === 'forja' ? 'forja' : b.id === 'refugio' ? 'refugio' : 'taberna';
+      const targetMap = `interior_${kindSuffix}_${side}`;
+      if (MAPS_META[targetMap]) {
+        base.doors.push({
+          id: `door_${b.id}_${side}`,
+          kind: 'building_door',
+          x: Math.round(b.x + b.w / 2),
+          y: Math.round(b.y + b.h + 12),
+          targetMap,
+          targetX: 800,
+          targetY: 940,
+          label: `Entrar a ${b.label}`,
+          color: b.isHierro ? '#EF4444' : '#38BDF8'
+        });
+      }
+    }
   }
 
   // Instanciar a los Personajes Principales y Secundarios con IA Mixta en sus territorios
@@ -1397,6 +1576,68 @@ export function drawMapGround(ctx, map, faction, time) {
     }
     drawWorldUpgradeSprite(ctx, 'riel_mina', 395, 442, 235, 36);
     drawWorldUpgradeSprite(ctx, 'riel_mina', 1030, 442, 235, 36);
+  } else if (map.isBossChamber) {
+    // Fondo abismal exterior alrededor de la Cámara del Jefe
+    ctx.fillStyle = '#06040C';
+    ctx.fillRect(0, 0, W, H);
+    const floorTex =
+      map.id === 'camara_ignis'
+        ? (getTexturePattern(ctx, 'ash_sand') || '#291512')
+        : map.id === 'camara_boreas'
+        ? (getTexturePattern(ctx, 'snow_ground') || '#1E293B')
+        : (getTexturePattern(ctx, 'cave_stone') || '#1B1628');
+    ctx.fillStyle = floorTex;
+    ctx.fillRect(245, 185, 1110, 970);
+    // Muros de piedra de la cámara
+    const wallCol =
+      map.id === 'camara_ignis' ? '#7C2D12' : map.id === 'camara_boreas' ? '#0284C7' : '#6D28D9';
+    ctx.strokeStyle = wallCol;
+    ctx.lineWidth = 6;
+    ctx.strokeRect(245, 185, 1110, 970);
+    ctx.strokeStyle = '#0B0F1A';
+    ctx.lineWidth = 3;
+    ctx.strokeRect(239, 179, 1122, 982);
+    // Sello/arena central del Jefe
+    const arenaKey =
+      map.id === 'camara_malakor'
+        ? 'arena_malakor'
+        : map.id === 'camara_ignis'
+        ? 'arena_ignis'
+        : map.id === 'camara_boreas'
+        ? 'arena_boreas'
+        : 'arena_vaelor';
+    drawWorldUpgradeSprite(ctx, arenaKey, 650, 340, 300, 180);
+  } else if (map.isInterior) {
+    const meta = MAPS_META[map.id] || {};
+    ctx.fillStyle = '#09080E';
+    ctx.fillRect(0, 0, W, H);
+    // Suelo de madera o piedra de forja
+    const floorCol = meta.interiorKind === 'forja' ? (getTexturePattern(ctx, 'cobble_alba') || '#334155') : '#5C3A21';
+    ctx.fillStyle = floorCol;
+    ctx.fillRect(340, 260, 920, 780);
+    if (meta.interiorKind !== 'forja') {
+      ctx.fillStyle = 'rgba(0,0,0,0.16)';
+      for (let py = 260; py < 1040; py += 24) {
+        ctx.fillRect(340, py, 920, 2);
+      }
+    }
+    // Muros interiores
+    ctx.strokeStyle = meta.isHierro ? '#7F1D1D' : '#78350F';
+    ctx.lineWidth = 8;
+    ctx.strokeRect(340, 260, 920, 780);
+    // Alfombra central acogedora
+    ctx.fillStyle = meta.isHierro ? '#7F1D1D' : '#1E3A8A';
+    ctx.fillRect(620, 480, 360, 420);
+    ctx.strokeStyle = '#F2B63D';
+    ctx.lineWidth = 3;
+    ctx.strokeRect(624, 484, 352, 412);
+    if (meta.interiorKind === 'taberna') {
+      // Barra de taberna
+      ctx.fillStyle = '#3B2314';
+      ctx.fillRect(660, 565, 280, 28);
+      ctx.fillStyle = '#92400E';
+      ctx.fillRect(664, 568, 272, 10);
+    }
   }
 
   // Muros perimetrales / acantilados de 8 piezas (Norte, Sur, Oeste, Este + 4 Esquinas) por bioma (9-Slice)

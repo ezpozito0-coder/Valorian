@@ -179,6 +179,66 @@ export const MAPS_META = {
     id: 'aldea_hierro', order: 9, territory: 'hierro', name: 'Bastión de Hierro', levelRange: 'Capital · Clanes de Hierro', reqLevel: 1,
     color: '#EF4444', spawnX: 800, spawnY: 700, mapX: 0.86, mapY: 0.76, bossId: null,
     desc: 'Ciudadela capital de los Clanes de Hierro conectada a las Estepas de Sangre.'
+  },
+  camara_malakor: {
+    id: 'camara_malakor', order: 10, territory: 'disputed', name: 'Cámara de Malakor', levelRange: 'Jefe · Nv. 25', reqLevel: 1,
+    color: '#9333EA', spawnX: 800, spawnY: 1010, mapX: 0.36, mapY: 0.70, bossId: 'malakor',
+    isBossChamber: true, hiddenOnWorldMap: true, parentMap: 'cueva',
+    desc: 'Cámara sellada del Guardián Caído Malakor.'
+  },
+  camara_ignis: {
+    id: 'camara_ignis', order: 11, territory: 'disputed', name: 'Cámara de Ignis', levelRange: 'Jefe · Nv. 45', reqLevel: 30,
+    color: '#EA580C', spawnX: 800, spawnY: 1010, mapX: 0.46, mapY: 0.52, bossId: 'ignis',
+    isBossChamber: true, hiddenOnWorldMap: true, parentMap: 'desierto',
+    desc: 'Cráter sellado del Señor de la Ceniza, Ignis.'
+  },
+  camara_boreas: {
+    id: 'camara_boreas', order: 12, territory: 'disputed', name: 'Cámara de Boreas', levelRange: 'Jefe · Nv. 65', reqLevel: 50,
+    color: '#38BDF8', spawnX: 800, spawnY: 1010, mapX: 0.54, mapY: 0.33, bossId: 'boreas',
+    isBossChamber: true, hiddenOnWorldMap: true, parentMap: 'montanas',
+    desc: 'Caverna glacial sellada del Coloso Boreas.'
+  },
+  camara_vaelor: {
+    id: 'camara_vaelor', order: 13, territory: 'disputed', name: 'Cámara de Vaelor', levelRange: 'Jefe Final · Nv. 90', reqLevel: 70,
+    color: '#A855F7', spawnX: 800, spawnY: 1010, mapX: 0.52, mapY: 0.14, bossId: 'vaelor',
+    isBossChamber: true, hiddenOnWorldMap: true, parentMap: 'fortaleza',
+    desc: 'Salón del Trono sellado de Vaelor, Arquitecto de la Fractura.'
+  },
+  interior_taberna_alba: {
+    id: 'interior_taberna_alba', order: 14, territory: 'alba', name: 'Interior: Taberna del Alba', levelRange: 'Zona Segura · Interior', reqLevel: 1,
+    color: '#F59E0B', spawnX: 800, spawnY: 960, mapX: 0.16, mapY: 0.74, bossId: null,
+    isInterior: true, interiorKind: 'taberna', isHierro: false, hiddenOnWorldMap: true, parentMap: 'aldea',
+    desc: 'Acogedora taberna de Villa Alba con chimenea, barra y mesas.'
+  },
+  interior_forja_alba: {
+    id: 'interior_forja_alba', order: 15, territory: 'alba', name: 'Interior: Herrería del Alba', levelRange: 'Zona Segura · Interior', reqLevel: 1,
+    color: '#94A3B8', spawnX: 800, spawnY: 960, mapX: 0.16, mapY: 0.74, bossId: null,
+    isInterior: true, interiorKind: 'forja', isHierro: false, hiddenOnWorldMap: true, parentMap: 'aldea',
+    desc: 'Taller del Maestro Herrero de Villa Alba con fragua encendida.'
+  },
+  interior_refugio_alba: {
+    id: 'interior_refugio_alba', order: 16, territory: 'alba', name: 'Interior: Refugio del Alba', levelRange: 'Zona Segura · Interior', reqLevel: 1,
+    color: '#38BDF8', spawnX: 800, spawnY: 960, mapX: 0.54, mapY: 0.33, bossId: null,
+    isInterior: true, interiorKind: 'refugio', isHierro: false, hiddenOnWorldMap: true, parentMap: 'montanas',
+    desc: 'Refugio cálido de la Guardia del Alba en las Montañas Heladas.'
+  },
+  interior_taberna_hierro: {
+    id: 'interior_taberna_hierro', order: 17, territory: 'hierro', name: 'Interior: Taberna de Hierro', levelRange: 'Zona Segura · Interior', reqLevel: 1,
+    color: '#EF4444', spawnX: 800, spawnY: 960, mapX: 0.86, mapY: 0.76, bossId: null,
+    isInterior: true, interiorKind: 'taberna', isHierro: true, hiddenOnWorldMap: true, parentMap: 'aldea_hierro',
+    desc: 'Posada y puesto de guerra de Los Clanes de Hierro.'
+  },
+  interior_forja_hierro: {
+    id: 'interior_forja_hierro', order: 18, territory: 'hierro', name: 'Interior: Forja de Hierro', levelRange: 'Zona Segura · Interior', reqLevel: 1,
+    color: '#EA580C', spawnX: 800, spawnY: 960, mapX: 0.86, mapY: 0.76, bossId: null,
+    isInterior: true, interiorKind: 'forja', isHierro: true, hiddenOnWorldMap: true, parentMap: 'aldea_hierro',
+    desc: 'Gran fundición y fragua de batalla de Los Clanes de Hierro.'
+  },
+  interior_refugio_hierro: {
+    id: 'interior_refugio_hierro', order: 19, territory: 'hierro', name: 'Interior: Campamento Hierro', levelRange: 'Zona Segura · Interior', reqLevel: 1,
+    color: '#DC2626', spawnX: 800, spawnY: 960, mapX: 0.54, mapY: 0.33, bossId: null,
+    isInterior: true, interiorKind: 'refugio', isHierro: true, hiddenOnWorldMap: true, parentMap: 'montanas',
+    desc: 'Tienda fortificada de Los Clanes de Hierro en las Montañas Heladas.'
   }
 };
 
