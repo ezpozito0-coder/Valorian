@@ -1815,6 +1815,17 @@ export class GameEngine {
     } else if (e.kind === 'trasgo' && q.currentId === 4) {
       q.goblinsKilled = Math.min(4, (q.goblinsKilled || 0) + 1);
       this.checkQuest4();
+    } else if (q.currentId === 6 && (e.kind === 'escorpion' || e.kind === 'nomada')) {
+      if (e.kind === 'escorpion') q.scorpionsKilled = Math.min(6, (q.scorpionsKilled || 0) + 1);
+      if (e.kind === 'nomada') q.nomadsKilled = Math.min(4, (q.nomadsKilled || 0) + 1);
+      if ((q.scorpionsKilled || 0) >= 6 && (q.nomadsKilled || 0) >= 4) this.completeQuest(6);
+    } else if (q.currentId === 8 && (e.kind === 'lobo_invernal' || e.kind === 'golem_hielo')) {
+      if (e.kind === 'lobo_invernal') q.iceWolvesKilled = Math.min(5, (q.iceWolvesKilled || 0) + 1);
+      if (e.kind === 'golem_hielo') q.golemsKilled = Math.min(3, (q.golemsKilled || 0) + 1);
+      if ((q.iceWolvesKilled || 0) >= 5 && (q.golemsKilled || 0) >= 3) this.completeQuest(8);
+    } else if (q.currentId === 10 && e.kind === 'caballero_vacio') {
+      q.voidKnightsKilled = Math.min(5, (q.voidKnightsKilled || 0) + 1);
+      if (q.voidKnightsKilled >= 5 && q.vaelorDefeated) this.completeQuest(10);
     } else if (e.isBoss) {
       const firstKill = !this.player.defeatedBosses.includes(e.kind);
       if (firstKill) this.player.defeatedBosses.push(e.kind);
@@ -1836,9 +1847,17 @@ export class GameEngine {
       if (e.kind === 'malakor') {
         q.malakorDefeated = true;
         sfx.playQuest();
-      } else if (e.kind === 'ignis' || e.kind === 'boreas') {
+      } else if (e.kind === 'ignis') {
+        q.ignisDefeated = true;
         sfx.playQuest();
+        if (q.currentId === 7) this.completeQuest(7);
+      } else if (e.kind === 'boreas') {
+        q.boreasDefeated = true;
+        sfx.playQuest();
+        if (q.currentId === 9) this.completeQuest(9);
       } else if (e.kind === 'vaelor') {
+        q.vaelorDefeated = true;
+        if (q.currentId === 10) this.completeQuest(10);
         this.player.gold += 1200;
         this.addItemToBackpack('gema_zafiro', 5);
         this.addItemToBackpack('gema_rubi', 5);
@@ -1871,12 +1890,12 @@ export class GameEngine {
     for (const reward of def.rewardItems || []) this.addItemToBackpack(reward.id, reward.qty);
 
     sfx.playQuest();
-    if (questId < 5) {
+    if (questId < 10) {
       q.currentId = questId + 1;
-      this.callbacks.onToast?.(`¡Misión completada: ${def.title}! (+${def.rewardGold} Oro)`, 'success');
+      this.callbacks.onToast?.(`¡Capítulo completado: ${def.title}! (+${def.rewardGold} Oro)`, 'success');
     } else {
       q.completedAll = true;
-      this.callbacks.onToast?.(`¡Misiones de inicio completadas! Sigue explorando hasta Nivel 90.`, 'success');
+      this.callbacks.onToast?.(`¡Historia de Crónicas de la Fractura completada! Eres Leyenda de Valoria.`, 'success');
     }
 
     this.updateNpcMarkers();

@@ -497,11 +497,16 @@ export const ACHIEVEMENTS = [
 ];
 
 export const QUESTS = [
-  { id: 1, title: 'Bienvenida en la Taberna', objective: 'Habla con el Tabernero en la Aldea Inicial.', targetMap: 'aldea', rewardGold: 45, rewardXp: 50, rewardItems: [{ id: 'pocion_vida', qty: 2 }, { id: 'pocion_mana', qty: 2 }] },
-  { id: 2, title: 'Prueba de la Forja', objective: 'Habla con el Herrero y golpea los Muñecos (3 veces).', targetMap: 'aldea', requiredHits: 3, rewardGold: 65, rewardXp: 80, rewardItems: [{ id: 'gema_esmeralda', qty: 1 }, { id: 'esencia_hierro', qty: 1 }] },
-  { id: 3, title: 'Amenaza en el Bosque', objective: 'Derrota 5 Lobos Corruptos en el Bosque de la Fractura.', targetMap: 'bosque', requiredKills: 5, rewardGold: 130, rewardXp: 170, rewardItems: [{ id: 'gema_rubi', qty: 1 }, { id: 'pocion_vida', qty: 2 }] },
-  { id: 4, title: 'Sombras en la Cueva', objective: 'Derrota 4 Trasgos y recoge 3 Cristales Morados en la Cueva.', targetMap: 'cueva', requiredKills: 4, requiredCrystals: 3, rewardGold: 220, rewardXp: 290, rewardItems: [{ id: 'gema_zafiro', qty: 1 }, { id: 'pocion_grande', qty: 1 }] },
-  { id: 5, title: 'El Guardián Caído', objective: 'Derrota a Malakor en la Cueva y vuelve con el Tabernero.', targetMap: 'cueva', rewardGold: 450, rewardXp: 650, rewardItems: [{ id: 'gema_rubi', qty: 2 }, { id: 'gema_esmeralda', qty: 2 }, { id: 'gema_zafiro', qty: 1 }] }
+  { id: 1, title: 'Cap. 1 · Bienvenida en la Taberna', objective: 'Habla con el Tabernero en tu aldea (Villa Alba o Bastión de Hierro) para conocer la amenaza de la Fractura.', targetMap: 'aldea', rewardGold: 45, rewardXp: 50, rewardItems: [{ id: 'pocion_vida', qty: 2 }, { id: 'pocion_mana', qty: 2 }] },
+  { id: 2, title: 'Cap. 2 · Prueba de la Forja', objective: 'Habla con el Herrero de tu aldea y golpea los Muñecos de Entrenamiento (3 veces).', targetMap: 'aldea', requiredHits: 3, rewardGold: 65, rewardXp: 80, rewardItems: [{ id: 'gema_esmeralda', qty: 1 }, { id: 'esencia_hierro', qty: 1 }] },
+  { id: 3, title: 'Cap. 3 · Amenaza en el Bosque', objective: 'Explora el Bosque de la Fractura y derrota 5 Lobos Corruptos antes de que lleguen a las aldeas.', targetMap: 'bosque', requiredKills: 5, rewardGold: 130, rewardXp: 170, rewardItems: [{ id: 'gema_rubi', qty: 1 }, { id: 'pocion_vida', qty: 2 }] },
+  { id: 4, title: 'Cap. 4 · Sombras en la Cueva', objective: 'Adéntrate en la Cueva del Vacío, derrota 4 Trasgos Sombríos y recoge 3 Cristales Morados.', targetMap: 'cueva', requiredKills: 4, requiredCrystals: 3, rewardGold: 220, rewardXp: 290, rewardItems: [{ id: 'gema_zafiro', qty: 1 }, { id: 'pocion_grande', qty: 1 }] },
+  { id: 5, title: 'Cap. 5 · El Guardián Caído', objective: 'Derrota a Malakor, el Guardián Caído en la Cueva del Vacío y vuelve con el Tabernero.', targetMap: 'cueva', rewardGold: 450, rewardXp: 650, rewardItems: [{ id: 'gema_rubi', qty: 2 }, { id: 'gema_esmeralda', qty: 2 }, { id: 'gema_zafiro', qty: 1 }] },
+  { id: 6, title: 'Cap. 6 · Cenizas del Desierto', objective: 'Viaja al Desierto de Ceniza (Nv. 30+) y derrota 6 Escorpiones de Ceniza y 4 Nómadas Corruptos.', targetMap: 'desierto', rewardGold: 560, rewardXp: 950, rewardItems: [{ id: 'gema_rubi', qty: 2 }, { id: 'pocion_grande', qty: 2 }] },
+  { id: 7, title: 'Cap. 7 · El Señor de la Ceniza', objective: 'Enfrenta y derrota a Ignis, el Señor de la Ceniza en su cráter volcánico del Desierto.', targetMap: 'desierto', rewardGold: 780, rewardXp: 1450, rewardItems: [{ id: 'gema_zafiro', qty: 2 }, { id: 'elixir_forja', qty: 1 }] },
+  { id: 8, title: 'Cap. 8 · Frontera de Escarcha', objective: 'Cruza a las Montañas Heladas (Nv. 50+), derrota 5 Lobos Invernales y 3 Gólems de Hielo.', targetMap: 'montanas', rewardGold: 950, rewardXp: 2100, rewardItems: [{ id: 'gema_esmeralda', qty: 3 }, { id: 'elixir_forja', qty: 2 }] },
+  { id: 9, title: 'Cap. 9 · El Titán Congelado', objective: 'Derrota a Boreas, el Titán Congelado en la cima de las Montañas Heladas para abrir la Fortaleza.', targetMap: 'montanas', rewardGold: 1250, rewardXp: 2900, rewardItems: [{ id: 'gema_zafiro', qty: 3 }, { id: 'gema_rubi', qty: 2 }] },
+  { id: 10, title: 'Cap. 10 · El Arquitecto de la Fractura', objective: 'Asalta la Fortaleza del Vacío (Nv. 70+), derrota 5 Caballeros del Vacío y vence a Vaelor.', targetMap: 'fortaleza', rewardGold: 2000, rewardXp: 4500, rewardItems: [{ id: 'gema_zafiro', qty: 4 }, { id: 'gema_rubi', qty: 4 }, { id: 'gema_esmeralda', qty: 4 }] }
 ];
 
 export const ENEMY_TEMPLATES = {
@@ -675,33 +680,56 @@ export const GEAR_AURA_TIERS = [
   { id: 'mitica', name: 'Aura Mítica', minScore: 1000, color: '#FDE047', glow: '#C084FC', level: 5 }
 ];
 
+export const WEAPON_AURA_TIERS = [
+  { id: 'none', name: 'Sin Aura', minScore: 0, color: '#64748B', glow: '#64748B', level: 0 },
+  { id: 'mejorada', name: 'Filo Mejorado', minScore: 40, color: '#22C55E', glow: '#4ADE80', level: 1 },
+  { id: 'clasica', name: 'Brillo Clásico', minScore: 90, color: '#EAB308', glow: '#FDE047', level: 2 },
+  { id: 'epica', name: 'Fulgor Épico', minScore: 150, color: '#F97316', glow: '#FB923C', level: 3 },
+  { id: 'legendaria', name: 'Resplandor Legendario', minScore: 210, color: '#38BDF8', glow: '#A855F7', level: 4 },
+  { id: 'mitica', name: 'Aura Mítica', minScore: 260, color: '#FDE047', glow: '#C084FC', level: 5 }
+];
+
 const QUALITY_SCORE_PTS = [10, 25, 45, 75, 120];
+
+function computeSingleSlotScore(player, slotId) {
+  const itemId = player.gearSlots?.[slotId] ?? (slotId === 'arma' || slotId === 'pechera' ? 'base' : null);
+  if (!itemId) return 0;
+  const it = itemId !== 'base' ? ITEMS[itemId] : null;
+  const upg = normalizeGearPiece(player.gearUpgrades?.[slotId], it?.quality || 0);
+  const tierIdx = Math.max(0, EQUIP_TIERS.indexOf(upg.tier));
+  const qualPts = QUALITY_SCORE_PTS[upg.quality] || 10;
+  const plusPts = upg.plus * 10;
+  const tierPts = tierIdx * 4;
+  const enchPts = upg.enchant ? 15 : 0;
+  return qualPts + plusPts + tierPts + enchPts;
+}
+
+function resolveAuraTier(score, tiers) {
+  let tier = tiers[0];
+  let nextTier = tiers[1];
+  for (let i = 0; i < tiers.length; i++) {
+    if (score >= tiers[i].minScore) {
+      tier = tiers[i];
+      nextTier = tiers[i + 1] || null;
+    }
+  }
+  return { score, tier, nextTier };
+}
+
+export function computeWeaponAuraScore(player) {
+  if (!player) return { score: 0, tier: WEAPON_AURA_TIERS[0], nextTier: WEAPON_AURA_TIERS[1] };
+  const score = computeSingleSlotScore(player, 'arma');
+  return resolveAuraTier(score, WEAPON_AURA_TIERS);
+}
 
 export function computeGearAuraScore(player) {
   if (!player) return { score: 0, tier: GEAR_AURA_TIERS[0], nextTier: GEAR_AURA_TIERS[1] };
   let total = 0;
   for (const slot of WEARABLE_SLOTS) {
-    const itemId = player.gearSlots?.[slot.id] ?? (slot.id === 'arma' || slot.id === 'pechera' ? 'base' : null);
-    if (!itemId) continue;
-    const it = itemId !== 'base' ? ITEMS[itemId] : null;
-    const upg = normalizeGearPiece(player.gearUpgrades?.[slot.id], it?.quality || 0);
-    const tierIdx = Math.max(0, EQUIP_TIERS.indexOf(upg.tier));
-    const qualPts = QUALITY_SCORE_PTS[upg.quality] || 10;
-    const plusPts = upg.plus * 10;
-    const tierPts = tierIdx * 4;
-    const enchPts = upg.enchant ? 15 : 0;
-    const weight = slot.id === 'arma' ? 1.25 : 1;
-    total += Math.round((qualPts + plusPts + tierPts + enchPts) * weight);
+    if (slot.id === 'arma') continue;
+    total += computeSingleSlotScore(player, slot.id);
   }
-  let tier = GEAR_AURA_TIERS[0];
-  let nextTier = GEAR_AURA_TIERS[1];
-  for (let i = 0; i < GEAR_AURA_TIERS.length; i++) {
-    if (total >= GEAR_AURA_TIERS[i].minScore) {
-      tier = GEAR_AURA_TIERS[i];
-      nextTier = GEAR_AURA_TIERS[i + 1] || null;
-    }
-  }
-  return { score: total, tier, nextTier };
+  return resolveAuraTier(total, GEAR_AURA_TIERS);
 }
 
 export function getRaceLabel(raceId, gender = 'male') {
@@ -779,7 +807,10 @@ export function createInitialSave({ name, faction, gender = 'male', race, heroCl
     backpack: [{ id: 'pocion_vida', qty: 3 }, { id: 'pocion_mana', qty: 2 }, { id: 'gema_esmeralda', qty: 1 }],
     quest: {
       currentId: 1, talkedBlacksmith: false, dummyHits: 0, wolvesKilled: 0,
-      goblinsKilled: 0, crystalsCollected: 0, malakorDefeated: false, completedAll: false
+      goblinsKilled: 0, crystalsCollected: 0, malakorDefeated: false,
+      scorpionsKilled: 0, nomadsKilled: 0, ignisDefeated: false,
+      iceWolvesKilled: 0, golemsKilled: 0, boreasDefeated: false,
+      voidKnightsKilled: 0, vaelorDefeated: false, completedAll: false
     },
     stats: { enemiesDefeated: 0, wolvesTotal: 0, playTimeSec: 0 }
   };
@@ -915,8 +946,18 @@ export function normalizeSave(raw) {
     backpack: Array.isArray(raw.backpack) ? raw.backpack : [{ id: 'pocion_vida', qty: 2 }],
     quest: {
       currentId: 1, talkedBlacksmith: false, dummyHits: 0, wolvesKilled: 0,
-      goblinsKilled: 0, crystalsCollected: 0, malakorDefeated: false, completedAll: false,
-      ...(raw.quest || {})
+      goblinsKilled: 0, crystalsCollected: 0, malakorDefeated: false,
+      scorpionsKilled: 0, nomadsKilled: 0, ignisDefeated: false,
+      iceWolvesKilled: 0, golemsKilled: 0, boreasDefeated: false,
+      voidKnightsKilled: 0, vaelorDefeated: false, completedAll: false,
+      ...(raw.quest || {}),
+      // Si la partida previa terminó en la 5/5 pero aún no venció a Vaelor, continuar en el capítulo 6+
+      ...(raw.quest?.completedAll && !defeatedBosses.includes('vaelor')
+        ? {
+            completedAll: false,
+            currentId: defeatedBosses.includes('boreas') ? 10 : defeatedBosses.includes('ignis') ? 8 : 6
+          }
+        : {})
     },
     stats: { enemiesDefeated: 0, wolvesTotal: raw.quest?.wolvesKilled || 0, playTimeSec: 0, ...(raw.stats || {}) }
   };

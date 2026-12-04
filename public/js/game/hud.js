@@ -31,6 +31,9 @@ import {
   getQualityUpgradeCost,
   computeSlotBonuses,
   computeGearAuraScore,
+  computeWeaponAuraScore,
+  GEAR_AURA_TIERS,
+  WEAPON_AURA_TIERS,
   normalizeGearPiece
 } from './data.js';
 import { sfx } from '../audio.js';
@@ -137,12 +140,17 @@ function ensureStaticHudIcons() {
 }
 
 export function formatQuestStatus(q) {
-  if (q.completedAll) return 'Misiones completadas (Explora hasta Nv. 90)';
-  if (q.currentId === 1) return '1/5: Habla con el Tabernero';
-  if (q.currentId === 2) return q.talkedBlacksmith ? `2/5: Golpea los Muñecos (${q.dummyHits}/3)` : '2/5: Habla con el Herrero';
-  if (q.currentId === 3) return `3/5: Lobos Corruptos (${q.wolvesKilled}/5)`;
-  if (q.currentId === 4) return `4/5: Trasgos (${q.goblinsKilled}/4) · Cristales (${q.crystalsCollected}/3)`;
-  if (q.currentId === 5) return q.malakorDefeated ? '5/5: Vuelve con el Tabernero' : '5/5: Derrota a Malakor en la Cueva';
+  if (q.completedAll) return '10/10 · ¡Historia completada! (Salvador de Valoria)';
+  if (q.currentId === 1) return '1/10: Habla con el Tabernero';
+  if (q.currentId === 2) return q.talkedBlacksmith ? `2/10: Golpea los Muñecos (${q.dummyHits}/3)` : '2/10: Habla con el Herrero';
+  if (q.currentId === 3) return `3/10: Lobos Corruptos (${q.wolvesKilled}/5)`;
+  if (q.currentId === 4) return `4/10: Trasgos (${q.goblinsKilled}/4) · Cristales (${q.crystalsCollected}/3)`;
+  if (q.currentId === 5) return q.malakorDefeated ? '5/10: Vuelve con el Tabernero' : '5/10: Derrota a Malakor en la Cueva';
+  if (q.currentId === 6) return `6/10: Escorpiones (${q.scorpionsKilled || 0}/6) · Nómadas (${q.nomadsKilled || 0}/4)`;
+  if (q.currentId === 7) return '7/10: Derrota a Ignis en el Desierto';
+  if (q.currentId === 8) return `8/10: Lobos Invernales (${q.iceWolvesKilled || 0}/5) · Gólems (${q.golemsKilled || 0}/3)`;
+  if (q.currentId === 9) return '9/10: Derrota a Boreas en Montañas Heladas';
+  if (q.currentId === 10) return `10/10: Caballeros (${q.voidKnightsKilled || 0}/5) · Vaelor (${q.vaelorDefeated ? '1' : '0'}/1)`;
   return '';
 }
 
@@ -640,9 +648,7 @@ export function renderCharacterModal(engine, activeTab, { onToast, onSave, onOpe
 
     const activeMountDef = MOUNTS[p.activeMount || 'corcel_guerra'] || MOUNTS.corcel_guerra;
     const auraInfo = computeGearAuraScore(p);
-    const nextAuraHint = auraInfo.nextTier
-      ? `Siguiente: ${auraInfo.nextTier.name} (${auraInfo.nextTier.minScore} pts)`
-      : 'Rango máximo de Aura alcanzado';
+    const weaponAuraInfo = computeWeaponAuraScore(p);
 
     body.innerHTML = `
       <div class="equip-doll-panel compact-only-equip">
@@ -658,10 +664,9 @@ export function renderCharacterModal(engine, activeTab, { onToast, onSave, onOpe
             <div class="center-weapons-row" title="Ranuras de Arma y Escudo">
               ${CENTER_WEAPON_SLOTS.map(renderSlot).join('')}
             </div>
-            <div class="gear-aura-pill" style="border-color:${auraInfo.tier.color}66" title="${nextAuraHint}">
-              <span class="gear-aura-dot" style="background:${auraInfo.tier.glow};box-shadow:0 0 8px ${auraInfo.tier.glow}"></span>
-              <span style="color:#cbd5e1">Puntaje: <strong style="color:#fde047">${auraInfo.score}</strong></span>
-              <span style="color:${auraInfo.tier.color};font-weight:700">${auraInfo.tier.name}</span>
+            <div class="dual-aura-scores-row">
+              <span id="char-equip-score-pill" class="score-num-pill" style="color:${auraInfo.tier.color}">${auraInfo.score}</span>
+              <span id="char-weapon-score-pill" class="score-num-pill" style="color:${weaponAuraInfo.tier.color}">${weaponAuraInfo.score}</span>
             </div>
           </div>
           <div class="equip-col">
@@ -707,18 +712,14 @@ export function renderCharacterModal(engine, activeTab, { onToast, onSave, onOpe
 
       ctx.fillStyle = 'rgba(0, 0, 0, 0.42)';
       ctx.beginPath();
-      ctx.ellipse(102, 136, 46, 12, 0, 0, Math.PI * 2);
+      ctx.ellipse(102, 136, 42, 11, 0, 0, Math.PI * 2);
       ctx.fill();
-      ctx.strokeStyle = 'rgba(251, 191, 36, 0.62)';
-      ctx.lineWidth = 1.5;
-      ctx.beginPath();
-      ctx.ellipse(102, 136, 42, 10, 0, 0, Math.PI * 2);
-      ctx.stroke();
 
       drawDetailedHeroSprite(ctx, 102, 90, 2.8, {
         faction: p.faction, gender: p.gender, race: p.race, heroClass: p.heroClass,
         wings: p.gearSlots?.alas || null, gearSlots: p.gearSlots, equipment: p.equipment,
         gearAura: auraInfo.tier,
+        weaponAura: weaponAuraInfo.tier,
         dir: charDollDir, attackTimer: 0
       }, performance.now() / 1000);
       if (dirPill) dirPill.textContent = dirLabels[charDollDir] || 'Frente';
@@ -747,6 +748,29 @@ export function renderCharacterModal(engine, activeTab, { onToast, onSave, onOpe
       charDollDir = (charDollDir + 1) % 4;
       paintEquipDoll();
     });
+
+    const bindScoreTooltip = (elId, title, iconKey, info, tiers) => {
+      const el = document.getElementById(elId);
+      if (!el) return;
+      const tip = {
+        iconKey,
+        name: `${title}: ${info.score} pts`,
+        subtitle: `Activa: ${info.tier.name}`,
+        color: info.tier.color,
+        stats: tiers.slice(1).map((t) => ({
+          label: t.name,
+          value: `${t.minScore}+ pts`,
+          color: info.score >= t.minScore ? t.color : '#64748B'
+        })),
+        desc: 'Sube Calidad (Normal a Legendario), Grado (+1 a +12), Nivel o Encantamiento en la Forja.',
+        gradeBadge: info.tier.name
+      };
+      el.addEventListener('mouseenter', (ev) => showItemHoverTooltip(ev, tip));
+      el.addEventListener('mousemove', (ev) => positionItemHoverTooltip(ev));
+      el.addEventListener('mouseleave', () => hideItemHoverTooltip());
+    };
+    bindScoreTooltip('char-equip-score-pill', 'Puntaje de Equipo', 'pechera', auraInfo, GEAR_AURA_TIERS);
+    bindScoreTooltip('char-weapon-score-pill', 'Puntaje de Arma', 'arma', weaponAuraInfo, WEAPON_AURA_TIERS);
 
     const mountSlotBtn = document.getElementById('btn-char-mount-slot');
     if (mountSlotBtn) {
@@ -1359,124 +1383,84 @@ export function renderBackpackModal(engine, { onToast, onSave, onClose, onRefres
 }
 
 /* =========================================================
-   SANTUARIO DE MASCOTAS (EXCLUSIVO COMPAÑEROS)
+   VENTANA FLOTANTE COMPACTA: MASCOTA EQUIPADA
    ========================================================= */
+let petPreviewRaf = null;
+
+export function stopPetPreviewLoop() {
+  if (petPreviewRaf) cancelAnimationFrame(petPreviewRaf);
+  petPreviewRaf = null;
+}
+
 export function renderPetsModal(engine, onToast, onSave) {
   hideItemHoverTooltip();
+  stopPetPreviewLoop();
   const grid = document.getElementById('pets-grid');
   if (!grid || !engine?.player) return;
   const p = engine.player;
-  document.getElementById('pets-gold').textContent = `${p.gold} Oro`;
+  if (!p.ownedPets) p.ownedPets = ['lobo_blanco'];
+  if (!p.activePet) p.activePet = p.ownedPets[0] || 'lobo_blanco';
 
-  if (!selectedPetShowcaseId || !PETS[selectedPetShowcaseId]) {
-    selectedPetShowcaseId = p.activePet || 'lobo_blanco';
-  }
-  const pet = PETS[selectedPetShowcaseId];
-  const owned = (p.ownedPets || []).includes(pet.id);
-  const isActive = p.activePet === pet.id;
+  const pet = PETS[p.activePet] || PETS.lobo_blanco;
   const prog = p.petProgress?.[pet.id] || { level: 1, xp: 0 };
   const xpNeed = Math.max(1, petXpNeeded(prog.level));
   const xpPct = Math.min(100, Math.round((prog.xp / xpNeed) * 100));
   const atk = Math.round(pet.atkBase + (prog.level - 1) * pet.atkPerLvl);
   const def = Math.round(pet.defBase + (prog.level - 1) * pet.defPerLvl);
   const hp = Math.round(pet.hpBase + (prog.level - 1) * pet.hpPerLvl);
-  const petColor = owned ? getUpgradeGradeColor(prog.level, prog.level >= 15 ? 4 : prog.level >= 8 ? 3 : 2) : '#94A3B8';
-
-  const rosterHtml = Object.values(PETS)
-    .map((pt) => {
-      const own = (p.ownedPets || []).includes(pt.id);
-      const pr = p.petProgress?.[pt.id] || { level: 1 };
-      const sel = pt.id === pet.id;
-      const act = p.activePet === pt.id;
-      return `
-        <button type="button" class="companion-roster-item ${sel ? 'selected' : ''} ${own ? '' : 'locked'}" data-pet-pick="${pt.id}">
-          <span class="shop-card-ico" style="width:40px;height:40px">${pixelIcon(pt.id, 28)}</span>
-          <span style="flex:1;min-width:0">
-            <strong style="font-family:var(--font-pixel);font-size:0.82rem;display:block">${pt.name}</strong>
-            <small style="color:${own ? '#38BDF8' : '#FDE047'};font-size:0.68rem">${own ? `Nv.${pr.level}${act ? ' · Activa' : ''}` : `Adoptar · ${pt.price} Oro`}</small>
-          </span>
-          ${act ? '<span class="slot-enchant-dot" style="position:static;color:#4ADE80;background:#4ADE80"></span>' : ''}
-        </button>
-      `;
-    })
-    .join('');
+  const petColor = getUpgradeGradeColor(prog.level, prog.level >= 15 ? 4 : prog.level >= 8 ? 3 : 2);
 
   grid.innerHTML = `
-    <div class="companion-roster-list">${rosterHtml}</div>
-    <div class="companion-stage-panel">
-      <div style="display:flex;flex-direction:column;align-items:center;gap:6px">
-        <canvas id="active-pet-showcase-canvas" class="companion-canvas-box" width="232" height="192"></canvas>
-        <div style="width:100%;display:flex;justify-content:space-between;font-size:0.72rem">
-          <strong style="color:${petColor};font-family:var(--font-pixel)">Nivel ${prog.level}</strong>
-          <span style="color:#94a3b8">EXP ${prog.xp}/${xpNeed}</span>
-        </div>
-        <div class="hud-xp-wrap" style="width:100%;height:8px !important"><div class="hud-xp-fill gold" style="width:${owned ? xpPct : 0}%"></div></div>
+    <div class="mounts-compact-body">
+      <canvas id="active-pet-showcase-canvas" class="mount-compact-stage" width="296" height="150"></canvas>
+      <div class="pet-showcase-header" style="margin-top:2px">
+        <strong class="pixel-heading" style="font-size:0.92rem;color:${petColor}">${pet.name}</strong>
+        <span class="vtt-grade-badge" style="color:${petColor};border-color:${petColor}66">Nv.${prog.level} · Equipada</span>
       </div>
-      <div class="pet-showcase-right">
-        <div class="pet-showcase-header">
-          <strong class="pixel-heading" style="font-size:1.15rem;color:${petColor}">${pet.name}</strong>
-          <span class="vtt-grade-badge" style="color:${petColor};border-color:${petColor}66">${isActive ? 'Compañera Activa' : owned ? 'En tu Santuario' : 'Sin adoptar'}</span>
-        </div>
-        <p class="pet-showcase-desc">${pet.desc}</p>
-        <div class="pet-stats-detail-grid">
-          <div class="pet-stat-box"><span class="vtt-stat-lbl">Ataque</span><strong style="color:#4ADE80">+${atk} ATQ</strong></div>
-          <div class="pet-stat-box"><span class="vtt-stat-lbl">Defensa</span><strong style="color:#38BDF8">+${def} DEF</strong></div>
-          <div class="pet-stat-box"><span class="vtt-stat-lbl">Vida Máxima</span><strong style="color:#F87171">+${hp} PV</strong></div>
-          <div class="pet-stat-box"><span class="vtt-stat-lbl">Crítico</span><strong style="color:#FDE047">+${pet.critBase}%</strong></div>
-          <div class="pet-stat-box"><span class="vtt-stat-lbl">Recolección</span><strong>${pet.collectGems ? 'Oro y Gemas' : 'Oro'}</strong></div>
-          <div class="pet-stat-box"><span class="vtt-stat-lbl">Regeneración</span><strong style="color:#4ADE80">${pet.healPerTick > 0 ? `+${pet.healPerTick} PV / 4s` : '—'}</strong></div>
-        </div>
-        <div style="display:flex;gap:8px;margin-top:4px">
-          ${
-            !owned
-              ? `<button type="button" id="btn-pet-action" class="btn btn-gold btn-sm" ${p.gold < pet.price ? 'disabled' : ''}>Adoptar (${pet.price} Oro)</button>`
-              : `<button type="button" id="btn-pet-action" class="btn btn-gold btn-sm" ${isActive ? 'disabled' : ''}>${isActive ? 'Invocada' : 'Invocar Compañera'}</button>`
-          }
-        </div>
+      <div style="display:flex;justify-content:space-between;font-size:0.68rem;color:#94a3b8">
+        <span>Experiencia</span>
+        <span>${prog.xp}/${xpNeed}</span>
+      </div>
+      <div class="hud-xp-wrap" style="height:8px !important"><div class="hud-xp-fill gold" style="width:${xpPct}%"></div></div>
+      <p class="pet-showcase-desc" style="font-size:0.72rem;margin:0">${pet.desc}</p>
+      <div class="pet-stats-detail-grid" style="gap:6px">
+        <div class="pet-stat-box"><span class="vtt-stat-lbl">Ataque</span><strong style="color:#4ADE80">+${atk} ATQ</strong></div>
+        <div class="pet-stat-box"><span class="vtt-stat-lbl">Defensa</span><strong style="color:#38BDF8">+${def} DEF</strong></div>
+        <div class="pet-stat-box"><span class="vtt-stat-lbl">Vida Máxima</span><strong style="color:#F87171">+${hp} PV</strong></div>
+        <div class="pet-stat-box"><span class="vtt-stat-lbl">Crítico</span><strong style="color:#FDE047">+${pet.critBase}%</strong></div>
+        <div class="pet-stat-box"><span class="vtt-stat-lbl">Recolección</span><strong>${pet.collectGems ? 'Oro y Gemas' : 'Oro'}</strong></div>
+        <div class="pet-stat-box"><span class="vtt-stat-lbl">Regeneración</span><strong style="color:#4ADE80">${pet.healPerTick > 0 ? `+${pet.healPerTick} PV / 4s` : '—'}</strong></div>
       </div>
     </div>
   `;
 
   const cv = document.getElementById('active-pet-showcase-canvas');
-  if (cv) {
+  const drawFrame = () => {
+    if (!cv) return;
     const ctx = cv.getContext('2d');
     ctx.imageSmoothingEnabled = false;
     ctx.clearRect(0, 0, cv.width, cv.height);
-    ctx.fillStyle = 'rgba(0,0,0,0.38)';
+    const grad = ctx.createRadialGradient(148, 86, 10, 148, 86, 120);
+    grad.addColorStop(0, `${petColor}2a`);
+    grad.addColorStop(1, 'rgba(8, 12, 22, 0)');
+    ctx.fillStyle = grad;
+    ctx.fillRect(0, 0, cv.width, cv.height);
+    ctx.fillStyle = 'rgba(0,0,0,0.42)';
     ctx.beginPath();
-    ctx.ellipse(116, 160, 54, 14, 0, 0, Math.PI * 2);
+    ctx.ellipse(148, 122, 46, 12, 0, 0, Math.PI * 2);
     ctx.fill();
-    ctx.save();
-    if (!owned) ctx.filter = 'grayscale(0.85) brightness(0.7)';
-    drawPetSprite(ctx, pet.id, 116, 128, 5.0, performance.now() / 1000);
-    ctx.restore();
-  }
-
-  grid.querySelectorAll('[data-pet-pick]').forEach((btn) => {
-    btn.addEventListener('click', () => {
-      selectedPetShowcaseId = btn.dataset.petPick;
-      renderPetsModal(engine, onToast, onSave);
-    });
-  });
-
-  document.getElementById('btn-pet-action')?.addEventListener('click', () => {
-    if (!owned) {
-      if (p.gold < pet.price) return;
-      p.gold -= pet.price;
-      p.ownedPets.push(pet.id);
-      sfx.playBuy();
-      onToast?.(`¡Adoptaste a ${pet.name}!`, 'success');
-      engine.checkAchievements();
-    } else {
-      sfx.playCoin();
-      onToast?.(`${pet.name} ahora te acompaña.`, 'info');
+    drawPetSprite(ctx, pet.id, 148, 96, 4.2, performance.now() / 1000);
+  };
+  drawFrame();
+  const loop = () => {
+    if (!cv || !document.body.contains(cv) || document.getElementById('modal-pets')?.classList.contains('hidden')) {
+      petPreviewRaf = null;
+      return;
     }
-    p.activePet = pet.id;
-    p.gearSlots.mascota = pet.id;
-    engine.recalcDerivedStats(true);
-    onSave?.();
-    renderPetsModal(engine, onToast, onSave);
-  });
+    drawFrame();
+    petPreviewRaf = requestAnimationFrame(loop);
+  };
+  petPreviewRaf = requestAnimationFrame(loop);
 }
 
 /* =========================================================
@@ -2022,61 +2006,7 @@ export function renderShopModal(engine, shopTab, onToast, onSave, onOpenPets) {
   grid.className = 'shop-cards-grid';
   container.appendChild(grid);
 
-  // Pestaña Vender Mochila
-  if (shopTab === 'sell') {
-    const sellables = p.backpack
-      .map((slot, idx) => ({ slot, idx, it: ITEMS[slot.id] }))
-      .filter((x) => x.it && x.it.type !== 'quest_material');
-
-    if (sellables.length === 0) {
-      grid.innerHTML = `<div style="grid-column:1/-1;padding:24px;text-align:center;color:#94a3b8">No tienes objetos vendibles en tu mochila en este momento.</div>`;
-      return;
-    }
-
-    for (const { slot, idx, it } of sellables) {
-      const unitSell = Math.max(8, Math.round((it.price || 60) * 0.55));
-      const card = document.createElement('div');
-      card.className = 'shop-glass-card';
-      card.innerHTML = `
-        <div class="shop-card-top">
-          <div class="shop-card-ico">${pixelIcon(it.id, 30)}</div>
-          <div>
-            <div class="shop-card-title">${it.name} <span style="color:#fde047">x${slot.qty}</span></div>
-            <div class="shop-card-sub">${it.desc}</div>
-          </div>
-        </div>
-        <div class="shop-card-foot">
-          <span class="shop-price-pill">+${unitSell} Oro c/u</span>
-          <div style="display:flex;gap:4px">
-            <button type="button" class="btn btn-secondary btn-xs" data-sell-one>Vender 1</button>
-            ${slot.qty > 1 ? `<button type="button" class="btn btn-gold btn-xs" data-sell-all>Todo (+${unitSell * slot.qty})</button>` : ''}
-          </div>
-        </div>
-      `;
-      card.querySelector('[data-sell-one]')?.addEventListener('click', () => {
-        p.backpack[idx].qty -= 1;
-        if (p.backpack[idx].qty <= 0) p.backpack.splice(idx, 1);
-        p.gold += unitSell;
-        sfx.playCoin();
-        onToast?.(`Vendiste 1x ${it.name} por +${unitSell} Oro.`, 'success');
-        onSave?.();
-        renderShopModal(engine, shopTab, onToast, onSave, onOpenPets);
-      });
-      card.querySelector('[data-sell-all]')?.addEventListener('click', () => {
-        const gain = unitSell * slot.qty;
-        p.backpack.splice(idx, 1);
-        p.gold += gain;
-        sfx.playCoin();
-        onToast?.(`Vendiste ${slot.qty}x ${it.name} por +${gain} Oro.`, 'success');
-        onSave?.();
-        renderShopModal(engine, shopTab, onToast, onSave, onOpenPets);
-      });
-      grid.appendChild(card);
-    }
-    return;
-  }
-
-  // Pestaña Compañeros (Mascotas + Monturas)
+  // Pestaña Mascotas
   if (shopTab === 'pets') {
     for (const pet of Object.values(PETS)) {
       const owned = p.ownedPets.includes(pet.id);
@@ -2119,7 +2049,11 @@ export function renderShopModal(engine, shopTab, onToast, onSave, onOpenPets) {
       });
       grid.appendChild(card);
     }
+    return;
+  }
 
+  // Pestaña Monturas
+  if (shopTab === 'mounts') {
     for (const mnt of Object.values(MOUNTS)) {
       const ownedM = (p.ownedMounts || ['corcel_guerra']).includes(mnt.id);
       const activeM = p.activeMount === mnt.id;
@@ -2172,6 +2106,8 @@ export function renderShopModal(engine, shopTab, onToast, onSave, onOpenPets) {
       ? ['gema_esmeralda', 'gema_rubi', 'gema_zafiro', 'gema_fuego', 'gema_hielo', 'gema_naturaleza', 'pergamino_aldea']
       : [
           'casco_acero',
+          'escudo_acero',
+          'escudo_centinela',
           'guanteletes_acero',
           'guantes_cuero',
           'pierneras_forja',
@@ -2285,7 +2221,7 @@ export function renderQuestsModal(engine) {
     <div class="quest-card-compact">
       <div style="display:flex;align-items:center;justify-content:space-between;gap:6px">
         <strong style="font-family:var(--font-pixel);font-size:0.84rem;color:#fde047">
-          ${q.completedAll ? 'Todas las Misiones Completadas' : `${activeQuest.id}/5 · ${activeQuest.title}`}
+          ${q.completedAll ? 'Crónica Completa (10/10)' : `${activeQuest.id}/10 · ${activeQuest.title}`}
         </strong>
       </div>
       <div style="font-size:0.74rem;color:#e2e8f0;line-height:1.35">
@@ -2383,18 +2319,29 @@ export function buildNpcDialog(npc, engine, { onClose, onOpenUpgrades, onSave })
       btn.addEventListener('click', () => { engine.completeQuest(1); onSave(); onClose(); });
       actionsEl.appendChild(btn);
     } else if (q.currentId === 5 && q.malakorDefeated && !q.completedAll) {
-      setDialogWithPortrait('¡Derrotaste a Malakor! Reclama tu recompensa y prepárate para el Desierto de Ceniza (Nv. 30).');
+      setDialogWithPortrait('¡Derrotaste a Malakor! Pero la Fractura sigue abierta: el Desierto de Ceniza arde bajo el poder de Ignis (Nv. 30+).');
       const btn = document.createElement('button');
       btn.className = 'btn btn-gold';
-      btn.textContent = 'Reclamar Recompensa';
+      btn.textContent = 'Reclamar Recompensa y Avanzar al Cap. 6';
       btn.addEventListener('click', () => { engine.completeQuest(5); onSave(); onClose(); });
       actionsEl.appendChild(btn);
     } else {
       const cur = QUESTS.find((x) => x.id === q.currentId);
+      const chapterLore = {
+        2: 'La forja de nuestra aldea mantiene viva la resistencia. Ve con el Herrero.',
+        3: 'Los lobos del Bosque de la Fractura han sido corrompidos por la energía oscura.',
+        4: 'Los cristales de la Cueva del Vacío alimentan el sello de Malakor.',
+        5: 'Malakor fue un noble guardián antes de caer ante Vaelor.',
+        6: 'Las cenizas del Desierto esconden escorpiones y nómadas sometidos por Ignis.',
+        7: 'Ignis custodia el cráter ardiente. Su caída abrirá el camino al hielo.',
+        8: 'En las Montañas Heladas vigilan ambos bandos, pero Boreas amenaza con congelar el paso.',
+        9: 'Solo venciendo a Boreas se romperá el sello de la Fortaleza del Vacío.',
+        10: 'Vaelor, el Arquitecto de la Fractura, aguarda en el trono de obsidiana. ¡El destino de Valoria es tuyo!'
+      };
       setDialogWithPortrait(
         q.completedAll
-          ? (isFem ? '¡Salud, Salvadora! Desafía a Ignis, Boreas y Vaelor para conquistar sus equipos exclusivos.' : '¡Salud, Salvador! Desafía a Ignis, Boreas y Vaelor para conquistar sus equipos exclusivos.')
-          : `Misión actual: ${cur?.title}\n${cur?.objective}`
+          ? (isFem ? '¡Salud, Salvadora de Valoria! Tu leyenda contra Vaelor resonará por los siglos.' : '¡Salud, Salvador de Valoria! Tu leyenda contra Vaelor resonará por los siglos.')
+          : `${cur?.title}\n${cur?.objective}\n\n"${chapterLore[q.currentId] || ''}"`
       );
       const btn = document.createElement('button');
       btn.className = 'btn btn-secondary';

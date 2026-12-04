@@ -922,35 +922,47 @@ export function buildMapInstance(mapId, { faction = 'alba', defeatedBosses = [],
     );
   }
 
-  // Instanciar a los 4 Personajes Principales con IA Mixta en sus territorios separados
+  // Instanciar a los Personajes Principales y Secundarios con IA Mixta en sus territorios
   const aiPositionsByMap = {
     aldea: {
       paladina_alba: { x: 640, y: 590 },
-      explorador_alba: { x: 560, y: 740 }
+      explorador_alba: { x: 560, y: 740 },
+      cronista_vespera: { x: 860, y: 555 }
     },
     aldea_hierro: {
       guerrero_hierro: { x: 980, y: 610 },
-      chamana_hierro: { x: 960, y: 750 }
+      chamana_hierro: { x: 960, y: 750 },
+      asedio_korgath: { x: 640, y: 610 }
     },
     estepas_hierro: {
-      guerrero_hierro: { x: 860, y: 740 }
+      guerrero_hierro: { x: 860, y: 740 },
+      asedio_korgath: { x: 720, y: 780 }
     },
     fundicion_hierro: {
       chamana_hierro: { x: 880, y: 940 }
     },
     bosque: {
       explorador_alba: { x: 740, y: 960 },
-      paladina_alba: { x: 850, y: 980 }
+      paladina_alba: { x: 850, y: 980 },
+      cronista_vespera: { x: 680, y: 1050 }
+    },
+    cueva: {
+      cronista_vespera: { x: 720, y: 1080 }
     },
     desierto: {
       guerrero_hierro: { x: 760, y: 1030 },
-      chamana_hierro: { x: 840, y: 1045 }
+      chamana_hierro: { x: 840, y: 1045 },
+      asedio_korgath: { x: 690, y: 1060 }
     },
     montanas: {
       paladina_alba: { x: 725, y: 945 },
       explorador_alba: { x: 690, y: 1005 },
       guerrero_hierro: { x: 875, y: 945 },
       chamana_hierro: { x: 910, y: 1005 }
+    },
+    fortaleza: {
+      asedio_korgath: { x: 730, y: 1060 },
+      cronista_vespera: { x: 870, y: 1060 }
     }
   };
 
