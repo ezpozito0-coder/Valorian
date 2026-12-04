@@ -638,7 +638,7 @@ export function drawNpc(ctx, npc, time) {
       minar: 'Minando',
       reparar: 'Reparando',
       descansar: 'Descansando',
-      refugiarse: 'Refugiado',
+      refugiarse: 'Descansando',
       patrullar: 'Patrullando'
     };
     const tag = npc.fleeing
@@ -648,9 +648,10 @@ export function drawNpc(ctx, npc, time) {
       : npc.isCompanion
       ? 'Acompañante'
       : npc.isPortalGuard
-      ? 'Custodio'
+      ? null
       : (goalLabels[npc.goal] || 'Patrullando');
-    const titleStr = `${npc.shortName || npc.name.split(' ')[0]} · ${tag}`;
+    const baseName = npc.shortName || npc.name.split(' ')[0];
+    const titleStr = tag ? `${baseName} · ${tag}` : baseName;
     ctx.font = 'bold 10px "Pixelify Sans", monospace';
     ctx.textAlign = 'center';
     ctx.fillStyle = '#0D0A14';
@@ -974,19 +975,6 @@ export function drawBuilding(ctx, b, time) {
     }
     const hierroKey = b.id === 'forja' ? 'forja_hierro' : 'tienda_hierro';
     if (drawPropStructureSprite(ctx, hierroKey, b.x - 10, b.y - 14, b.w + 20, b.h + 24)) {
-      ctx.font = 'bold 13px "Pixelify Sans", monospace';
-      ctx.textAlign = 'center';
-      const tw = Math.ceil(ctx.measureText(b.label).width) + 20;
-      const bx = Math.round(b.x + b.w / 2 - tw / 2);
-      const by = b.y - 4;
-      px(ctx, bx - 2, by - 2, tw + 4, 22, '#0D0A14');
-      px(ctx, bx, by, tw, 18, '#3B2314');
-      px(ctx, bx, by, tw, 2, '#F2B63D');
-      px(ctx, bx, by + 16, tw, 2, '#92400E');
-      ctx.fillStyle = '#0D0A14';
-      ctx.fillText(b.label, b.x + b.w / 2 + 1, by + 14);
-      ctx.fillStyle = '#FEF08A';
-      ctx.fillText(b.label, b.x + b.w / 2, by + 13);
       return;
     }
   }
@@ -1017,21 +1005,6 @@ export function drawBuilding(ctx, b, time) {
     ctx.imageSmoothingEnabled = false;
     ctx.drawImage(bImg, Math.round(b.x - 10), Math.round(b.y - 12), Math.round(b.w + 20), Math.round(b.h + 20));
     ctx.restore();
-
-    // Placa de madera/hierro biselada con el nombre del edificio
-    ctx.font = 'bold 13px "Pixelify Sans", monospace';
-    ctx.textAlign = 'center';
-    const tw = Math.ceil(ctx.measureText(b.label).width) + 20;
-    const bx = Math.round(b.x + b.w / 2 - tw / 2);
-    const by = b.y - 4;
-    px(ctx, bx - 2, by - 2, tw + 4, 22, '#0D0A14');
-    px(ctx, bx, by, tw, 18, '#3B2314');
-    px(ctx, bx, by, tw, 2, '#F2B63D');
-    px(ctx, bx, by + 16, tw, 2, '#92400E');
-    ctx.fillStyle = '#0D0A14';
-    ctx.fillText(b.label, b.x + b.w / 2 + 1, by + 14);
-    ctx.fillStyle = '#FEF08A';
-    ctx.fillText(b.label, b.x + b.w / 2, by + 13);
     return;
   }
 
@@ -1151,21 +1124,6 @@ export function drawBuilding(ctx, b, time) {
     px(ctx, b.x - 11, b.y + 47, 12, 12, '#78350F');
     px(ctx, b.x - 8, b.y + 50, 6, 7, '#FDE047');
   }
-
-  // Placa de madera/hierro biselada con el nombre del edificio
-  ctx.font = 'bold 13px "Pixelify Sans", monospace';
-  ctx.textAlign = 'center';
-  const tw = Math.ceil(ctx.measureText(b.label).width) + 20;
-  const bx = Math.round(b.x + b.w / 2 - tw / 2);
-  const by = b.y + 8;
-  px(ctx, bx - 2, by - 2, tw + 4, 22, '#0D0A14');
-  px(ctx, bx, by, tw, 18, '#3B2314');
-  px(ctx, bx, by, tw, 2, '#F2B63D');
-  px(ctx, bx, by + 16, tw, 2, '#92400E');
-  ctx.fillStyle = '#0D0A14';
-  ctx.fillText(b.label, b.x + b.w / 2 + 1, by + 14);
-  ctx.fillStyle = '#FEF08A';
-  ctx.fillText(b.label, b.x + b.w / 2, by + 13);
 }
 
 export function drawTree(ctx, t) {

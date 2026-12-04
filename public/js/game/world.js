@@ -814,8 +814,8 @@ export function buildMapInstance(mapId, { faction = 'alba', defeatedBosses = [],
       const fundicionGuards = [
         { id: 'guard_fund_1', name: 'Forjador de Guerra (Sur)', x: 740, y: 1030 },
         { id: 'guard_fund_2', name: 'Forjador de Guerra (Sur)', x: 860, y: 1030 },
-        { id: 'guard_fund_3', name: 'Custodio del Puente de Hierro', x: 745, y: 835 },
-        { id: 'guard_fund_4', name: 'Custodio del Puente de Hierro', x: 855, y: 615 },
+        { id: 'guard_fund_3', name: 'Guardián del Puente de Hierro', x: 745, y: 835 },
+        { id: 'guard_fund_4', name: 'Guardián del Puente de Hierro', x: 855, y: 615 },
         { id: 'guard_fund_5', name: 'Centinela de la Frontera Helada', x: 735, y: 255 },
         { id: 'guard_fund_6', name: 'Centinela de la Frontera Helada', x: 865, y: 255 }
       ];
