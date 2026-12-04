@@ -462,14 +462,6 @@ export function drawGemNode(ctx, g, time) {
   const y = Math.round(g.y + bob);
 
   drawShadow(ctx, g.x, g.y + 11, 11, 4);
-  // Halo brillante en el suelo del color de la gema
-  ctx.save();
-  ctx.strokeStyle = mid;
-  ctx.lineWidth = 1.5;
-  ctx.beginPath();
-  ctx.ellipse(g.x, g.y + 8, 12, 5, 0, 0, Math.PI * 2);
-  ctx.stroke();
-  ctx.restore();
 
   // Usar exactamente el mismo icono 16-bit de la gema que aparece en la Mochila, Herrería y Tienda
   const iconImg = getItemIconAsset(g.itemId);
@@ -517,14 +509,7 @@ export function drawGroundDrop(ctx, drop, time) {
     }
   } else if (drop.kind === 'item') {
     const it = ITEMS[drop.itemId];
-    const auraCol = it?.quality === 4 ? '#FDE047' : it?.quality === 3 ? '#C084FC' : it?.gemColor || '#38BDF8';
     drawShadow(ctx, x, Math.round(drop.y + 7), 10, 4);
-    // Aura circular en el suelo
-    ctx.strokeStyle = auraCol;
-    ctx.lineWidth = 1.5;
-    ctx.beginPath();
-    ctx.ellipse(x, Math.round(drop.y + 5), 12, 5, 0, 0, Math.PI * 2);
-    ctx.stroke();
 
     // Mostrar en el suelo el mismo icono exacto del objeto/gema que aparece en la Mochila y Tienda
     const itemIconImg = getItemIconAsset(drop.itemId);

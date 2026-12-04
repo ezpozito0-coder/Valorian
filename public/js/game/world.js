@@ -609,7 +609,8 @@ export function buildMapInstance(mapId, { faction = 'alba', defeatedBosses = [],
       { kind: 'pilar_trono_vacio', x: 685, y: 740 },
       { kind: 'pilar_trono_vacio', x: 915, y: 740 },
       { kind: 'ruin_pillar', x: 310, y: 610 }, // torre caída para Cofre 6
-      { kind: 'void_crystal_giant', x: 800, y: 115 }
+      { kind: 'void_crystal_giant', x: 645, y: 155 },
+      { kind: 'void_crystal_giant', x: 955, y: 155 }
     );
 
     base.chests.push({
@@ -633,9 +634,9 @@ export function buildMapInstance(mapId, { faction = 'alba', defeatedBosses = [],
       spawnEnemy('mago_sombrio', 560, 560),
       spawnEnemy('mago_sombrio', 1040, 560)
     );
-    base.bossAltar = { bossKind: 'vaelor', x: 800, y: 275, label: 'Invocar a Vaelor (Revancha)' };
+    base.bossAltar = { bossKind: 'vaelor', x: 800, y: 300, label: 'Invocar a Vaelor (Revancha)' };
     if (!defeatedBosses.includes('vaelor')) {
-      base.enemies.push(spawnEnemy('vaelor', 800, 275));
+      base.enemies.push(spawnEnemy('vaelor', 800, 300));
     }
 
     base.portals.push({
