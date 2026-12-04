@@ -2217,14 +2217,15 @@ export const PARCHMENT_CONTINENTS = {
     assetKey: 'mapa_alianza',
     // Silueta de América en mapa_mundo.png (coordenadas normalizadas 0..1)
     poly: [
-      [0.04, 0.22], [0.22, 0.14], [0.36, 0.16], [0.38, 0.29], [0.31, 0.38],
-      [0.29, 0.48], [0.36, 0.56], [0.45, 0.65], [0.41, 0.80], [0.34, 0.93],
-      [0.29, 0.88], [0.28, 0.69], [0.24, 0.55], [0.16, 0.44], [0.09, 0.34]
+      [0.01, 0.21], [0.06, 0.16], [0.16, 0.13], [0.29, 0.05], [0.40, 0.06],
+      [0.37, 0.20], [0.41, 0.30], [0.35, 0.40], [0.29, 0.48], [0.33, 0.56],
+      [0.44, 0.65], [0.42, 0.78], [0.34, 0.94], [0.29, 0.96], [0.27, 0.76],
+      [0.25, 0.57], [0.17, 0.46], [0.08, 0.35], [0.01, 0.29]
     ],
     // Puntos de interés en mapa_alianza.png (sobre los castillos y bosques dibujados)
     zones: {
-      aldea: { world: [0.255, 0.375], local: [0.425, 0.395], r: 36 },
-      bosque: { world: [0.275, 0.315], local: [0.475, 0.295], r: 36 }
+      aldea: { world: [0.198, 0.415], local: [0.425, 0.395], r: 36 },
+      bosque: { world: [0.228, 0.355], local: [0.475, 0.295], r: 36 }
     }
   },
   disputed: {
@@ -2233,15 +2234,16 @@ export const PARCHMENT_CONTINENTS = {
     assetKey: 'mapa_vacio',
     // Silueta de Groenlandia en mapa_mundo.png
     poly: [
-      [0.35, 0.14], [0.48, 0.06], [0.63, 0.08], [0.61, 0.22],
-      [0.54, 0.36], [0.48, 0.49], [0.42, 0.42], [0.38, 0.28]
+      [0.33, 0.12], [0.46, 0.05], [0.62, 0.08], [0.60, 0.19],
+      [0.54, 0.30], [0.49, 0.38], [0.47, 0.425], [0.43, 0.37],
+      [0.40, 0.26], [0.34, 0.18]
     ],
     // Puntos de interés en mapa_vacio.png (ruinas, campamento, picos nevados, portal oscuro)
     zones: {
-      cueva: { world: [0.475, 0.425], local: [0.295, 0.615], r: 38 },
-      desierto: { world: [0.460, 0.375], local: [0.185, 0.775], r: 38 },
-      hielo: { world: [0.475, 0.255], local: [0.465, 0.445], r: 42 },
-      fortaleza: { world: [0.535, 0.245], local: [0.650, 0.285], r: 40 }
+      cueva: { world: [0.468, 0.362], local: [0.295, 0.615], r: 38 },
+      desierto: { world: [0.468, 0.298], local: [0.185, 0.775], r: 38 },
+      hielo: { world: [0.532, 0.195], local: [0.465, 0.445], r: 42 },
+      fortaleza: { world: [0.518, 0.118], local: [0.650, 0.285], r: 40 }
     }
   },
   hierro: {
@@ -2250,18 +2252,101 @@ export const PARCHMENT_CONTINENTS = {
     assetKey: 'mapa_hierro',
     // Silueta de África en mapa_mundo.png
     poly: [
-      [0.62, 0.25], [0.78, 0.22], [0.85, 0.36], [0.93, 0.45],
-      [0.86, 0.64], [0.81, 0.85], [0.76, 0.90], [0.72, 0.66],
-      [0.60, 0.50], [0.58, 0.36]
+      [0.64, 0.25], [0.76, 0.24], [0.83, 0.32], [0.88, 0.43],
+      [0.95, 0.46], [0.91, 0.62], [0.86, 0.77], [0.80, 0.89],
+      [0.75, 0.88], [0.72, 0.68], [0.69, 0.54], [0.58, 0.47],
+      [0.58, 0.35]
     ],
     // Puntos de interés en mapa_hierro.png (fortaleza norte, centro volcánico, torres sur)
     zones: {
-      bastion: { world: [0.735, 0.475], local: [0.425, 0.255], r: 40 },
-      estepas: { world: [0.775, 0.415], local: [0.485, 0.455], r: 38 },
-      fundicion: { world: [0.825, 0.745], local: [0.675, 0.725], r: 38 }
+      bastion: { world: [0.715, 0.455], local: [0.425, 0.255], r: 40 },
+      estepas: { world: [0.768, 0.405], local: [0.485, 0.455], r: 38 },
+      fundicion: { world: [0.822, 0.755], local: [0.675, 0.725], r: 38 }
     }
   }
 };
+
+const continentHoverMaskCache = { img: null, masks: {} };
+
+function getContinentHoverMask(worldImg, contId) {
+  if (!worldImg || !worldImg.width || !worldImg.height) return null;
+  if (continentHoverMaskCache.img === worldImg && continentHoverMaskCache.masks[contId]) {
+    return continentHoverMaskCache.masks[contId];
+  }
+  if (continentHoverMaskCache.img !== worldImg) {
+    continentHoverMaskCache.img = worldImg;
+    continentHoverMaskCache.masks = {};
+  }
+
+  const mw = 480;
+  const mh = 270;
+  const srcCv = document.createElement('canvas');
+  srcCv.width = mw;
+  srcCv.height = mh;
+  const sCtx = srcCv.getContext('2d');
+  sCtx.drawImage(worldImg, 0, 0, mw, mh);
+
+  let pixels;
+  try {
+    pixels = sCtx.getImageData(0, 0, mw, mh).data;
+  } catch {
+    return null;
+  }
+
+  for (const c of Object.values(PARCHMENT_CONTINENTS)) {
+    const land = new Uint8Array(mw * mh);
+    for (let y = 0; y < mh; y++) {
+      const ny = y / mh;
+      for (let x = 0; x < mw; x++) {
+        const nx = x / mw;
+        if (!pointInNormPoly(nx, ny, c.poly)) continue;
+        const idx = (y * mw + x) * 4;
+        const r = pixels[idx];
+        const g = pixels[idx + 1];
+        const b = pixels[idx + 2];
+        // Océano azul claro de mapa_mundo.png tiene b > r + 12 y tonos medios; la tierra/nieve/tinta no
+        const isOcean = (b - r >= 12) && r > 115 && r < 216;
+        if (!isOcean) land[y * mw + x] = 1;
+      }
+    }
+
+    const outCv = document.createElement('canvas');
+    outCv.width = mw;
+    outCv.height = mh;
+    const oCtx = outCv.getContext('2d');
+    const outImg = oCtx.createImageData(mw, mh);
+    const od = outImg.data;
+
+    for (let y = 1; y < mh - 1; y++) {
+      for (let x = 1; x < mw - 1; x++) {
+        const p = y * mw + x;
+        const idx = p * 4;
+        if (land[p]) {
+          // Brillo cálido muy sutil sobre la masa continental
+          od[idx] = 254;
+          od[idx + 1] = 240;
+          od[idx + 2] = 138;
+          od[idx + 3] = 38;
+        } else {
+          // Borde exacto pegado a la costa real (vecino inmediato de tierra)
+          const nearLand =
+            land[p - 1] || land[p + 1] || land[p - mw] || land[p + mw] ||
+            land[p - mw - 1] || land[p - mw + 1] || land[p + mw - 1] || land[p + mw + 1];
+          if (nearLand) {
+            od[idx] = 245;
+            od[idx + 1] = 158;
+            od[idx + 2] = 11;
+            od[idx + 3] = 225;
+          }
+        }
+      }
+    }
+    oCtx.putImageData(outImg, 0, 0);
+    continentHoverMaskCache.masks[c.id] = outCv;
+  }
+
+  return continentHoverMaskCache.masks[contId] || null;
+}
 
 function computeContainedRect(canvasW, canvasH, img) {
   if (!img || !img.width || !img.height) {
@@ -2355,16 +2440,21 @@ export function drawIllustratedWorldMap(canvas, mapsMeta, player, _selectedMapId
   // 1) VISTA DEL MAPA MUNDIAL (mapa_mundo.png)
   if (!contDef) {
     if (hoveredContinent && PARCHMENT_CONTINENTS[hoveredContinent]) {
-      const hc = PARCHMENT_CONTINENTS[hoveredContinent];
-      ctx.save();
-      drawParchmentPolygon(ctx, hc.poly, rect.x, rect.y, rect.w, rect.h);
-      ctx.fillStyle = 'rgba(254, 240, 138, 0.16)';
-      ctx.fill();
-      ctx.strokeStyle = 'rgba(245, 158, 11, 0.82)';
-      ctx.lineWidth = 2.5;
-      ctx.lineJoin = 'round';
-      ctx.stroke();
-      ctx.restore();
+      const coastMask = getContinentHoverMask(img, hoveredContinent);
+      if (coastMask) {
+        ctx.drawImage(coastMask, rect.x, rect.y, rect.w, rect.h);
+      } else {
+        const hc = PARCHMENT_CONTINENTS[hoveredContinent];
+        ctx.save();
+        drawParchmentPolygon(ctx, hc.poly, rect.x, rect.y, rect.w, rect.h);
+        ctx.fillStyle = 'rgba(254, 240, 138, 0.16)';
+        ctx.fill();
+        ctx.strokeStyle = 'rgba(245, 158, 11, 0.82)';
+        ctx.lineWidth = 2.5;
+        ctx.lineJoin = 'round';
+        ctx.stroke();
+        ctx.restore();
+      }
     }
 
     // Punto rojo dinámico en mapa_mundo.png

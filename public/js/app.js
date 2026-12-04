@@ -20,9 +20,11 @@ import { getGeminiApiKey, setGeminiApiKey, hasGeminiApiKey, syncLocalEnvGeminiKe
 import {
   drawHomeValoriaBg,
   drawCreatorPreviewCanvas,
+  drawDetailedHeroSprite,
   drawCampScene,
   getPixelIconSvg
 } from './game/preview.js';
+import { pixelIcon } from './game/pixelArt.js';
 import {
   updateHudDom,
   renderCharacterModal,
@@ -383,11 +385,9 @@ function showToast(message, type = 'info') {
   setTimeout(() => el.remove(), 2800);
 }
 
-function applyTheme(theme) {
-  settings.theme = theme;
-  document.documentElement.setAttribute('data-theme', theme);
-  const optTheme = document.getElementById('btn-opt-theme');
-  if (optTheme) optTheme.textContent = `Tema de Menús: ${theme === 'dark' ? 'Modo Oscuro' : 'Modo Claro'}`;
+function applyTheme() {
+  settings.theme = 'dark';
+  document.documentElement.setAttribute('data-theme', 'dark');
   saveSettings(settings);
 }
 
@@ -422,6 +422,7 @@ function applyTouchVisibility() {
 function updateSyncBadge(statusText, mode = 'local') {
   const badge = document.getElementById('sync-badge');
   const text = document.getElementById('sync-badge-text');
+  if (!badge || !text) return;
   badge.classList.remove('online', 'offline');
   if (mode === 'online') badge.classList.add('online');
   if (mode === 'offline') badge.classList.add('offline');
@@ -589,14 +590,24 @@ function renderCreatePickers() {
   const genderWrap = document.getElementById('gender-picker');
   genderWrap.innerHTML = '';
   [
-    { id: 'male', label: 'Masc.', title: 'Masculino', img: './assets/ui/sexo_m.png' },
-    { id: 'female', label: 'Fem.', title: 'Femenino', img: './assets/ui/sexo_f.png' }
+    {
+      id: 'male',
+      label: 'Masc.',
+      title: 'Masculino',
+      svg: `<svg viewBox="0 0 24 24" width="34" height="34" fill="none" stroke="#38BDF8" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><circle cx="10" cy="14" r="5.5"/><path d="M14.2 9.8L20 4"/><path d="M15 4h5v5"/></svg>`
+    },
+    {
+      id: 'female',
+      label: 'Fem.',
+      title: 'Femenino',
+      svg: `<svg viewBox="0 0 24 24" width="34" height="34" fill="none" stroke="#F472B6" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="9" r="5.5"/><path d="M12 14.5V21"/><path d="M9 18h6"/></svg>`
+    }
   ].forEach((g) => {
     const btn = document.createElement('button');
     btn.type = 'button';
     btn.title = g.title;
     btn.className = `pixel-choice-tile ${creatorState.gender === g.id ? 'selected' : ''}`;
-    btn.innerHTML = `<img src="${g.img}" alt="${g.label}" class="creator-tile-img portrait-frame" width="52" height="52" /><span class="tile-caption">${g.label}</span>`;
+    btn.innerHTML = `<span class="creator-gender-ico" style="display:grid;place-items:center;width:44px;height:44px">${g.svg}</span><span class="tile-caption">${g.label}</span>`;
     btn.addEventListener('click', () => { creatorState.gender = g.id; renderCreatePickers(); });
     genderWrap.appendChild(btn);
   });
@@ -607,13 +618,26 @@ function renderCreatePickers() {
   raceWrap.innerHTML = '';
   for (const r of races) {
     const label = getRaceLabel(r.id, creatorState.gender);
-    const slug = getRaceSlug(r.id);
-    const imgPath = `./assets/ui/raza_${slug}_${gCode}.png`;
     const btn = document.createElement('button');
     btn.type = 'button';
     btn.title = `${label}: ${r.desc}`;
     btn.className = `pixel-choice-tile ${r.id === creatorState.race ? 'selected' : ''}`;
-    btn.innerHTML = `<img src="${imgPath}" alt="${label}" class="creator-tile-img portrait-frame" width="56" height="56" /><span class="tile-caption">${label}</span>`;
+    btn.innerHTML = `<canvas class="creator-race-face" width="48" height="48" style="border-radius:50%;border:1.5px solid rgba(251,191,36,0.55);background:#0f172a;image-rendering:pixelated"></canvas><span class="tile-caption">${label}</span>`;
+    const faceCanvas = btn.querySelector('canvas');
+    if (faceCanvas) {
+      const fCtx = faceCanvas.getContext('2d');
+      fCtx.imageSmoothingEnabled = false;
+      fCtx.fillStyle = creatorState.faction === 'hierro' ? '#241214' : '#101b33';
+      fCtx.fillRect(0, 0, 48, 48);
+      drawDetailedHeroSprite(fCtx, 24, 62, 2.55, {
+        faction: creatorState.faction,
+        gender: creatorState.gender,
+        race: r.id,
+        heroClass: creatorState.heroClass,
+        dir: 0,
+        attackTimer: 0
+      }, 0);
+    }
     btn.addEventListener('click', () => { creatorState.race = r.id; renderCreatePickers(); });
     raceWrap.appendChild(btn);
   }
@@ -622,12 +646,11 @@ function renderCreatePickers() {
   classWrap.innerHTML = '';
   for (const cls of Object.values(CLASSES)) {
     const label = getClassLabel(cls.id, creatorState.gender);
-    const imgPath = `./assets/ui/clase_${cls.id}_${gCode}_${fCode}.png`;
     const btn = document.createElement('button');
     btn.type = 'button';
     btn.title = `${label} · ${cls.weapon}`;
     btn.className = `pixel-choice-tile class-tile ${cls.id === creatorState.heroClass ? 'selected' : ''}`;
-    btn.innerHTML = `<img src="${imgPath}" alt="${label}" class="creator-tile-img class-fig-img" width="60" height="60" /><span class="tile-caption">${label}</span>`;
+    btn.innerHTML = `<span class="creator-class-ico" style="display:grid;place-items:center;width:44px;height:44px">${pixelIcon(cls.id, 36)}</span><span class="tile-caption">${label}</span>`;
     btn.addEventListener('click', () => { creatorState.heroClass = cls.id; renderCreatePickers(); });
     classWrap.appendChild(btn);
   }
@@ -1153,7 +1176,6 @@ function bindEvents() {
   document.getElementById('btn-menu-close').addEventListener('click', closeDrawer);
   document.getElementById('drawer-backdrop').addEventListener('click', closeDrawer);
   document.getElementById('brand-home').addEventListener('click', (e) => { e.preventDefault(); navigate('personajes'); });
-  document.getElementById('btn-theme-toggle').addEventListener('click', () => applyTheme(settings.theme === 'dark' ? 'light' : 'dark'));
 
   document.querySelectorAll('[data-nav]').forEach((btn) => {
     btn.addEventListener('click', () => {
@@ -1254,7 +1276,6 @@ function bindEvents() {
   // Opciones
   document.getElementById('btn-opt-sfx').addEventListener('click', () => { settings.sfx = !settings.sfx; applyAudioSettings(); });
   document.getElementById('btn-opt-music').addEventListener('click', () => { settings.music = !settings.music; applyAudioSettings(); });
-  document.getElementById('btn-opt-theme').addEventListener('click', () => applyTheme(settings.theme === 'dark' ? 'light' : 'dark'));
   document.getElementById('btn-opt-account').addEventListener('click', () => navigate('cuenta'));
 
   // HUD
@@ -1345,7 +1366,6 @@ function bindEvents() {
     saveSettings(settings);
     applyTouchVisibility();
   });
-  document.getElementById('btn-pause-theme').addEventListener('click', () => applyTheme(settings.theme === 'dark' ? 'light' : 'dark'));
   document.getElementById('btn-pause-home').addEventListener('click', () => navigate('personajes'));
 
   // Tabs Mejoras y Tienda
@@ -1588,7 +1608,6 @@ async function bootstrap() {
   // Instalación como App nativa (PWA / WebAPK en Android, iOS y PC)
   let deferredInstallPrompt = null;
   const installBtns = [
-    document.getElementById('btn-install-app'),
     document.getElementById('btn-drawer-install'),
     document.getElementById('btn-home-install'),
     document.getElementById('btn-pause-install'),
