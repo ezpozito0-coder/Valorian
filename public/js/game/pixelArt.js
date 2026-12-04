@@ -350,8 +350,17 @@ const PIXEL_ICON_DEFS = {
     <rect x="1" y="9" width="5" height="2" fill="#BAE6FD"/>
   `,
   pause: `
-    <rect x="4" y="3" width="3" height="10" fill="#E2E8F0"/>
-    <rect x="9" y="3" width="3" height="10" fill="#E2E8F0"/>
+    <rect x="6" y="1" width="4" height="2" fill="#94A3B8"/>
+    <rect x="6" y="13" width="4" height="2" fill="#94A3B8"/>
+    <rect x="1" y="6" width="2" height="4" fill="#94A3B8"/>
+    <rect x="13" y="6" width="2" height="4" fill="#94A3B8"/>
+    <rect x="3" y="3" width="2" height="2" fill="#CBD5E1"/>
+    <rect x="11" y="3" width="2" height="2" fill="#CBD5E1"/>
+    <rect x="3" y="11" width="2" height="2" fill="#CBD5E1"/>
+    <rect x="11" y="11" width="2" height="2" fill="#CBD5E1"/>
+    <rect x="4" y="4" width="8" height="8" fill="#E2E8F0"/>
+    <rect x="5" y="5" width="6" height="6" fill="#64748B"/>
+    <rect x="6" y="6" width="4" height="4" fill="#0F172A"/>
   `,
   montura: `
     <rect x="2" y="4" width="12" height="9" fill="#141018"/>
@@ -396,6 +405,9 @@ const EMOJI_TO_KEY = {
   anillo_sabiduria: 'anillo_lava',
   anillo1: 'anillo',
   anillo2: 'anillo',
+  escudo: 'shield',
+  escudo_acero: 'shield',
+  escudo_centinela: 'shield',
   disfraz_alba: 'pechera',
   disfraz_hierro: 'pechera',
   elixir_forja: 'pocion_grande',

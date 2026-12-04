@@ -18,6 +18,7 @@ import {
   FACTIONS,
   DEFENSE_SLOTS,
   OFFENSE_SLOTS,
+  CENTER_WEAPON_SLOTS,
   WEARABLE_SLOTS,
   TALENTS,
   TITLES,
@@ -29,6 +30,7 @@ import {
   getPlusSuccessChance,
   getQualityUpgradeCost,
   computeSlotBonuses,
+  computeGearAuraScore,
   normalizeGearPiece
 } from './data.js';
 import { sfx } from '../audio.js';
@@ -67,6 +69,7 @@ let selectedShopQty = 1;
 let selectedPetShowcaseId = null;
 let selectedMountShowcaseId = null;
 let charDollDir = 0;
+let equipDollRaf = null;
 let lastHudPortraitSig = '';
 
 // Estado interactivo de la Forja (Altar de Fundición de 3 casillas: Objeto + Gema -> Resultado)
@@ -636,6 +639,10 @@ export function renderCharacterModal(engine, activeTab, { onToast, onSave, onOpe
     };
 
     const activeMountDef = MOUNTS[p.activeMount || 'corcel_guerra'] || MOUNTS.corcel_guerra;
+    const auraInfo = computeGearAuraScore(p);
+    const nextAuraHint = auraInfo.nextTier
+      ? `Siguiente: ${auraInfo.nextTier.name} (${auraInfo.nextTier.minScore} pts)`
+      : 'Rango máximo de Aura alcanzado';
 
     body.innerHTML = `
       <div class="equip-doll-panel compact-only-equip">
@@ -648,14 +655,21 @@ export function renderCharacterModal(engine, activeTab, { onToast, onSave, onOpe
               <span id="doll-dir-pill" class="doll-dir-pill">Frente</span>
               <button type="button" id="btn-doll-rot-right" class="doll-rot-btn right" title="Girar a la derecha">▶</button>
             </div>
-            <div class="mount-center-slot-wrap">
-              <button type="button" id="btn-char-mount-slot" class="mount-center-slot" title="${activeMountDef.name} (${activeMountDef.speedPctText})">
-                ${pixelIcon(activeMountDef.id, 24)}
-              </button>
-              <span class="mount-center-lbl">Montura</span>
+            <div class="center-weapons-row" title="Ranuras de Arma y Escudo">
+              ${CENTER_WEAPON_SLOTS.map(renderSlot).join('')}
+            </div>
+            <div class="gear-aura-pill" style="border-color:${auraInfo.tier.color}66" title="${nextAuraHint}">
+              <span class="gear-aura-dot" style="background:${auraInfo.tier.glow};box-shadow:0 0 8px ${auraInfo.tier.glow}"></span>
+              <span style="color:#cbd5e1">Puntaje: <strong style="color:#fde047">${auraInfo.score}</strong></span>
+              <span style="color:${auraInfo.tier.color};font-weight:700">${auraInfo.tier.name}</span>
             </div>
           </div>
-          <div class="equip-col">${OFFENSE_SLOTS.map(renderSlot).join('')}</div>
+          <div class="equip-col">
+            ${OFFENSE_SLOTS.map(renderSlot).join('')}
+            <button type="button" id="btn-char-mount-slot" class="gear-slot-btn equipped mount-dock-slot" title="${activeMountDef.name} (${activeMountDef.speedPctText})">
+              ${pixelIcon(activeMountDef.id, 24)}
+            </button>
+          </div>
         </div>
 
         <div class="char-stats-strip">
@@ -685,7 +699,7 @@ export function renderCharacterModal(engine, activeTab, { onToast, onSave, onOpe
       const ctx = dollCanvas.getContext('2d');
       ctx.clearRect(0, 0, dollCanvas.width, dollCanvas.height);
       ctx.imageSmoothingEnabled = false;
-      const grad = ctx.createRadialGradient(102, 118, 12, 102, 118, 88);
+      const grad = ctx.createRadialGradient(102, 96, 12, 102, 96, 88);
       grad.addColorStop(0, p.faction === 'hierro' ? 'rgba(220, 38, 38, 0.16)' : 'rgba(56, 189, 248, 0.16)');
       grad.addColorStop(1, 'rgba(8, 12, 22, 0)');
       ctx.fillStyle = grad;
@@ -693,22 +707,37 @@ export function renderCharacterModal(engine, activeTab, { onToast, onSave, onOpe
 
       ctx.fillStyle = 'rgba(0, 0, 0, 0.42)';
       ctx.beginPath();
-      ctx.ellipse(102, 134, 46, 13, 0, 0, Math.PI * 2);
+      ctx.ellipse(102, 136, 46, 12, 0, 0, Math.PI * 2);
       ctx.fill();
       ctx.strokeStyle = 'rgba(251, 191, 36, 0.62)';
       ctx.lineWidth = 1.5;
       ctx.beginPath();
-      ctx.ellipse(102, 134, 42, 11, 0, 0, Math.PI * 2);
+      ctx.ellipse(102, 136, 42, 10, 0, 0, Math.PI * 2);
       ctx.stroke();
 
-      drawDetailedHeroSprite(ctx, 102, 128, 3.25, {
+      drawDetailedHeroSprite(ctx, 102, 90, 2.8, {
         faction: p.faction, gender: p.gender, race: p.race, heroClass: p.heroClass,
         wings: p.gearSlots?.alas || null, gearSlots: p.gearSlots, equipment: p.equipment,
+        gearAura: auraInfo.tier,
         dir: charDollDir, attackTimer: 0
       }, performance.now() / 1000);
       if (dirPill) dirPill.textContent = dirLabels[charDollDir] || 'Frente';
     };
+    if (equipDollRaf) {
+      cancelAnimationFrame(equipDollRaf);
+      equipDollRaf = null;
+    }
     paintEquipDoll();
+    const tickEquipDoll = () => {
+      const charModal = document.getElementById('modal-character');
+      if (!dollCanvas || !document.body.contains(dollCanvas) || !charModal || charModal.classList.contains('hidden')) {
+        equipDollRaf = null;
+        return;
+      }
+      paintEquipDoll();
+      equipDollRaf = requestAnimationFrame(tickEquipDoll);
+    };
+    equipDollRaf = requestAnimationFrame(tickEquipDoll);
 
     document.getElementById('btn-doll-rot-left')?.addEventListener('click', () => {
       charDollDir = (charDollDir + 3) % 4;
@@ -1468,72 +1497,33 @@ export function renderMountsModal(engine, onToast, onSave) {
   const p = engine.player;
   if (!p.ownedMounts) p.ownedMounts = ['corcel_guerra'];
   if (!p.activeMount) p.activeMount = 'corcel_guerra';
-  document.getElementById('mounts-gold').textContent = `${p.gold} Oro`;
 
-  if (!selectedMountShowcaseId || !MOUNTS[selectedMountShowcaseId]) {
-    selectedMountShowcaseId = p.activeMount;
-  }
-  const m = MOUNTS[selectedMountShowcaseId];
-  const owned = p.ownedMounts.includes(m.id);
-  const isActive = p.activeMount === m.id;
+  const m = MOUNTS[p.activeMount] || MOUNTS.corcel_guerra;
   const speedPct = Math.round((m.speedMult - 1) * 100);
 
-  const rosterHtml = Object.values(MOUNTS)
-    .map((mt) => {
-      const own = p.ownedMounts.includes(mt.id);
-      const sel = mt.id === m.id;
-      const act = p.activeMount === mt.id;
-      return `
-        <button type="button" class="companion-roster-item ${sel ? 'selected' : ''} ${own ? '' : 'locked'}" data-mount-pick="${mt.id}">
-          <span class="shop-card-ico" style="width:40px;height:40px;border-color:${mt.auraColor}">${pixelIcon(mt.id, 28)}</span>
-          <span style="flex:1;min-width:0">
-            <strong style="font-family:var(--font-pixel);font-size:0.8rem;display:block">${mt.name}</strong>
-            <small style="color:${own ? '#4ADE80' : '#FDE047'};font-size:0.68rem">${mt.speedPctText} · ${own ? (act ? 'Equipada' : 'En establo') : `${mt.price} Oro`}</small>
-          </span>
-        </button>
-      `;
-    })
-    .join('');
-
   grid.innerHTML = `
-    <div class="companion-roster-list">${rosterHtml}</div>
-    <div class="companion-stage-panel">
-      <canvas id="mount-preview-canvas" class="companion-canvas-box" width="232" height="192"></canvas>
-      <div class="pet-showcase-right">
-        <div class="pet-showcase-header">
-          <strong class="pixel-heading" style="font-size:1.1rem;color:${m.auraColor}">${m.name}</strong>
-          <span class="vtt-grade-badge" style="color:${m.auraColor};border-color:${m.auraColor}66">${isActive ? (p.mounted ? 'Cabalgando' : 'Equipada') : owned ? 'En Establo' : 'Bloqueada'}</span>
-        </div>
-        <p class="pet-showcase-desc">${m.desc}</p>
-        <div style="font-size:0.72rem;color:#cbd5e1">Velocidad de galope</div>
-        <div class="hud-xp-wrap" style="height:10px !important"><div class="hud-xp-fill gold" style="width:${Math.min(100, speedPct * 1.2)}%"></div></div>
-        <div class="pet-stats-detail-grid">
-          <div class="pet-stat-box"><span class="vtt-stat-lbl">Velocidad</span><strong style="color:#4ADE80">${m.speedPctText}</strong></div>
-          <div class="pet-stat-box"><span class="vtt-stat-lbl">Vida Pasiva</span><strong style="color:#F87171">+${m.hpBonus} PV</strong></div>
-          <div class="pet-stat-box"><span class="vtt-stat-lbl">Ataque Pasivo</span><strong style="color:#FDE047">+${m.atkBonus} ATQ</strong></div>
-          <div class="pet-stat-box"><span class="vtt-stat-lbl">Defensa Pasiva</span><strong style="color:#38BDF8">+${m.defBonus} DEF</strong></div>
-        </div>
-        <small style="color:#94a3b8;font-size:0.7rem">Los bonos pasivos se aplican con la montura equipada. Pulsa <strong>Z</strong> para montar/desmontar; atacar te desmonta.</small>
-        <div style="display:flex;gap:8px;flex-wrap:wrap">
-          ${
-            !owned
-              ? `<button type="button" id="btn-mount-buy" class="btn btn-gold btn-sm" ${p.gold < m.price ? 'disabled' : ''}>Comprar (${m.price} Oro)</button>`
-              : `<button type="button" id="btn-mount-equip" class="btn ${isActive ? 'btn-secondary' : 'btn-gold'} btn-sm" ${isActive ? 'disabled' : ''}>${isActive ? 'Equipada' : 'Equipar Montura'}</button>
-                 <button type="button" id="btn-mount-ride" class="btn btn-gold btn-sm" ${isActive ? '' : 'disabled'}>${p.mounted && isActive ? 'Desmontar (Z)' : 'Montar ahora (Z)'}</button>`
-          }
-        </div>
+    <div class="mounts-compact-body">
+      <canvas id="mount-preview-canvas" class="mount-compact-stage" width="296" height="150"></canvas>
+      <div class="pet-showcase-header" style="margin-top:2px">
+        <strong class="pixel-heading" style="font-size:0.92rem;color:${m.auraColor}">${m.name}</strong>
+        <span class="vtt-grade-badge" style="color:${m.auraColor};border-color:${m.auraColor}66">${p.mounted ? 'Cabalgando' : 'Equipada'}</span>
       </div>
+      <p class="pet-showcase-desc" style="font-size:0.72rem;margin:0">${m.desc}</p>
+      <div class="hud-xp-wrap" style="height:8px !important"><div class="hud-xp-fill gold" style="width:${Math.min(100, speedPct * 1.2)}%"></div></div>
+      <div class="pet-stats-detail-grid" style="gap:6px">
+        <div class="pet-stat-box"><span class="vtt-stat-lbl">Velocidad</span><strong style="color:#4ADE80">${m.speedPctText}</strong></div>
+        <div class="pet-stat-box"><span class="vtt-stat-lbl">Vida Pasiva</span><strong style="color:#F87171">+${m.hpBonus} PV</strong></div>
+        <div class="pet-stat-box"><span class="vtt-stat-lbl">Ataque Pasivo</span><strong style="color:#FDE047">+${m.atkBonus} ATQ</strong></div>
+        <div class="pet-stat-box"><span class="vtt-stat-lbl">Defensa Pasiva</span><strong style="color:#38BDF8">+${m.defBonus} DEF</strong></div>
+      </div>
+      <button type="button" id="btn-mount-ride" class="btn btn-gold btn-sm" style="width:100%">${p.mounted ? 'Desmontar (Z)' : 'Montar ahora (Z)'}</button>
     </div>
   `;
 
   const cv = document.getElementById('mount-preview-canvas');
   const drawFrame = () => {
     if (!cv) return;
-    const ctx = cv.getContext('2d');
-    ctx.save();
-    if (!owned) ctx.filter = 'grayscale(0.8) brightness(0.75)';
     drawMountPreviewCanvas(cv, m, p, performance.now() / 1000);
-    ctx.restore();
   };
   drawFrame();
   const loop = () => {
@@ -1545,34 +1535,6 @@ export function renderMountsModal(engine, onToast, onSave) {
     mountPreviewRaf = requestAnimationFrame(loop);
   };
   mountPreviewRaf = requestAnimationFrame(loop);
-
-  grid.querySelectorAll('[data-mount-pick]').forEach((btn) => {
-    btn.addEventListener('click', () => {
-      selectedMountShowcaseId = btn.dataset.mountPick;
-      renderMountsModal(engine, onToast, onSave);
-    });
-  });
-
-  document.getElementById('btn-mount-buy')?.addEventListener('click', () => {
-    if (p.gold < m.price) return;
-    p.gold -= m.price;
-    p.ownedMounts.push(m.id);
-    p.activeMount = m.id;
-    engine.recalcDerivedStats(true);
-    sfx.playBuy();
-    onToast?.(`¡Nueva montura en tu establo: ${m.name}!`, 'success');
-    onSave?.();
-    renderMountsModal(engine, onToast, onSave);
-  });
-
-  document.getElementById('btn-mount-equip')?.addEventListener('click', () => {
-    p.activeMount = m.id;
-    engine.recalcDerivedStats(true);
-    sfx.playCoin();
-    onToast?.(`${m.name} equipada.`, 'info');
-    onSave?.();
-    renderMountsModal(engine, onToast, onSave);
-  });
 
   document.getElementById('btn-mount-ride')?.addEventListener('click', () => {
     const wasPaused = engine.paused;
@@ -1877,7 +1839,7 @@ export function renderUpgradesModal(engine, tabOrPieceKey, onToast, onSave) {
           <!-- Casilla 1: Objeto / Equipo -->
           <div id="forge-socket-item" class="forge-drop-socket ${hasItem ? `filled ${getQualityCssClass(curStats?.quality || 0)}` : ''}" title="Arrastra aquí tu equipo o arma">
             ${hasItem ? `<button type="button" class="forge-socket-clear" id="btn-clear-forge-item" title="Quitar">✕</button>` : ''}
-            ${hasItem ? pixelIcon(targetIconKey, 30) : '<span style="font-size:1.1rem;color:#64748b">⚔️</span>'}
+            ${hasItem ? pixelIcon(targetIconKey, 30) : `<span class="empty-socket-ico">${pixelIcon('arma', 26)}</span>`}
             ${curStats && curStats.plus > 0 ? `<span class="slot-plus-tag">+${curStats.plus}</span>` : ''}
             <span class="forge-socket-caption">${hasItem ? targetName : 'Ítem'}</span>
           </div>
@@ -1887,7 +1849,7 @@ export function renderUpgradesModal(engine, tabOrPieceKey, onToast, onSave) {
           <!-- Casilla 2: Gema -->
           <div id="forge-socket-gem" class="forge-drop-socket ${activeGem ? 'filled' : ''}" style="${activeGem ? `border-color:${activeGem.gemColor || '#fbbf24'}` : ''}" title="Arrastra aquí una gema desde Mochila">
             ${activeGem ? `<button type="button" class="forge-socket-clear" id="btn-clear-forge-gem" title="Quitar">✕</button>` : ''}
-            ${activeGem ? pixelIcon(activeGem.id, 28) : '<span style="font-size:1.1rem;color:#64748b">💎</span>'}
+            ${activeGem ? pixelIcon(activeGem.id, 28) : `<span class="empty-socket-ico">${pixelIcon('gema_zafiro', 26)}</span>`}
             ${activeGem ? `<span class="slot-plus-tag" style="color:${ownedActiveGem > 0 ? '#4ADE80' : '#F87171'}">x${ownedActiveGem}</span>` : ''}
             <span class="forge-socket-caption">${activeGem ? activeGem.name.split(' ')[0] : 'Gema'}</span>
           </div>
@@ -1896,7 +1858,7 @@ export function renderUpgradesModal(engine, tabOrPieceKey, onToast, onSave) {
 
           <!-- Casilla 3: Equipo o Arma Recién Forjado -->
           <div id="forge-socket-result" class="forge-drop-socket result-socket ${showResultSlot ? `filled ${getQualityCssClass(resDisplayStats?.quality || 0)}` : ''} ${forgeState.justForged ? 'just-forged' : ''}" title="Equipo recién forjado">
-            ${showResultSlot ? pixelIcon(targetIconKey, 30) : '<span style="font-size:1.05rem;color:#475569">✨</span>'}
+            ${showResultSlot ? pixelIcon(targetIconKey, 30) : `<span class="empty-socket-ico">${pixelIcon('pechera', 26)}</span>`}
             ${showResultSlot && resDisplayStats?.plus > 0 ? `<span class="slot-plus-tag" style="color:#4ADE80">+${resDisplayStats.plus}</span>` : ''}
             <span class="forge-socket-caption" style="color:${forgeState.justForged ? '#4ADE80' : showResultSlot ? resQualObj.color : '#64748b'}">
               ${forgeState.justForged ? '¡Forjado!' : showResultSlot ? 'Resultado' : 'Forjado'}
@@ -2159,7 +2121,6 @@ export function renderShopModal(engine, shopTab, onToast, onSave, onOpenPets) {
     }
 
     for (const mnt of Object.values(MOUNTS)) {
-      if (mnt.price <= 0) continue;
       const ownedM = (p.ownedMounts || ['corcel_guerra']).includes(mnt.id);
       const activeM = p.activeMount === mnt.id;
       const card = document.createElement('div');

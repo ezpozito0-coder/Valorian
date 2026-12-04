@@ -26,7 +26,6 @@ export const DEFENSE_SLOTS = [
 ];
 
 export const OFFENSE_SLOTS = [
-  { id: 'arma', label: 'Arma', icon: '⚔️' },
   { id: 'alas', label: 'Alas', icon: '🪽' },
   { id: 'collar', label: 'Collar', icon: '📿' },
   { id: 'anillo1', label: 'Anillo 1', icon: '💍' },
@@ -34,9 +33,16 @@ export const OFFENSE_SLOTS = [
   { id: 'mascota', label: 'Mascota', icon: '🐾' }
 ];
 
-// Las 11 ranuras de equipo vestible que admiten mejora individual en la Forja Rúnica
+// Ranuras centrales inferiores debajo del personaje (Arma y Escudo separados)
+export const CENTER_WEAPON_SLOTS = [
+  { id: 'arma', label: 'Arma', icon: '⚔️' },
+  { id: 'escudo', label: 'Escudo', icon: '🛡️' }
+];
+
+// Las 12 ranuras de equipo vestible que admiten mejora individual en la Forja Rúnica
 export const WEARABLE_SLOTS = [
   ...DEFENSE_SLOTS,
+  ...CENTER_WEAPON_SLOTS,
   ...OFFENSE_SLOTS.filter((s) => s.id !== 'mascota')
 ];
 
@@ -426,6 +432,16 @@ export const ITEMS = {
     quality: 1, atk: 4, mp: 34, crit: 3, price: 95,
     desc: 'Anillo arcano que amplía reserva de PM y precisión crítica. Equipable en Anillo 1 o 2.'
   },
+  escudo_acero: {
+    id: 'escudo_acero', name: 'Escudo de Acero Real', icon: '🛡️', type: 'equipment', slot: 'escudo',
+    quality: 1, def: 10, hp: 45, price: 110,
+    desc: 'Escudo templado de la guardia real que refuerza defensa y vitalidad.'
+  },
+  escudo_centinela: {
+    id: 'escudo_centinela', name: 'Baluarte del Centinela', icon: '🛡️', type: 'equipment', slot: 'escudo',
+    quality: 2, def: 18, hp: 85, atk: 3, price: 220,
+    desc: 'Escudo rúnico grabado con runas de contención. +18 DEF, +85 PV y +3 ATQ.'
+  },
 
   disfraz_alba: {
     id: 'disfraz_alba', name: 'Tabardo Disfraz del Alba', icon: '🛡️', type: 'equipment', slot: 'pechera',
@@ -598,6 +614,9 @@ export function computeSlotBonuses(slotId, itemId, rawUpg = null) {
 
   if (slotId === 'arma') {
     atk += tierIdx * 8 + upg.plus * 3.5;
+  } else if (slotId === 'escudo') {
+    def += tierIdx * 3.5 + upg.plus * 1.8;
+    hp += tierIdx * 14 + upg.plus * 7;
   } else if (slotId === 'pechera') {
     def += tierIdx * 5 + upg.plus * 2.5;
     hp += tierIdx * 24 + upg.plus * 12;
@@ -645,6 +664,44 @@ export function computeSlotBonuses(slotId, itemId, rawUpg = null) {
     tier: upg.tier,
     enchant: upg.enchant
   };
+}
+
+export const GEAR_AURA_TIERS = [
+  { id: 'none', name: 'Sin Aura', minScore: 0, color: '#64748B', glow: '#64748B', level: 0 },
+  { id: 'mejorada', name: 'Aura Mejorada', minScore: 100, color: '#22C55E', glow: '#4ADE80', level: 1 },
+  { id: 'clasica', name: 'Aura Clásica', minScore: 250, color: '#EAB308', glow: '#FDE047', level: 2 },
+  { id: 'epica', name: 'Aura Épica', minScore: 450, color: '#F97316', glow: '#FB923C', level: 3 },
+  { id: 'legendaria', name: 'Aura Legendaria', minScore: 700, color: '#38BDF8', glow: '#A855F7', level: 4 },
+  { id: 'mitica', name: 'Aura Mítica', minScore: 1000, color: '#FDE047', glow: '#C084FC', level: 5 }
+];
+
+const QUALITY_SCORE_PTS = [10, 25, 45, 75, 120];
+
+export function computeGearAuraScore(player) {
+  if (!player) return { score: 0, tier: GEAR_AURA_TIERS[0], nextTier: GEAR_AURA_TIERS[1] };
+  let total = 0;
+  for (const slot of WEARABLE_SLOTS) {
+    const itemId = player.gearSlots?.[slot.id] ?? (slot.id === 'arma' || slot.id === 'pechera' ? 'base' : null);
+    if (!itemId) continue;
+    const it = itemId !== 'base' ? ITEMS[itemId] : null;
+    const upg = normalizeGearPiece(player.gearUpgrades?.[slot.id], it?.quality || 0);
+    const tierIdx = Math.max(0, EQUIP_TIERS.indexOf(upg.tier));
+    const qualPts = QUALITY_SCORE_PTS[upg.quality] || 10;
+    const plusPts = upg.plus * 10;
+    const tierPts = tierIdx * 4;
+    const enchPts = upg.enchant ? 15 : 0;
+    const weight = slot.id === 'arma' ? 1.25 : 1;
+    total += Math.round((qualPts + plusPts + tierPts + enchPts) * weight);
+  }
+  let tier = GEAR_AURA_TIERS[0];
+  let nextTier = GEAR_AURA_TIERS[1];
+  for (let i = 0; i < GEAR_AURA_TIERS.length; i++) {
+    if (total >= GEAR_AURA_TIERS[i].minScore) {
+      tier = GEAR_AURA_TIERS[i];
+      nextTier = GEAR_AURA_TIERS[i + 1] || null;
+    }
+  }
+  return { score: total, tier, nextTier };
 }
 
 export function getRaceLabel(raceId, gender = 'male') {

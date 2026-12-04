@@ -3,7 +3,7 @@
  * Sombras suaves, animaciones de agua/fuego/gemas, 13 tipos de enemigos/jefes, NPCs y decoraciones.
  */
 
-import { QUALITIES, TITLES, ITEMS, MOUNTS } from './data.js';
+import { QUALITIES, TITLES, ITEMS, MOUNTS, computeGearAuraScore } from './data.js';
 import { drawDetailedHeroSprite, drawPetSprite, computeAttackPhase } from './preview.js';
 import {
   getAsset,
@@ -145,28 +145,17 @@ export function drawHero(ctx, p, time) {
     }
   }
 
-  // Brillo visual de equipo a partir de +9 (intensificado al llegar a +12 con fx_aura_legendaria)
-  const maxPlus = Math.max(p.equipment?.weapon?.plus || 0, p.equipment?.armor?.plus || 0);
-  if (maxPlus >= 9) {
-    const isMax12 = maxPlus >= 12;
+  // Aura visual unificada por puntaje de equipo y mejora (Calidad Normal..Legendario + Grado +1..+12)
+  const gearAuraInfo = computeGearAuraScore(p);
+  if (gearAuraInfo.tier.level >= 4) {
+    const isMythic = gearAuraInfo.tier.level >= 5;
     const auraSheet = getAsset('fx_aura_legendaria');
     if (auraSheet) {
-      const frameIndex = Math.floor(time * (isMax12 ? 10 : 7)) % 4;
-      drawFootAnchoredSprite(ctx, auraSheet, x, y + 18, isMax12 ? 64 : 52, {
+      const frameIndex = Math.floor(time * (isMythic ? 10 : 7)) % 4;
+      drawFootAnchoredSprite(ctx, auraSheet, x, y + 18, isMythic ? 64 : 52, {
         frameIndex,
-        alpha: isMax12 ? 0.92 : 0.65
+        alpha: isMythic ? 0.85 : 0.6
       });
-    } else {
-      const qualColor = (QUALITIES[p.equipment?.weapon?.quality || 0] || QUALITIES[0]).color;
-      const pulse = 0.5 + Math.sin(time * (isMax12 ? 9 : 5)) * 0.3;
-      ctx.save();
-      ctx.strokeStyle = isMax12 ? '#FDE047' : qualColor;
-      ctx.globalAlpha = isMax12 ? 0.85 : 0.45 + pulse * 0.25;
-      ctx.lineWidth = isMax12 ? 3.5 : 2;
-      ctx.beginPath();
-      ctx.arc(p.x, p.y - 2, (isMax12 ? 26 : 21) + Math.sin(time * 7) * 2, 0, Math.PI * 2);
-      ctx.stroke();
-      ctx.restore();
     }
   }
 
@@ -205,7 +194,15 @@ export function drawHero(ctx, p, time) {
   // Si está en Montura, dibujar la montura activa 16-bit en 4 cuadros (con aura y tinte temático) y sentar al jinete
   const mountDef = p.mounted ? (MOUNTS[p.activeMount] || MOUNTS.corcel_guerra) : null;
   const mountSheet = mountDef ? (getAsset(mountDef.assetKey) || getAsset('montura_caballo')) : null;
-  const riderYOffset = p.mounted ? -14 : -2;
+  const isFlyingMount = Boolean(mountDef && mountDef.assetKey === 'mascota_dragon');
+  const mountStrideBob = p.mounted
+    ? (isFlyingMount
+        ? Math.sin(time * 4.6) * 3.8 - 4.0
+        : p.moving
+        ? -Math.abs(Math.sin(time * 14)) * 3.2
+        : Math.sin(time * 3.6) * 1.1)
+    : 0;
+  const riderYOffset = p.mounted ? -15 + mountStrideBob : -2;
   if (mountSheet && mountDef) {
     const mFrame = p.moving ? Math.floor(time * 11) % 4 : Math.floor(time * 3) % 4;
     const faceLeft = (p.dirX || 0) < -0.05 || dir === 3;
@@ -219,8 +216,8 @@ export function drawHero(ctx, p, time) {
     if (mountDef.tintFilter && mountDef.tintFilter !== 'none') {
       ctx.filter = mountDef.tintFilter;
     }
-    const mountDrawSz = mountDef.assetKey === 'mascota_dragon' ? 72 : 64;
-    drawFootAnchoredSprite(ctx, mountSheet, x, y + 18, mountDrawSz, {
+    const mountDrawSz = isFlyingMount ? 72 : 64;
+    drawFootAnchoredSprite(ctx, mountSheet, x, y + 18 + mountStrideBob, mountDrawSz, {
       frameIndex: mFrame,
       flipX: faceLeft
     });
@@ -243,8 +240,10 @@ export function drawHero(ctx, p, time) {
       race: p.race,
       heroClass: p.heroClass,
       wings: p.gearSlots?.alas || null,
+      mounted: Boolean(p.mounted),
       gearSlots: p.gearSlots,
       equipment: p.equipment,
+      gearAura: gearAuraInfo.tier,
       dir,
       moving: Boolean(p.moving),
       moveSpeedRatio: p.moveSpeedRatio || 1,

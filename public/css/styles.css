@@ -4273,6 +4273,40 @@ body.in-game .app-main {
   height: 172px !important;
 }
 
+.center-weapons-row {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 10px;
+  margin-top: 6px;
+}
+
+.gear-aura-pill {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 6px;
+  margin-top: 6px;
+  padding: 3px 9px;
+  border-radius: 999px;
+  background: rgba(15, 23, 42, 0.78);
+  border: 1px solid rgba(148, 163, 184, 0.35);
+  font-size: 0.66rem;
+  white-space: nowrap;
+}
+
+.gear-aura-dot {
+  width: 7px;
+  height: 7px;
+  border-radius: 50%;
+  flex-shrink: 0;
+}
+
+.gear-slot-btn.mount-dock-slot {
+  border-color: rgba(251, 191, 36, 0.72) !important;
+  box-shadow: 0 0 10px rgba(251, 191, 36, 0.18);
+}
+
 .mount-center-slot-wrap {
   display: flex;
   flex-direction: column;
@@ -4349,6 +4383,39 @@ body.in-game .app-main {
   border-radius: 999px;
   padding: 1px 7px;
   pointer-events: none;
+}
+
+.empty-socket-ico {
+  filter: grayscale(1) brightness(0.68) contrast(0.95);
+  opacity: 0.42;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+}
+
+.modal-mounts-compact {
+  width: 332px !important;
+  max-width: calc(100vw - 24px) !important;
+  height: auto !important;
+  min-height: 0 !important;
+  max-height: calc(100vh - 110px) !important;
+  padding: 10px 12px !important;
+}
+
+.mounts-compact-body {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+}
+
+.mount-compact-stage {
+  width: 100%;
+  height: 150px;
+  border-radius: 8px;
+  background: radial-gradient(circle at 50% 65%, rgba(251, 191, 36, 0.16), rgba(6, 10, 18, 0.55) 74%);
+  border: 1px solid rgba(214, 172, 84, 0.45);
+  image-rendering: pixelated;
+  display: block;
 }
 
 .modal-quests-compact {

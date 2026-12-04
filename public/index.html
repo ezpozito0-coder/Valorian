@@ -21,7 +21,7 @@
   <link rel="preconnect" href="https://fonts.googleapis.com" />
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
   <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=Pixelify+Sans:wght@600;700&display=swap" rel="stylesheet" />
-  <link rel="stylesheet" href="./css/styles.css?v=68" />
+  <link rel="stylesheet" href="./css/styles.css?v=69" />
 </head>
 <body>
   <!-- Barra superior metálica para pantallas fuera del mapa -->
@@ -244,9 +244,6 @@
             <button type="button" id="btn-hud-bosses" class="hud-sq-btn metallic-frame" title="Jefes de Valoria (J)" aria-label="Jefes de Valoria">
               <span id="ico-hud-bosses" class="pixel-ico-wrap"></span>
             </button>
-            <button type="button" id="btn-hud-pause" class="hud-sq-btn pause metallic-frame" title="Pausa (Esc)" aria-label="Pausa">
-              <span id="ico-hud-pause" class="pixel-ico-wrap"></span>
-            </button>
           </div>
           <div class="minimap-round-shell" id="minimap-card">
             <span class="minimap-compass" title="Norte">N</span>
@@ -256,7 +253,7 @@
         </div>
       </div>
 
-      <!-- Barra de accesos rápidos vertical derecha (mismo tamaño que barra de habilidades + Misiones !) -->
+      <!-- Barra de accesos rápidos vertical derecha (mismo tamaño que barra de habilidades + Misiones ! + Engranaje Pausa) -->
       <div class="hud-side-dock vertical-dock" aria-label="Accesos rápidos">
         <button type="button" id="btn-hud-potion" class="hud-sq-btn metallic-frame" title="Poción de Vida (Q)">
           <span class="dock-ico pixel-ico-wrap" id="ico-hud-potion"></span>
@@ -270,7 +267,7 @@
           <span class="dock-ico pixel-ico-wrap" id="ico-hud-shop"></span>
           <span class="dock-key-hint">T</span>
         </button>
-        <button type="button" id="btn-hud-mounts" class="hud-sq-btn metallic-frame" title="Monturas de Valoria (V)">
+        <button type="button" id="btn-hud-mounts" class="hud-sq-btn metallic-frame" title="Montura Equipada (V)">
           <span class="dock-ico pixel-ico-wrap" id="ico-hud-mounts"></span>
           <span class="dock-key-hint">V</span>
         </button>
@@ -281,6 +278,9 @@
         <button type="button" id="btn-hud-quests" class="hud-sq-btn metallic-frame" title="Misiones de Valoria (L)">
           <span class="dock-ico pixel-ico-wrap quest-bang-ico">!</span>
           <span class="dock-key-hint">L</span>
+        </button>
+        <button type="button" id="btn-hud-pause" class="hud-sq-btn pause metallic-frame" title="Opciones y Pausa (Esc)" aria-label="Opciones y Pausa">
+          <span id="ico-hud-pause" class="pixel-ico-wrap"></span>
         </button>
       </div>
 
@@ -385,18 +385,16 @@
     </div>
   </div>
 
-  <!-- MODAL: MONTURAS DE VALORIA (DEDICADO) -->
-  <div id="modal-mounts" class="modal hidden" role="dialog" aria-modal="true">
-    <div class="modal-card modal-xl metallic-frame">
-      <div class="modal-head">
-        <h3 class="pixel-heading">Monturas de Valoria</h3>
-        <div class="modal-head-right">
-          <span id="mounts-gold" class="hud-stat gold">0 Oro</span>
-          <button type="button" id="btn-mounts-goto-pets" class="btn btn-secondary btn-xs">Ver Mascotas</button>
-          <button type="button" class="icon-btn modal-close" data-close="modal-mounts" aria-label="Cerrar">✕</button>
+  <!-- VENTANA FLOTANTE (V): MONTURA EQUIPADA COMPACTA -->
+  <div id="modal-mounts" class="modal floating-side-modal floating-panel-center hidden" role="dialog" aria-modal="false">
+    <div class="modal-card modal-mounts-compact metallic-frame">
+      <div class="modal-head char-head-tabs-only">
+        <div class="tabs-row compact-tabs">
+          <span class="tab-btn active" style="cursor:default">Montura</span>
         </div>
+        <button type="button" class="modal-close subtle-close" data-close="modal-mounts" aria-label="Cerrar" title="Cerrar (V)">✕</button>
       </div>
-      <div id="mounts-grid" class="mounts-stable-wrap"></div>
+      <div id="mounts-grid" class="mounts-compact-body"></div>
     </div>
   </div>
 
@@ -662,7 +660,7 @@
   <script>
     // Purga automática de cachés antiguas sin provocar doble recarga tras iniciar el juego
     (function () {
-      var CURRENT_VER = 'cronicas-fractura-v68';
+      var CURRENT_VER = 'cronicas-fractura-v69';
       try {
         var storedVer = localStorage.getItem('valoria_app_ver');
         if (storedVer !== CURRENT_VER) {
@@ -678,7 +676,7 @@
       } catch (e) {}
     })();
   </script>
-  <script type="module" src="./js/app.js?v=68"></script>
-  <script src="./js/wow-actionbar.js?v=68"></script>
+  <script type="module" src="./js/app.js?v=69"></script>
+  <script src="./js/wow-actionbar.js?v=69"></script>
 </body>
 </html>

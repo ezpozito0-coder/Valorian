@@ -478,71 +478,104 @@ function drawDetailedFemaleSprite(ctx, cx, cy, scale, { faction, race, heroClass
  */
 function drawAnchoredHeroWings(ctx, wingAnchorX, wingAnchorY, scale, wingsType, time, isSide = false, facingLeft = false) {
   if (!wingsType) return;
-  const flap = Math.sin(time * 5) * 1.8 * scale;
+  const beat = Math.sin(time * 5.2);
+  const beatTrail = Math.sin(time * 5.2 - 0.65);
   const isVoid = wingsType === 'alas_vacio';
-  const outer = isVoid ? '#4C1D95' : '#94A3B8';
-  const mid = isVoid ? '#9333EA' : '#E2E8F0';
+  const darkEdge = '#0D0A14';
+  const outer = isVoid ? '#4C1D95' : '#64748B';
+  const mid = isVoid ? '#9333EA' : '#CBD5E1';
   const inner = isVoid ? '#C084FC' : '#F8FAFC';
   const glow = isVoid ? '#F0ABFC' : '#FEF08A';
 
   ctx.save();
-  if (isVoid) {
-    ctx.fillStyle = 'rgba(147, 51, 234, 0.16)';
-    ctx.beginPath();
-    ctx.ellipse(wingAnchorX, wingAnchorY + 2 * scale, 18 * scale, 13 * scale, 0, 0, Math.PI * 2);
-    ctx.fill();
-  }
+  // Halo energético suave detrás de las alas
+  const auraGrad = ctx.createRadialGradient(wingAnchorX, wingAnchorY, 2 * scale, wingAnchorX, wingAnchorY, 22 * scale);
+  auraGrad.addColorStop(0, isVoid ? 'rgba(168, 85, 247, 0.24)' : 'rgba(253, 224, 71, 0.16)');
+  auraGrad.addColorStop(1, 'rgba(0, 0, 0, 0)');
+  ctx.fillStyle = auraGrad;
+  ctx.beginPath();
+  ctx.arc(wingAnchorX, wingAnchorY, 22 * scale, 0, Math.PI * 2);
+  ctx.fill();
 
-  const drawWing = (side, scaleMult = 1) => {
-    const lift = flap * 0.55;
-    const feathers = [
-      { len: 18 * scaleMult, ang: -0.98, w: 3.8 },
-      { len: 21 * scaleMult, ang: -0.66, w: 4.2 },
-      { len: 20 * scaleMult, ang: -0.34, w: 4.2 },
-      { len: 16 * scaleMult, ang: -0.04, w: 3.8 },
-      { len: 12 * scaleMult, ang: 0.28, w: 3.2 }
+  const drawCurvedWing = (side, scaleMult = 1) => {
+    const s = scale * scaleMult;
+    const ox = wingAnchorX + side * 2.6 * s;
+    const oy = wingAnchorY - 1.0 * s;
+
+    // Coordenadas articuladas del ala (hombro -> codo superior -> punta exterior -> borde inferior)
+    const span = (22 + beat * 1.4) * s;
+    const elbowX = ox + side * span * 0.48;
+    const elbowY = oy - (9.5 + beat * 3.4) * s;
+    const tipX = ox + side * span;
+    const tipY = oy - (6.5 + beatTrail * 4.8) * s;
+
+    // 1. Plumas secundarias / membrana curva inferior (3 capas onduladas)
+    const layers = [
+      { spread: 1.0, len: 1.0, col: outer, yDrop: 9.5 },
+      { spread: 0.84, len: 0.86, col: mid, yDrop: 7.2 },
+      { spread: 0.64, len: 0.68, col: inner, yDrop: 4.8 }
     ];
-    const ox = wingAnchorX + side * 3.2 * scale * scaleMult;
-    const oy = wingAnchorY;
-    for (let i = feathers.length - 1; i >= 0; i--) {
-      const f = feathers[i];
-      const a = f.ang + (-lift / (18 * scale)) * (1 - i * 0.12);
-      const dx = Math.cos(a) * f.len * scale * side;
-      const dy = Math.sin(a) * f.len * scale;
-      const nx = -Math.sin(a) * f.w * scale * 0.45 * side * -1;
-      const ny = Math.cos(a) * f.w * scale * 0.45;
-      const path = () => {
+
+    for (let li = 0; li < layers.length; li++) {
+      const ly = layers[li];
+      const lx = ox + side * span * ly.len;
+      const lyTip = tipY + (1 - ly.len) * 3.5 * s;
+      const baseDropY = oy + (ly.yDrop + beatTrail * 1.8) * s;
+
+      // 4 plumas escalonadas a lo largo del arco del ala
+      for (let f = 0; f < 4; f++) {
+        const ft = f / 3;
+        const fx = ox + (lx - ox) * (0.38 + ft * 0.62);
+        const fy = oy + (lyTip - oy) * (0.35 + ft * 0.65) + (1 - ft) * (ly.yDrop - 2) * s + beatTrail * (1.2 + ft * 1.6) * s;
+        const pRootX = ox + (elbowX - ox) * (0.3 + ft * 0.55);
+        const pRootY = oy + (elbowY - oy) * (0.3 + ft * 0.55);
+
         ctx.beginPath();
-        ctx.moveTo(ox + nx, oy + ny);
-        ctx.lineTo(ox + dx + nx * 0.45, oy + dy + ny * 0.45);
-        ctx.lineTo(ox + dx * 1.04, oy + dy * 1.04);
-        ctx.lineTo(ox + dx - nx * 0.45, oy + dy - ny * 0.45);
-        ctx.lineTo(ox - nx, oy - ny);
+        ctx.moveTo(pRootX, pRootY);
+        ctx.quadraticCurveTo(
+          (pRootX + fx) * 0.5 + side * 1.6 * s,
+          (pRootY + fy) * 0.5 - 2.4 * s,
+          fx,
+          fy
+        );
+        ctx.quadraticCurveTo(
+          (pRootX + fx) * 0.5,
+          baseDropY - ft * 2.5 * s,
+          ox + side * 1.5 * s,
+          oy + 2.5 * s
+        );
         ctx.closePath();
-      };
-      ctx.fillStyle = '#0D0A14';
-      path();
-      ctx.fill();
-      ctx.save();
-      ctx.translate(ox, oy);
-      ctx.scale(0.84, 0.84);
-      ctx.translate(-ox, -oy);
-      ctx.fillStyle = i === 0 ? inner : i % 2 === 0 ? outer : mid;
-      path();
-      ctx.fill();
-      ctx.restore();
+
+        if (li === 0) {
+          ctx.lineWidth = Math.max(1.2, 1.3 * scale);
+          ctx.strokeStyle = darkEdge;
+          ctx.stroke();
+        }
+        ctx.fillStyle = ly.col;
+        ctx.fill();
+      }
     }
+
+    // 2. Borde superior arqueado luminoso del ala
+    ctx.beginPath();
+    ctx.moveTo(ox, oy);
+    ctx.quadraticCurveTo(elbowX, elbowY - 1.5 * s, tipX, tipY);
+    ctx.lineWidth = Math.max(1.6, 1.8 * scale);
+    ctx.strokeStyle = glow;
+    ctx.stroke();
+
+    // 3. Partícula de brillo en la punta del ala que oscila con el aleteo
     ctx.fillStyle = glow;
-    ctx.fillRect(Math.round(ox - side * 1.5 * scale - 1), Math.round(oy - 1.5 * scale), Math.max(2, Math.round(2.4 * scale)), Math.max(2, Math.round(2.4 * scale)));
+    const dotSz = Math.max(1.8, 1.8 * scale);
+    ctx.fillRect(Math.round(tipX - dotSz * 0.5), Math.round(tipY - dotSz * 0.5), dotSz, dotSz);
   };
 
   if (isSide) {
-    // En vista lateral las alas se proyectan hacia la espalda del personaje
     const backSide = facingLeft ? 1 : -1;
-    drawWing(backSide, 0.92);
+    drawCurvedWing(backSide, 0.92);
   } else {
-    drawWing(-1, 1);
-    drawWing(1, 1);
+    drawCurvedWing(-1, 1);
+    drawCurvedWing(1, 1);
   }
   ctx.restore();
 }
@@ -951,6 +984,83 @@ function drawHeroEquipmentLayers(ctx, anchorX, anchorY, s, state, { rowIndex, co
 }
 
 /* =========================================================
+   AURA DE PUNTAJE DE EQUIPO Y MEJORA
+   ========================================================= */
+export function drawGearScoreAura(ctx, cx, footY, s, auraTier, time) {
+  if (!auraTier || !auraTier.level || auraTier.level <= 0) return;
+  const lvl = auraTier.level;
+  const primary = auraTier.color || '#22C55E';
+  const glow = auraTier.glow || primary;
+  const pulse = 0.5 + 0.5 * Math.sin(time * (3.2 + lvl * 0.6));
+  const rx = (13.5 + lvl * 1.4) * s;
+  const ry = (5.2 + lvl * 0.55) * s;
+  const bodyCy = footY - 16 * s;
+
+  ctx.save();
+  // Halo radial suave alrededor del cuerpo
+  const rad = (18 + lvl * 2.5) * s;
+  const rg = ctx.createRadialGradient(cx, bodyCy, 2 * s, cx, bodyCy, rad);
+  rg.addColorStop(0, `${glow}${lvl >= 4 ? '40' : '28'}`);
+  rg.addColorStop(0.55, `${primary}${lvl >= 3 ? '22' : '14'}`);
+  rg.addColorStop(1, 'rgba(0,0,0,0)');
+  ctx.fillStyle = rg;
+  ctx.beginPath();
+  ctx.arc(cx, bodyCy, rad, 0, Math.PI * 2);
+  ctx.fill();
+
+  // Anillo base en los pies
+  ctx.strokeStyle = primary;
+  ctx.globalAlpha = 0.42 + pulse * 0.34;
+  ctx.lineWidth = Math.max(1.4, (0.9 + lvl * 0.25) * s * 0.45);
+  ctx.beginPath();
+  ctx.ellipse(cx, footY - 1 * s, rx, ry, 0, 0, Math.PI * 2);
+  ctx.stroke();
+
+  // Segundo anillo brillante para Épica+ (lvl >= 3)
+  if (lvl >= 3) {
+    ctx.strokeStyle = glow;
+    ctx.globalAlpha = 0.34 + (1 - pulse) * 0.32;
+    ctx.lineWidth = Math.max(1.2, 0.7 * s * 0.45);
+    ctx.beginPath();
+    ctx.ellipse(cx, footY - 1 * s, rx * 1.18, ry * 1.18, 0, 0, Math.PI * 2);
+    ctx.stroke();
+  }
+
+  // Sigilo rúnico rotatorio para Legendaria / Mítica (lvl >= 4)
+  if (lvl >= 4) {
+    const pts = lvl >= 5 ? 6 : 4;
+    const rot = time * (lvl >= 5 ? 1.1 : 0.75);
+    ctx.strokeStyle = glow;
+    ctx.globalAlpha = 0.45 + pulse * 0.25;
+    ctx.lineWidth = Math.max(1.2, 0.4 * s);
+    for (let i = 0; i < pts; i++) {
+      const a = rot + (i * Math.PI * 2) / pts;
+      const px = cx + Math.cos(a) * rx * 1.08;
+      const py = footY - 1 * s + Math.sin(a) * ry * 1.08;
+      ctx.fillStyle = i % 2 === 0 ? primary : glow;
+      ctx.beginPath();
+      ctx.arc(px, py, Math.max(1.5, 0.75 * s), 0, Math.PI * 2);
+      ctx.fill();
+    }
+  }
+
+  // Partículas ascendentes alrededor del personaje
+  const count = 3 + lvl * 2;
+  for (let i = 0; i < count; i++) {
+    const phase = ((time * (0.55 + lvl * 0.08) + i / count) % 1);
+    const angle = (i * 2.39996) + time * 0.6;
+    const spreadX = Math.cos(angle) * (8.5 + lvl * 1.1) * s;
+    const py = footY - phase * (28 + lvl * 3) * s;
+    const alpha = Math.sin(phase * Math.PI) * (0.55 + lvl * 0.08);
+    const sz = Math.max(1.5, (0.65 + (i % 2) * 0.35) * s);
+    ctx.globalAlpha = Math.max(0, Math.min(1, alpha));
+    ctx.fillStyle = i % 2 === 0 ? glow : primary;
+    ctx.fillRect(Math.round(cx + spreadX - sz * 0.5), Math.round(py - sz * 0.5), Math.round(sz), Math.round(sz));
+  }
+  ctx.restore();
+}
+
+/* =========================================================
    DIBUJO DETALLADO DEL HÉROE (MASCULINO O FEMENINO)
    ========================================================= */
 export function drawDetailedHeroSprite(ctx, cx, cy, scale, state, time) {
@@ -977,13 +1087,16 @@ export function drawDetailedHeroSprite(ctx, cx, cy, scale, state, time) {
     let rowIndex = 0;
     let frameIndex = 0;
 
+    const isFlyingWithWings = Boolean(state.wings) && !state.mounted;
+    const wingHoverY = isFlyingWithWings ? (-9.5 + Math.sin(time * 4.6) * 3.6) * s : 0;
+
     if (metrics.isGrid3x5) {
       // Filas: 0 = frente, 1 = perfil (con flipX si es izquierda), 2 = espalda
       rowIndex = dir === 2 ? 2 : (dir === 1 || dir === 3) ? 1 : 0;
-      // Columnas: 0 = idle, 1/2 = walk_1/walk_2, 3 = jump, 4 = attack
+      // Columnas: 0 = idle, 1/2 = walk_1/walk_2, 3 = jump/planeo, 4 = attack
       if (attackTimer > 0.08) {
         frameIndex = 4;
-      } else if (jumpTimer > 0) {
+      } else if (jumpTimer > 0 || (isFlyingWithWings && isMoving)) {
         frameIndex = 3;
       } else if (isMoving) {
         const walkRate = 7.5 + speedRatio * 3.5;
@@ -1002,14 +1115,14 @@ export function drawDetailedHeroSprite(ctx, cx, cy, scale, state, time) {
 
     // Movimiento al caminar anclado en footY SIN rotación ni bamboleo lateral ("tronquito"):
     const stepSin = Math.sin(time * (12 + speedRatio * 3));
-    const stepBounce = isMoving && jumpTimer <= 0 ? Math.abs(stepSin) : 0;
-    const stepBounceY = isMoving && jumpTimer <= 0
+    const stepBounce = isMoving && jumpTimer <= 0 && !isFlyingWithWings && !state.mounted ? Math.abs(stepSin) : 0;
+    const stepBounceY = isMoving && jumpTimer <= 0 && !isFlyingWithWings && !state.mounted
       ? -stepBounce * (metrics.isGrid3x5 || metrics.isFourFrameSheet ? 1.5 : 2.8) * s
       : 0;
     const idleBreathY = !isMoving && jumpTimer <= 0 ? Math.sin(time * 3.8) * 0.014 : 0;
 
-    let scaleY = isMoving && jumpTimer <= 0 ? 0.97 + stepBounce * 0.06 : 1 + idleBreathY;
-    let scaleX = isMoving && jumpTimer <= 0 ? 1.02 - stepBounce * 0.04 : 1 - idleBreathY * 0.4;
+    let scaleY = isMoving && jumpTimer <= 0 && !isFlyingWithWings ? 0.97 + stepBounce * 0.06 : 1 + idleBreathY;
+    let scaleX = isMoving && jumpTimer <= 0 && !isFlyingWithWings ? 1.02 - stepBounce * 0.04 : 1 - idleBreathY * 0.4;
 
     // Animación de ataque en 3 fases (anticipación -> estocada/lunge -> retorno suave)
     const atkPhase = computeAttackPhase(attackTimer);
@@ -1023,47 +1136,53 @@ export function drawDetailedHeroSprite(ctx, cx, cy, scale, state, time) {
       scaleY *= atkPhase.scaleY;
     }
 
-    // Sombra ovalada siempre anclada en el suelo bajo los pies (footY), encogiéndose durante el salto
-    const jumpShadowScale = jumpHeight > 0 ? Math.max(0.55, 1 - jumpHeight / 55) : 1;
-    const shadowSheet = getAsset('fx_sombra_entidad');
-    if (shadowSheet) {
-      const m = getSpriteFrameMetrics(shadowSheet, Math.min(3, frameIndex));
-      const sRx = 12 * s * (1 - stepBounce * 0.08) * jumpShadowScale;
-      const sRy = 5 * s * jumpShadowScale;
-      ctx.save();
-      ctx.imageSmoothingEnabled = false;
-      ctx.globalAlpha = 0.76 * jumpShadowScale;
-      ctx.drawImage(
-        shadowSheet,
-        m.sx,
-        m.sy,
-        m.frameWidth,
-        m.frameHeight,
-        Math.round(cx + lungeX * 0.4 - sRx),
-        Math.round(footY + lungeY * 0.4 - sRy),
-        Math.round(sRx * 2),
-        Math.round(sRy * 2)
-      );
-      ctx.restore();
-    } else {
-      ctx.save();
-      ctx.fillStyle = `rgba(13, 10, 20, ${0.42 * jumpShadowScale})`;
-      ctx.beginPath();
-      ctx.ellipse(
-        cx + lungeX * 0.4,
-        footY + lungeY * 0.4,
-        11 * s * (1 - stepBounce * 0.08) * jumpShadowScale,
-        4.5 * s * jumpShadowScale,
-        0,
-        0,
-        Math.PI * 2
-      );
-      ctx.fill();
-      ctx.restore();
+    // Sombra ovalada siempre anclada en el suelo bajo los pies (footY), encogiéndose durante el salto o flotación con alas
+    const hoverShadowScale = isFlyingWithWings ? 0.78 : 1;
+    const jumpShadowScale = (jumpHeight > 0 ? Math.max(0.55, 1 - jumpHeight / 55) : 1) * hoverShadowScale;
+    if (!state.mounted) {
+      const shadowSheet = getAsset('fx_sombra_entidad');
+      if (shadowSheet) {
+        const m = getSpriteFrameMetrics(shadowSheet, Math.min(3, frameIndex));
+        const sRx = 12 * s * (1 - stepBounce * 0.08) * jumpShadowScale;
+        const sRy = 5 * s * jumpShadowScale;
+        ctx.save();
+        ctx.imageSmoothingEnabled = false;
+        ctx.globalAlpha = 0.76 * jumpShadowScale;
+        ctx.drawImage(
+          shadowSheet,
+          m.sx,
+          m.sy,
+          m.frameWidth,
+          m.frameHeight,
+          Math.round(cx + lungeX * 0.4 - sRx),
+          Math.round(footY + lungeY * 0.4 - sRy),
+          Math.round(sRx * 2),
+          Math.round(sRy * 2)
+        );
+        ctx.restore();
+      } else {
+        ctx.save();
+        ctx.fillStyle = `rgba(13, 10, 20, ${0.42 * jumpShadowScale})`;
+        ctx.beginPath();
+        ctx.ellipse(
+          cx + lungeX * 0.4,
+          footY + lungeY * 0.4,
+          11 * s * (1 - stepBounce * 0.08) * jumpShadowScale,
+          4.5 * s * jumpShadowScale,
+          0,
+          0,
+          Math.PI * 2
+        );
+        ctx.fill();
+        ctx.restore();
+      }
     }
 
     const spriteFootX = cx + lungeX;
-    const spriteFootY = footY + stepBounceY + lungeY - jumpHeight * s * 0.65;
+    const spriteFootY = footY + wingHoverY + stepBounceY + lungeY - jumpHeight * s * 0.65;
+    if (state.gearAura && state.gearAura.level > 0) {
+      drawGearScoreAura(ctx, spriteFootX, spriteFootY, s, state.gearAura, time);
+    }
     const cellAnchors = metrics.isGrid3x5 ? getGrid3x5CellAnchors(heroImg, rowIndex, frameIndex) : null;
     const estDrawH = 38 * s * scaleY;
     const estDrawW = 38 * s * metrics.aspect * scaleX;
@@ -1671,14 +1790,14 @@ export function getSkillIconSvg(heroClass, slot, size = 40) {
    ========================================================= */
 export function drawPetSprite(ctx, petId, cx, cy, scale, time, opts = {}) {
   const s = scale;
-  const isAerial = petId === 'fantasma_hoz' || petId === 'gato_volador';
+  const isAerial = petId === 'fantasma_hoz' || petId === 'gato_volador' || petId === 'dragon_negro';
   const isMoving = Boolean(opts.moving);
   const facingLeft = opts.dirX !== undefined && opts.dirX < 0;
   const attackTimer = opts.attackTimer || 0;
   const footY = cy + 8 * s;
   const stepBounce = isMoving ? Math.abs(Math.sin(time * 15)) : 0;
   const bob = isAerial
-    ? Math.sin(time * 5.8) * 1.9 * s - 2 * s
+    ? Math.sin(time * 4.8) * 2.5 * s - 4.2 * s
     : isMoving
     ? -stepBounce * 2.2 * s
     : 0;
