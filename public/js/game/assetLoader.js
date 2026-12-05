@@ -85,12 +85,12 @@ export const ASSET_MANIFEST = {
   enemigo_lobo_invernal: { path: './assets/enemigo_lobo_invernal.png', floodFill: false, grid3x5: true },
   enemigo_trasgo: { path: './assets/enemigo_trasgo.png', floodFill: false, grid3x5: true },
   enemigo_esqueleto: { path: './assets/enemigo_esqueleto.png', floodFill: false, grid3x5: true },
-  enemigo_caballero_vacio: { path: './assets/enemigo_caballero_vacio.png', floodFill: false },
+  enemigo_caballero_vacio: { path: './assets/enemigo_caballero_vacio.png', floodFill: false, grid3x5: true },
   enemigo_elemental: { path: './assets/enemigo_elemental.png', floodFill: false, grid3x5: true },
-  enemigo_golem_hielo: { path: './assets/enemigo_golem_hielo.png', floodFill: false },
-  enemigo_mago_sombrio: { path: './assets/enemigo_mago_sombrio.png', floodFill: false },
-  enemigo_nomada: { path: './assets/enemigo_nomada.png', floodFill: false },
-  enemigo_escorpion: { path: './assets/enemigo_escorpion.png', floodFill: false },
+  enemigo_golem_hielo: { path: './assets/enemigo_golem_hielo.png', floodFill: false, grid3x5: true },
+  enemigo_mago_sombrio: { path: './assets/enemigo_mago_sombrio.png', floodFill: false, grid3x5: true },
+  enemigo_nomada: { path: './assets/enemigo_nomada.png', floodFill: false, grid3x5: true },
+  enemigo_escorpion: { path: './assets/enemigo_escorpion.png', floodFill: false, grid3x5: true },
 
   // Entorno e Iconos (4)
   tile_cesped: { path: './assets/tile_cesped.png', floodFill: false },
