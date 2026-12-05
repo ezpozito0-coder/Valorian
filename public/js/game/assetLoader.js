@@ -15,8 +15,8 @@ export const ASSET_MANIFEST = {
   mapa_vacio: { path: './assets/maps/mapa_vacio.png', floodFill: false },
 
   // Jefes (4)
-  jefe_malakor: { path: './assets/jefe_malakor.png', floodFill: true },
-  jefe_ignis: { path: './assets/jefe_ignis.png', floodFill: true },
+  jefe_malakor: { path: './assets/jefe_malakor.png', floodFill: false, grid3x5: true },
+  jefe_ignis: { path: './assets/jefe_ignis.png', floodFill: false, grid3x5: true },
   jefe_boreas: { path: './assets/jefe_boreas.png', floodFill: true },
   jefe_vaelor: { path: './assets/jefe_vaelor.png', floodFill: true },
 
