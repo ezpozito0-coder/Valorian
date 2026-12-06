@@ -192,7 +192,10 @@ export function drawHero(ctx, p, time) {
         ? -Math.abs(Math.sin(time * 14)) * 3.2
         : Math.sin(time * 3.6) * 1.1)
     : 0;
-  const riderYOffset = p.mounted ? -15 + mountStrideBob : -2;
+  const faceLeft = (p.dirX || 0) < -0.05 || dir === 3;
+  const isSideMount = dir === 1 || dir === 3;
+  const riderXOffset = p.mounted && isSideMount ? (faceLeft ? 2 : -2) : 0;
+  const riderYOffset = p.mounted ? (isSideMount ? -17 : -18) + mountStrideBob : -2;
   if (mountSheet && mountDef) {
     const mMetrics = getSpriteFrameMetrics(mountSheet, 0, 0);
     const mdx = p.dirX ?? 0;
@@ -206,7 +209,6 @@ export function drawHero(ctx, p, time) {
     const mFrame = mMetrics.isGrid3x5
       ? (p.moving ? (Math.floor(time * 10) % 2 === 0 ? 1 : 2) : 0)
       : (p.moving ? Math.floor(time * 11) % 4 : Math.floor(time * 3) % 4);
-    const faceLeft = (p.dirX || 0) < -0.05 || dir === 3;
     drawShadow(ctx, x, y + 15, 28, 11);
     ctx.save();
     ctx.strokeStyle = (mountDef.auraColor || '#FDE047') + '66';
@@ -233,7 +235,7 @@ export function drawHero(ctx, p, time) {
 
   drawDetailedHeroSprite(
     ctx,
-    x,
+    x + riderXOffset,
     y + riderYOffset,
     1.42,
     {
@@ -1549,5 +1551,51 @@ export function drawProp(ctx, prop, time) {
   } else if (prop.kind === 'costillar_dragon') {
     drawShadow(ctx, x, y + 16, 48, 16);
     drawWorldUpgradeSprite(ctx, 'costillar_dragon', x - 68, y - 72, 136, 108);
+  }
+}
+
+export function drawWildlife(ctx, wl, time) {
+  const x = Math.round(wl.x);
+  const flap = Math.sin(time * 11 + wl.phase);
+  const y = Math.round(wl.y + (wl.kind === 'liebre' || wl.kind === 'lagarto' ? Math.abs(Math.sin(time * 6 + wl.phase)) * -3 : flap * 4));
+  const dir = (wl.vx || 0) >= 0 ? 1 : -1;
+
+  if (wl.kind === 'mariposa') {
+    const wing = flap > 0 ? 4 : 2;
+    px(ctx, x - wing, y - 2, wing, 3, '#FDE047');
+    px(ctx, x + 1, y - 2, wing, 3, '#38BDF8');
+    px(ctx, x, y - 2, 1, 4, '#0D0A14');
+  } else if (wl.kind === 'ave_alba' || wl.kind === 'ave_hielo' || wl.kind === 'cuervo') {
+    const col = wl.kind === 'cuervo' ? '#1E293B' : wl.kind === 'ave_hielo' ? '#E0F2FE' : '#F8FAFC';
+    const wy = flap > 0 ? -3 : 1;
+    px(ctx, x - 3, y, 6, 3, col);
+    px(ctx, x - 5, y + wy, 3, 2, col);
+    px(ctx, x + 2, y + wy, 3, 2, col);
+    px(ctx, x + dir * 3, y, 2, 2, '#F59E0B');
+  } else if (wl.kind === 'murcielago') {
+    const wy = flap > 0 ? -3 : 2;
+    px(ctx, x - 2, y - 1, 4, 3, '#3B0764');
+    px(ctx, x - 6, y + wy, 4, 2, '#581C87');
+    px(ctx, x + 2, y + wy, 4, 2, '#581C87');
+    px(ctx, x - 1, y, 1, 1, '#F43F5E');
+    px(ctx, x + 1, y, 1, 1, '#F43F5E');
+  } else if (wl.kind === 'liebre') {
+    drawShadow(ctx, x, Math.round(wl.y + 4), 5, 2);
+    px(ctx, x - 4, y - 2, 8, 5, '#F8FAFC');
+    px(ctx, x + dir * 2, y - 6, 2, 4, '#E2E8F0');
+    px(ctx, x - dir * 4, y - 1, 2, 2, '#FFFFFF');
+  } else if (wl.kind === 'lagarto') {
+    px(ctx, x - 5, y, 10, 3, '#D97706');
+    px(ctx, x - dir * 7, y + 1, 3, 2, '#B45309');
+    px(ctx, x + dir * 4, y - 1, 2, 2, '#FDE047');
+  } else {
+    // espora / wisp_vacio
+    ctx.save();
+    ctx.fillStyle = wl.kind === 'wisp_vacio' ? 'rgba(168, 85, 247, 0.55)' : 'rgba(56, 189, 248, 0.55)';
+    ctx.beginPath();
+    ctx.arc(x, y, 4 + flap * 1.2, 0, Math.PI * 2);
+    ctx.fill();
+    px(ctx, x - 1, y - 1, 2, 2, '#FFFFFF');
+    ctx.restore();
   }
 }

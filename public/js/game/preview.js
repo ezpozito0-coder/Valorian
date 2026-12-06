@@ -2546,7 +2546,10 @@ export function drawMountPreviewCanvas(canvas, mountDef, player, time) {
   ctx.restore();
 
   const sheet = getAsset(mountDef.assetKey) || getAsset('montura_caballo');
-  const mFrame = Math.floor(time * 7.5) % 4;
+  const mMetrics = sheet ? getSpriteFrameMetrics(sheet, 0, 0) : null;
+  const mFrame = mMetrics?.isGrid3x5
+    ? (Math.floor(time * 6) % 2 === 0 ? 1 : 2)
+    : Math.floor(time * 7.5) % 4;
   const bobY = Math.sin(time * 7.5 * Math.PI * 0.5) * 2.5;
 
   if (sheet) {
@@ -2554,26 +2557,31 @@ export function drawMountPreviewCanvas(canvas, mountDef, player, time) {
     if (mountDef.tintFilter && mountDef.tintFilter !== 'none') {
       ctx.filter = mountDef.tintFilter;
     }
-    const drawSz = mountDef.assetKey === 'mascota_dragon' ? 124 : 112;
-    drawFootAnchoredSprite(ctx, sheet, cx, cy + 12 + bobY, drawSz, { frameIndex: mFrame, flipX: false });
+    const drawSz = mountDef.assetKey === 'mascota_dragon' ? 120 : 108;
+    drawFootAnchoredSprite(ctx, sheet, cx, cy + 12 + bobY, drawSz, {
+      frameIndex: mFrame,
+      rowIndex: mMetrics?.isGrid3x5 ? 1 : 0,
+      flipX: false
+    });
     ctx.restore();
   }
 
   if (player) {
     drawDetailedHeroSprite(
       ctx,
-      cx,
-      cy - 22 + bobY,
-      2.15,
+      cx - 4,
+      cy - 28 + bobY,
+      2.05,
       {
         faction: player.faction || 'alba',
         gender: player.gender || 'male',
         race: player.race || 'Humano',
         heroClass: player.heroClass || 'guerrero',
         wings: player.gearSlots?.alas || null,
+        mounted: true,
         gearSlots: player.gearSlots,
         equipment: player.equipment,
-        dir: 0,
+        dir: 1,
         moving: true,
         moveSpeedRatio: 0.9,
         attackTimer: 0

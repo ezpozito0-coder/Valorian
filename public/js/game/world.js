@@ -53,6 +53,7 @@ export function buildMapInstance(mapId, { faction = 'alba', defeatedBosses = [],
     weather: mapId === 'bosque' ? 'butterflies' : mapId === 'desierto' || mapId === 'estepas_hierro' || mapId === 'fundicion_hierro' ? 'ash' : mapId === 'montanas' ? 'snow' : mapId === 'fortaleza' ? 'void_storm' : 'none',
     buildings: [],
     doors: [],
+    wildlife: [],
     npcs: [],
     campfires: [],
     trees: [],
@@ -1211,6 +1212,135 @@ export function buildMapInstance(mapId, { faction = 'alba', defeatedBosses = [],
   const owner = getAiState().territoryOwner?.[mapId] || defaultTerritoryOwner;
   base.territoryFaction = owner;
 
+  // Fase 11: Enriquecimiento ambiental de flora, rocas y fauna viva propia de cada continente/ciudad
+  if (!base.isInterior && !base.isBossChamber) {
+    let seed = 0;
+    for (let i = 0; i < mapId.length; i++) seed = (seed * 31 + mapId.charCodeAt(i)) >>> 0;
+    const rand = () => {
+      seed = (seed * 1664525 + 1013904223) >>> 0;
+      return seed / 4294967296;
+    };
+    const isClearSpot = (x, y, pad = 70) => {
+      if (x < 95 || x > MAP_WIDTH - 95 || y < 130 || y > MAP_HEIGHT - 110) return false;
+      if (Math.abs(x - 800) < 125) return false; // mantener camino central despejado
+      for (const b of base.buildings) {
+        if (x > b.x - pad && x < b.x + b.w + pad && y > b.y - pad && y < b.y + b.h + pad) return false;
+      }
+      for (const pt of base.portals) {
+        if (Math.hypot(x - pt.x, y - pt.y) < pad + 45) return false;
+      }
+      for (const dr of base.doors) {
+        if (Math.hypot(x - dr.x, y - dr.y) < pad + 40) return false;
+      }
+      for (const f of base.campfires) {
+        if (Math.hypot(x - f.x, y - f.y) < pad + 35) return false;
+      }
+      for (const w of base.waterRects) {
+        if (x > w.x - 24 && x < w.x + w.w + 24 && y > w.y - 24 && y < w.y + w.h + 24) return false;
+      }
+      for (const s of base.safeBoxes) {
+        if (x > s.x - 20 && x < s.x + s.w + 20 && y > s.y - 20 && y < s.y + s.h + 20) return false;
+      }
+      return true;
+    };
+
+    const biomeCfg = {
+      aldea: {
+        trees: ['oak', 'oak'], treeCount: 14,
+        props: [{ kind: 'bush' }, { kind: 'flower', color: '#60A5FA' }, { kind: 'flower', color: '#FDE047' }, { kind: 'flower', color: '#F472B6' }],
+        propCount: 22,
+        wildlife: ['mariposa', 'mariposa', 'ave_alba'], wildlifeCount: 10
+      },
+      bosque: {
+        trees: ['oak', 'oak', 'purple_pine'], treeCount: 24,
+        props: [{ kind: 'bush' }, { kind: 'flower', color: '#4ADE80' }, { kind: 'flower', color: '#FDE047' }, { kind: 'roca_nevada' }],
+        propCount: 24,
+        wildlife: ['mariposa', 'ave_alba', 'mariposa'], wildlifeCount: 12
+      },
+      cueva: {
+        trees: ['purple_pine'], treeCount: 6,
+        props: [{ kind: 'ruin_pillar' }, { kind: 'void_crystal_giant' }],
+        propCount: 6,
+        wildlife: ['murcielago', 'espora'], wildlifeCount: 11
+      },
+      desierto: {
+        trees: ['dry_palm', 'dead'], treeCount: 12,
+        props: [{ kind: 'arbusto_seco' }, { kind: 'rocas_desierto' }, { kind: 'craneo_desierto' }],
+        propCount: 16,
+        wildlife: ['lagarto', 'cuervo'], wildlifeCount: 9
+      },
+      aldea_hierro: {
+        trees: ['dead', 'dry_palm'], treeCount: 12,
+        props: [{ kind: 'arbusto_seco' }, { kind: 'rocas_desierto' }],
+        propCount: 14,
+        wildlife: ['cuervo'], wildlifeCount: 8
+      },
+      estepas_hierro: {
+        trees: ['dead', 'dry_palm'], treeCount: 16,
+        props: [{ kind: 'arbusto_seco' }, { kind: 'rocas_desierto' }, { kind: 'craneo_desierto' }],
+        propCount: 18,
+        wildlife: ['cuervo', 'lagarto'], wildlifeCount: 10
+      },
+      fundicion_hierro: {
+        trees: ['dead', 'snow_pine'], treeCount: 12,
+        props: [{ kind: 'rocas_desierto' }, { kind: 'arbusto_seco' }],
+        propCount: 14,
+        wildlife: ['cuervo', 'espora'], wildlifeCount: 8
+      },
+      montanas: {
+        trees: ['snow_pine', 'snow_pine'], treeCount: 20,
+        props: [{ kind: 'roca_nevada' }, { kind: 'pino_congelado' }, { kind: 'ice_crystal' }],
+        propCount: 18,
+        wildlife: ['liebre', 'ave_hielo'], wildlifeCount: 10
+      },
+      fortaleza: {
+        trees: ['dead', 'purple_pine'], treeCount: 8,
+        props: [{ kind: 'dark_statue' }, { kind: 'ruin_pillar' }],
+        propCount: 8,
+        wildlife: ['wisp_vacio', 'murcielago'], wildlifeCount: 10
+      }
+    }[mapId];
+
+    if (biomeCfg) {
+      let placedTrees = 0;
+      for (let tries = 0; tries < biomeCfg.treeCount * 6 && placedTrees < biomeCfg.treeCount; tries++) {
+        const tx = Math.round(110 + rand() * (MAP_WIDTH - 220));
+        const ty = Math.round(150 + rand() * (MAP_HEIGHT - 280));
+        if (!isClearSpot(tx, ty, 68)) continue;
+        if (base.trees.some((t) => Math.hypot(t.x - tx, t.y - ty) < 88)) continue;
+        const style = biomeCfg.trees[Math.floor(rand() * biomeCfg.trees.length)];
+        base.trees.push({ x: tx, y: ty, style });
+        placedTrees++;
+      }
+      let placedProps = 0;
+      for (let tries = 0; tries < biomeCfg.propCount * 5 && placedProps < biomeCfg.propCount; tries++) {
+        const px = Math.round(110 + rand() * (MAP_WIDTH - 220));
+        const py = Math.round(150 + rand() * (MAP_HEIGHT - 280));
+        if (!isClearSpot(px, py, 52)) continue;
+        if (base.props.some((pr) => Math.hypot(pr.x - px, pr.y - py) < 62)) continue;
+        const tpl = biomeCfg.props[Math.floor(rand() * biomeCfg.props.length)];
+        base.props.push({ ...tpl, x: px, y: py });
+        placedProps++;
+      }
+      for (let wi = 0; wi < biomeCfg.wildlifeCount; wi++) {
+        const wx = Math.round(160 + rand() * (MAP_WIDTH - 320));
+        const wy = Math.round(190 + rand() * (MAP_HEIGHT - 360));
+        const kind = biomeCfg.wildlife[wi % biomeCfg.wildlife.length];
+        base.wildlife.push({
+          kind,
+          x: wx,
+          y: wy,
+          homeX: wx,
+          homeY: wy,
+          vx: (rand() - 0.5) * 40,
+          vy: (rand() - 0.5) * 40,
+          phase: rand() * Math.PI * 2,
+          changeTimer: 1.2 + rand() * 2.5
+        });
+      }
+    }
+  }
+
   return base;
 }
 
@@ -2164,10 +2294,45 @@ export function drawMinimap(mmCanvas, map, player, opts = {}) {
     ctx.strokeRect(toX(opts.camera.x), toY(opts.camera.y), opts.vw * sx, opts.vh * sy);
   }
 
+  // Zonas seguras / campamentos en el minimapa
+  for (const sb of map.safeBoxes || []) {
+    ctx.fillStyle = sb.x > 800 ? 'rgba(239, 68, 68, 0.18)' : 'rgba(56, 189, 248, 0.18)';
+    ctx.fillRect(toX(sb.x), toY(sb.y), sb.w * sx, sb.h * sy);
+  }
+
   // Fogatas (naranja cálido)
   ctx.fillStyle = '#FB923C';
   for (const f of map.campfires || []) {
     ctx.fillRect(toX(f.x) - 2, toY(f.y) - 2, 4, 4);
+  }
+
+  // Puertas de Cámaras de Jefes (calavera), entradas a edificios y salidas
+  const doorPulse = 0.8 + Math.sin(t * 4.5) * 0.2;
+  for (const dr of map.doors || []) {
+    const dx = toX(dr.x);
+    const dy = toY(dr.y);
+    if (dr.kind === 'boss_door') {
+      ctx.fillStyle = '#0D0A14';
+      ctx.beginPath();
+      ctx.arc(dx, dy, 5.2 * doorPulse, 0, Math.PI * 2);
+      ctx.fill();
+      ctx.fillStyle = dr.color || '#EF4444';
+      ctx.beginPath();
+      ctx.arc(dx, dy, 3.8 * doorPulse, 0, Math.PI * 2);
+      ctx.fill();
+      // Mini calavera blanca en el centro
+      ctx.fillStyle = '#F8FAFC';
+      ctx.fillRect(Math.round(dx - 2), Math.round(dy - 2), 4, 3);
+      ctx.fillStyle = '#0D0A14';
+      ctx.fillRect(Math.round(dx - 1), Math.round(dy - 1), 1, 1);
+      ctx.fillRect(Math.round(dx + 1), Math.round(dy - 1), 1, 1);
+    } else if (dr.kind === 'building_door') {
+      ctx.fillStyle = '#FDE047';
+      ctx.fillRect(Math.round(dx - 1.5), Math.round(dy - 1.5), 3, 3);
+    } else {
+      ctx.fillStyle = '#4ADE80';
+      ctx.fillRect(Math.round(dx - 2.5), Math.round(dy - 2), 5, 4);
+    }
   }
 
   // Portales (rombos cian pulsantes)

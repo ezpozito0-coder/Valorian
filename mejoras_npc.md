@@ -1160,3 +1160,15 @@ Este archivo es actualizado automáticamente por los 4 personajes principales (*
 - **Categoría:** Deseos propios
 - **Ubicación:** Villa Alba
 - **Reporte del Personaje:** "Me gustaría construir una capilla de luz junto a la plaza de Villa Alba para bendecir las armas antes de ir al Portal de Hielo."
+## [2026-12-06 01:03:47] Kaelen (Explorador) (Explorador y Leñador del Bosque · La Guardia del Alba)
+- **Categoría:** Deseos propios
+- **Ubicación:** Villa Alba
+- **Reporte del Personaje:** "Quisiera instalar puestos de vigía en las copas de los árboles del Bosque de la Fractura y fabricar flechas incendiarias."
+## [2026-12-06 01:05:51] Vespera (Cronista del Alba) (Historiadora y Erudita de la Fractura · La Guardia del Alba)
+- **Categoría:** Deseos propios
+- **Ubicación:** Cueva del Vacío
+- **Reporte del Personaje:** "Me gustaría construir una capilla de luz junto a la plaza de Villa Alba para bendecir las armas antes de ir al Portal de Hielo."
+## [2026-12-06 01:10:49] Vespera (Cronista del Alba) (Historiadora y Erudita de la Fractura · La Guardia del Alba)
+- **Categoría:** Deseos propios
+- **Ubicación:** Cueva del Vacío
+- **Reporte del Personaje:** "Me gustaría construir una capilla de luz junto a la plaza de Villa Alba para bendecir las armas antes de ir al Portal de Hielo."

@@ -56,7 +56,8 @@ import {
   drawCrystal,
   drawBuilding,
   drawTree,
-  drawProp
+  drawProp,
+  drawWildlife
 } from './sprites.js';
 import { getAsset, getSpriteFrameMetrics, drawFootAnchoredSprite, drawGridEffectSprite, drawMapSheetSprite } from './assetLoader.js';
 import {
@@ -636,6 +637,25 @@ export class GameEngine {
       dp.y += dp.vy * dt;
       dp.life -= dt;
       if (dp.life <= 0) this.dustParticles.splice(i, 1);
+    }
+
+    // Fauna ambiental viva de cada continente/ciudad
+    for (const wl of this.map.wildlife || []) {
+      wl.changeTimer -= dt;
+      if (wl.changeTimer <= 0) {
+        wl.changeTimer = 1.6 + Math.random() * 2.8;
+        const ang = Math.random() * Math.PI * 2;
+        const spd = wl.kind === 'lagarto' || wl.kind === 'liebre' ? 28 : 42;
+        wl.vx = Math.cos(ang) * spd;
+        wl.vy = Math.sin(ang) * spd;
+      }
+      wl.x += wl.vx * dt;
+      wl.y += wl.vy * dt;
+      if (Math.hypot(wl.x - wl.homeX, wl.y - wl.homeY) > 150) {
+        const backAng = Math.atan2(wl.homeY - wl.y, wl.homeX - wl.x);
+        wl.vx = Math.cos(backAng) * 34;
+        wl.vy = Math.sin(backAng) * 34;
+      }
     }
 
     // Comprobar portales entre mapas (los personajes de cualquier bando pueden recorrer todos los mapas, mientras los guardias de la facción contraria los atacan)
@@ -2467,6 +2487,7 @@ export class GameEngine {
     for (const pt of this.map.portals) drawPortal(ctx, pt, this.elapsed, this.player.level);
     const chamberSealed = Boolean(this.map.isBossChamber && this.map.enemies.some((e) => e.isBoss && e.alive));
     for (const dr of this.map.doors || []) drawDoor(ctx, dr, this.elapsed, chamberSealed);
+    for (const wl of this.map.wildlife || []) drawWildlife(ctx, wl, this.elapsed);
     if (this.map.bossAltar && !this.map.enemies.some((e) => e.isBoss && e.alive)) {
       drawBossAltar(ctx, this.map.bossAltar, this.elapsed);
     }
