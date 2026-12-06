@@ -1140,3 +1140,7 @@ Este archivo es actualizado automáticamente por los 4 personajes principales (*
 - **Categoría:** Deseos propios
 - **Ubicación:** Villa Alba
 - **Reporte del Personaje:** "Me gustaría construir una capilla de luz junto a la plaza de Villa Alba para bendecir las armas antes de ir al Portal de Hielo."
+## [2026-12-06 00:52:30] Lyra (Guerrera Paladín) (Paladín y Reparadora de Murallas · La Guardia del Alba)
+- **Categoría:** Deseos propios
+- **Ubicación:** Villa Alba
+- **Reporte del Personaje:** "Me gustaría construir una capilla de luz junto a la plaza de Villa Alba para bendecir las armas antes de ir al Portal de Hielo."

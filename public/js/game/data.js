@@ -206,37 +206,37 @@ export const MAPS_META = {
   },
   interior_taberna_alba: {
     id: 'interior_taberna_alba', order: 14, territory: 'alba', name: 'Interior: Taberna del Alba', levelRange: 'Zona Segura · Interior', reqLevel: 1,
-    color: '#F59E0B', spawnX: 800, spawnY: 960, mapX: 0.16, mapY: 0.74, bossId: null,
+    color: '#F59E0B', spawnX: 800, spawnY: 790, mapX: 0.16, mapY: 0.74, bossId: null,
     isInterior: true, interiorKind: 'taberna', isHierro: false, hiddenOnWorldMap: true, parentMap: 'aldea',
     desc: 'Acogedora taberna de Villa Alba con chimenea, barra y mesas.'
   },
   interior_forja_alba: {
     id: 'interior_forja_alba', order: 15, territory: 'alba', name: 'Interior: Herrería del Alba', levelRange: 'Zona Segura · Interior', reqLevel: 1,
-    color: '#94A3B8', spawnX: 800, spawnY: 960, mapX: 0.16, mapY: 0.74, bossId: null,
+    color: '#94A3B8', spawnX: 800, spawnY: 790, mapX: 0.16, mapY: 0.74, bossId: null,
     isInterior: true, interiorKind: 'forja', isHierro: false, hiddenOnWorldMap: true, parentMap: 'aldea',
     desc: 'Taller del Maestro Herrero de Villa Alba con fragua encendida.'
   },
   interior_refugio_alba: {
     id: 'interior_refugio_alba', order: 16, territory: 'alba', name: 'Interior: Refugio del Alba', levelRange: 'Zona Segura · Interior', reqLevel: 1,
-    color: '#38BDF8', spawnX: 800, spawnY: 960, mapX: 0.54, mapY: 0.33, bossId: null,
+    color: '#38BDF8', spawnX: 800, spawnY: 790, mapX: 0.54, mapY: 0.33, bossId: null,
     isInterior: true, interiorKind: 'refugio', isHierro: false, hiddenOnWorldMap: true, parentMap: 'montanas',
     desc: 'Refugio cálido de la Guardia del Alba en las Montañas Heladas.'
   },
   interior_taberna_hierro: {
     id: 'interior_taberna_hierro', order: 17, territory: 'hierro', name: 'Interior: Taberna de Hierro', levelRange: 'Zona Segura · Interior', reqLevel: 1,
-    color: '#EF4444', spawnX: 800, spawnY: 960, mapX: 0.86, mapY: 0.76, bossId: null,
+    color: '#EF4444', spawnX: 800, spawnY: 790, mapX: 0.86, mapY: 0.76, bossId: null,
     isInterior: true, interiorKind: 'taberna', isHierro: true, hiddenOnWorldMap: true, parentMap: 'aldea_hierro',
     desc: 'Posada y puesto de guerra de Los Clanes de Hierro.'
   },
   interior_forja_hierro: {
     id: 'interior_forja_hierro', order: 18, territory: 'hierro', name: 'Interior: Forja de Hierro', levelRange: 'Zona Segura · Interior', reqLevel: 1,
-    color: '#EA580C', spawnX: 800, spawnY: 960, mapX: 0.86, mapY: 0.76, bossId: null,
+    color: '#EA580C', spawnX: 800, spawnY: 790, mapX: 0.86, mapY: 0.76, bossId: null,
     isInterior: true, interiorKind: 'forja', isHierro: true, hiddenOnWorldMap: true, parentMap: 'aldea_hierro',
     desc: 'Gran fundición y fragua de batalla de Los Clanes de Hierro.'
   },
   interior_refugio_hierro: {
     id: 'interior_refugio_hierro', order: 19, territory: 'hierro', name: 'Interior: Campamento Hierro', levelRange: 'Zona Segura · Interior', reqLevel: 1,
-    color: '#DC2626', spawnX: 800, spawnY: 960, mapX: 0.54, mapY: 0.33, bossId: null,
+    color: '#DC2626', spawnX: 800, spawnY: 790, mapX: 0.54, mapY: 0.33, bossId: null,
     isInterior: true, interiorKind: 'refugio', isHierro: true, hiddenOnWorldMap: true, parentMap: 'montanas',
     desc: 'Tienda fortificada de Los Clanes de Hierro en las Montañas Heladas.'
   }

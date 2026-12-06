@@ -1008,15 +1008,14 @@ export function buildMapInstance(mapId, { faction = 'alba', defeatedBosses = [],
     }
   } else if (MAPS_META[mapId]?.isInterior) {
     const meta = MAPS_META[mapId];
-    // Habitación interior cerrada (920x780)
+    // Habitación interior compacta y acogedora (480x390: x=560..1040, y=460..850)
     base.solids.push(
-      { x: 0, y: 0, w: MAP_WIDTH, h: 260 },
-      { x: 0, y: 1040, w: MAP_WIDTH, h: MAP_HEIGHT - 1040 },
-      { x: 0, y: 0, w: 340, h: MAP_HEIGHT },
-      { x: 1260, y: 0, w: MAP_WIDTH - 1260, h: MAP_HEIGHT }
+      { x: 0, y: 0, w: MAP_WIDTH, h: 480 },
+      { x: 0, y: 850, w: MAP_WIDTH, h: MAP_HEIGHT - 850 },
+      { x: 0, y: 0, w: 560, h: MAP_HEIGHT },
+      { x: 1040, y: 0, w: MAP_WIDTH - 1040, h: MAP_HEIGHT }
     );
-    base.safeBoxes.push({ x: 340, y: 260, w: 920, h: 780 });
-    base.campfires.push({ x: 800, y: 400, radius: 95 });
+    base.safeBoxes.push({ x: 560, y: 460, w: 480, h: 390 });
     const npcFaction = meta.isHierro ? 'hierro' : 'alba';
     if (meta.interiorKind === 'taberna') {
       base.npcs.push({
@@ -1025,14 +1024,16 @@ export function buildMapInstance(mapId, { faction = 'alba', defeatedBosses = [],
         name: meta.isHierro ? 'Tabernero del Bastión' : 'Tabernero de Villa Alba',
         faction: npcFaction,
         x: 800,
-        y: 540,
+        y: 565,
         radius: 18,
         marker: '!'
       });
       base.props.push(
-        { kind: 'barrel', x: 460, y: 360 },
-        { kind: 'barrel', x: 520, y: 360 },
-        { kind: 'barrel', x: 1120, y: 360 }
+        { kind: 'torch', x: 605, y: 505 },
+        { kind: 'torch', x: 995, y: 505 },
+        { kind: 'barrel', x: 615, y: 545 },
+        { kind: 'barrel', x: 655, y: 545 },
+        { kind: 'barrel', x: 985, y: 545 }
       );
     } else if (meta.interiorKind === 'forja') {
       base.npcs.push({
@@ -1041,13 +1042,16 @@ export function buildMapInstance(mapId, { faction = 'alba', defeatedBosses = [],
         name: meta.isHierro ? 'Forjador de Hierro' : 'Maestro Herrero',
         faction: npcFaction,
         x: 800,
-        y: 540,
+        y: 575,
         radius: 18
       });
       base.props.push(
-        { kind: 'anvil', x: 670, y: 450 },
-        { kind: 'anvil', x: 930, y: 450 },
-        { kind: 'barrel', x: 460, y: 380 }
+        { kind: 'torch', x: 605, y: 505 },
+        { kind: 'torch', x: 995, y: 505 },
+        { kind: 'anvil', x: 695, y: 585 },
+        { kind: 'anvil', x: 905, y: 585 },
+        { kind: 'armero_entrenamiento', x: 945, y: 540 },
+        { kind: 'barrel', x: 620, y: 555 }
       );
     } else {
       base.npcs.push({
@@ -1056,19 +1060,21 @@ export function buildMapInstance(mapId, { faction = 'alba', defeatedBosses = [],
         name: meta.isHierro ? 'Intendente de Hierro' : 'Intendente del Alba',
         faction: npcFaction,
         x: 800,
-        y: 540,
+        y: 575,
         radius: 18
       });
       base.props.push(
-        { kind: 'barrel', x: 480, y: 380 },
-        { kind: 'anvil', x: 1100, y: 390 }
+        { kind: 'torch', x: 605, y: 505 },
+        { kind: 'torch', x: 995, y: 505 },
+        { kind: 'barrel', x: 620, y: 545 },
+        { kind: 'armero_entrenamiento', x: 950, y: 545 }
       );
     }
     base.doors.push({
       id: `exit_${mapId}`,
       kind: 'interior_exit',
       x: 800,
-      y: 1015,
+      y: 830,
       targetMap: meta.parentMap,
       targetX: 800,
       targetY: 740,
@@ -1091,7 +1097,7 @@ export function buildMapInstance(mapId, { faction = 'alba', defeatedBosses = [],
           y: Math.round(b.y + b.h + 12),
           targetMap,
           targetX: 800,
-          targetY: 940,
+          targetY: 790,
           label: `Entrar a ${b.label}`,
           color: b.isHierro ? '#EF4444' : '#38BDF8'
         });
@@ -1623,33 +1629,63 @@ export function drawMapGround(ctx, map, faction, time) {
     const meta = MAPS_META[map.id] || {};
     ctx.fillStyle = '#09080E';
     ctx.fillRect(0, 0, W, H);
-    // Suelo de madera o piedra de forja
+    // Habitación compacta (480x390: x=560..1040, y=460..850)
     const floorCol = meta.interiorKind === 'forja' ? (getTexturePattern(ctx, 'cobble_alba') || '#334155') : '#5C3A21';
     ctx.fillStyle = floorCol;
-    ctx.fillRect(340, 260, 920, 780);
+    ctx.fillRect(560, 460, 480, 390);
     if (meta.interiorKind !== 'forja') {
-      ctx.fillStyle = 'rgba(0,0,0,0.16)';
-      for (let py = 260; py < 1040; py += 24) {
-        ctx.fillRect(340, py, 920, 2);
+      ctx.fillStyle = 'rgba(0,0,0,0.18)';
+      for (let py = 460; py < 850; py += 20) {
+        ctx.fillRect(560, py, 480, 2);
+      }
+      for (let px = 560; px < 1040; px += 48) {
+        ctx.fillRect(px, 460, 1, 390);
       }
     }
-    // Muros interiores
+    // Pared superior decorativa + chimenea/fragua empotrada
+    ctx.fillStyle = meta.isHierro ? '#3F1D1D' : '#3B2314';
+    ctx.fillRect(560, 460, 480, 42);
+    ctx.fillStyle = '#1C1917';
+    ctx.fillRect(760, 456, 80, 46);
+    ctx.fillStyle = '#F97316';
+    const fireGlow = 0.72 + Math.sin(time * 7) * 0.22;
+    ctx.globalAlpha = fireGlow;
+    ctx.fillRect(776, 474, 48, 24);
+    ctx.fillStyle = '#FDE047';
+    ctx.fillRect(788, 480, 24, 14);
+    ctx.globalAlpha = 1;
+    // Muros exteriores de la habitación
     ctx.strokeStyle = meta.isHierro ? '#7F1D1D' : '#78350F';
     ctx.lineWidth = 8;
-    ctx.strokeRect(340, 260, 920, 780);
-    // Alfombra central acogedora
-    ctx.fillStyle = meta.isHierro ? '#7F1D1D' : '#1E3A8A';
-    ctx.fillRect(620, 480, 360, 420);
+    ctx.strokeRect(560, 460, 480, 390);
+    // Alfombra tejida compacta con flecos
+    ctx.fillStyle = meta.isHierro ? '#6B1D1D' : '#1E3A8A';
+    ctx.fillRect(710, 625, 180, 145);
     ctx.strokeStyle = '#F2B63D';
-    ctx.lineWidth = 3;
-    ctx.strokeRect(624, 484, 352, 412);
+    ctx.lineWidth = 2;
+    ctx.strokeRect(714, 629, 172, 137);
     if (meta.interiorKind === 'taberna') {
-      // Barra de taberna
+      // Barra de taberna + mesas acogedoras con bancos
       ctx.fillStyle = '#3B2314';
-      ctx.fillRect(660, 565, 280, 28);
+      ctx.fillRect(710, 588, 180, 24);
       ctx.fillStyle = '#92400E';
-      ctx.fillRect(664, 568, 272, 10);
+      ctx.fillRect(714, 591, 172, 8);
+      for (const [tx, ty] of [[635, 675], [920, 675], [635, 760], [920, 760]]) {
+        ctx.fillStyle = '#29170B';
+        ctx.fillRect(tx, ty, 44, 28);
+        ctx.fillStyle = '#78350F';
+        ctx.fillRect(tx + 3, ty + 3, 38, 18);
+        ctx.fillStyle = '#D9A441';
+        ctx.fillRect(tx + 10, ty + 8, 6, 7);
+        ctx.fillRect(tx + 28, ty + 7, 6, 7);
+      }
     }
+    // Halo cálido de chimenea sobre el centro
+    const warm = ctx.createRadialGradient(800, 515, 16, 800, 580, 260);
+    warm.addColorStop(0, 'rgba(251, 146, 60, 0.22)');
+    warm.addColorStop(1, 'rgba(0, 0, 0, 0)');
+    ctx.fillStyle = warm;
+    ctx.fillRect(560, 460, 480, 390);
   }
 
   // Muros perimetrales / acantilados de 8 piezas (Norte, Sur, Oeste, Este + 4 Esquinas) por bioma (9-Slice)
