@@ -316,7 +316,7 @@ export function buildMapInstance(mapId, { faction = 'alba', defeatedBosses = [],
 
     base.portals.push(
       { id: 'back_aldea', x: 800, y: 1225, targetMap: 'aldea', targetX: 800, targetY: 200, label: 'Villa Alba (Guardia del Alba)', color: '#38BDF8', reqLevel: 1 },
-      { id: 'to_cueva', x: 800, y: 125, targetMap: 'cueva', targetX: 800, targetY: 1140, label: 'Cueva del Vacío', color: '#9333EA', reqLevel: 1 }
+      { id: 'to_cueva', x: 800, y: 125, targetMap: 'cueva', targetX: 800, targetY: 1140, label: 'Cueva del Vacío', color: '#9333EA', reqLevel: 1, isCavePortal: true }
     );
 
     // Ruinas medievales, boca de cueva rocosa, escalera de acceso, río animado y detalles de Bioma Corrupto / Alba
@@ -387,8 +387,13 @@ export function buildMapInstance(mapId, { faction = 'alba', defeatedBosses = [],
     });
 
     base.portals.push(
-      { id: 'back_bosque', x: 800, y: 1225, targetMap: 'bosque', targetX: 800, targetY: 210, label: 'Bosque de la Fractura', color: '#22C55E', reqLevel: 1 },
+      { id: 'back_bosque', x: 800, y: 1225, targetMap: 'bosque', targetX: 800, targetY: 210, label: 'Bosque de la Fractura', color: '#22C55E', reqLevel: 1, isCavePortal: true },
       { id: 'to_desierto', x: 800, y: 105, targetMap: 'desierto', targetX: 800, targetY: 1140, label: 'Desierto de Ceniza', color: '#EA580C', reqLevel: 30 }
+    );
+    base.props.push({ kind: 'entrada_cueva', x: 800, y: 1220 });
+    base.solids.push(
+      { x: 705, y: 1175, w: 48, h: 65 },
+      { x: 847, y: 1175, w: 48, h: 65 }
     );
 
     // Cristales limpios, vetas de mineral y detalles de Cueva/Obsidiana (puente limpio sin escalera encimada)

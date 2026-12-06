@@ -1,4 +1,4 @@
-const CACHE_NAME = 'cronicas-fractura-v92';
+const CACHE_NAME = 'cronicas-fractura-v93';
 const APP_ASSETS = [
   './',
   './index.html',

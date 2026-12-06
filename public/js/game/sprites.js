@@ -389,6 +389,18 @@ export function drawPortal(ctx, portal, time, playerLevel) {
   const locked = portal.reqLevel && playerLevel < portal.reqLevel;
   const mainColor = locked ? '#64748B' : portal.color || '#38BDF8';
 
+  if (portal.isCavePortal) {
+    const pulse = 0.22 + Math.sin(time * 4) * 0.08;
+    ctx.save();
+    ctx.fillStyle = mainColor;
+    ctx.globalAlpha = pulse;
+    ctx.beginPath();
+    ctx.ellipse(x, y - 10, 26, 20, 0, 0, Math.PI * 2);
+    ctx.fill();
+    ctx.restore();
+    return;
+  }
+
   const portalSheet = getAsset('prop_portal');
   if (drawWorldUpgradeSprite(ctx, 'portal_arco', x - 44, y - 62, 88, 94)) {
     const pulse = 0.16 + Math.sin(time * 5) * 0.08;

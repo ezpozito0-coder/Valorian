@@ -482,13 +482,16 @@ function drawAnchoredHeroWings(ctx, wingAnchorX, wingAnchorY, scale, wingsType, 
   const wingSheet = getAsset(wingKey);
   if (wingSheet) {
     const rowIndex = isBack ? 2 : isSide ? 1 : 0;
-    const frameIndex = Math.floor(time * 7) % 4;
-    const sideOffsetX = isSide ? (facingLeft ? 10 * scale : -10 * scale) : 0;
+    const flapCycle = [0, 1, 2, 1];
+    const frameIndex = flapCycle[Math.floor(time * 3.2) % flapCycle.length];
+    const sideOffsetX = isSide ? (facingLeft ? 7 * scale : -7 * scale) : 0;
     const sideFlipX = isSide ? !facingLeft : false;
-    drawFootAnchoredSprite(ctx, wingSheet, wingAnchorX + sideOffsetX, wingAnchorY + 14 * scale, 44 * scale, {
+    const anchorY = isBack ? wingAnchorY + 10 * scale : wingAnchorY + 9 * scale;
+    drawFootAnchoredSprite(ctx, wingSheet, wingAnchorX + sideOffsetX, anchorY, 30 * scale, {
       frameIndex,
       rowIndex,
-      flipX: sideFlipX
+      flipX: sideFlipX,
+      scaleX: (!isSide && !isBack) ? 1.1 : 1
     });
     return;
   }
