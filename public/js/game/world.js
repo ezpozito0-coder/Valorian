@@ -381,7 +381,7 @@ export function buildMapInstance(mapId, { faction = 'alba', defeatedBosses = [],
       y: 265,
       targetMap: 'camara_malakor',
       targetX: 800,
-      targetY: 1010,
+      targetY: 815,
       label: 'Entrar a Cámara de Malakor',
       color: '#9333EA'
     });
@@ -447,7 +447,7 @@ export function buildMapInstance(mapId, { faction = 'alba', defeatedBosses = [],
       y: 260,
       targetMap: 'camara_ignis',
       targetX: 800,
-      targetY: 1010,
+      targetY: 815,
       label: 'Entrar a Cámara de Ignis',
       color: '#EA580C'
     });
@@ -563,7 +563,7 @@ export function buildMapInstance(mapId, { faction = 'alba', defeatedBosses = [],
       y: 255,
       targetMap: 'camara_boreas',
       targetX: 800,
-      targetY: 1010,
+      targetY: 815,
       label: 'Entrar a Cámara de Boreas',
       color: '#38BDF8'
     });
@@ -639,7 +639,7 @@ export function buildMapInstance(mapId, { faction = 'alba', defeatedBosses = [],
       y: 300,
       targetMap: 'camara_vaelor',
       targetX: 800,
-      targetY: 1010,
+      targetY: 815,
       label: 'Entrar a Cámara de Vaelor',
       color: '#A855F7'
     });
@@ -955,55 +955,55 @@ export function buildMapInstance(mapId, { faction = 'alba', defeatedBosses = [],
     );
   } else if (MAPS_META[mapId]?.isBossChamber) {
     const meta = MAPS_META[mapId];
-    // Muros de cámara cerrada (arena 1120x980)
+    // Habitación compacta de templo (640x540: x=480..1120, y=360..900)
     base.solids.push(
-      { x: 0, y: 0, w: MAP_WIDTH, h: 185 },
-      { x: 0, y: 1155, w: MAP_WIDTH, h: MAP_HEIGHT - 1155 },
-      { x: 0, y: 0, w: 245, h: MAP_HEIGHT },
-      { x: 1355, y: 0, w: MAP_WIDTH - 1355, h: MAP_HEIGHT }
+      { x: 0, y: 0, w: MAP_WIDTH, h: 360 },
+      { x: 0, y: 900, w: MAP_WIDTH, h: MAP_HEIGHT - 900 },
+      { x: 0, y: 0, w: 480, h: MAP_HEIGHT },
+      { x: 1120, y: 0, w: MAP_WIDTH - 1120, h: MAP_HEIGHT }
     );
-    // El Jefe siempre aparece esperando al entrar a su cámara
-    base.enemies.push(spawnEnemy(meta.bossId, 800, 420));
+    // El Jefe siempre aparece esperando al entrar al templo
+    base.enemies.push(spawnEnemy(meta.bossId, 800, 505));
     base.doors.push({
       id: `exit_${mapId}`,
       kind: 'chamber_exit',
       x: 800,
-      y: 1125,
+      y: 876,
       targetMap: meta.parentMap,
       targetX: 800,
       targetY: 360,
-      label: 'Salir de la Cámara',
+      label: 'Salir del Templo',
       color: meta.color
     });
     if (mapId === 'camara_malakor') {
       base.props.push(
-        { kind: 'torch_void', x: 420, y: 320 },
-        { kind: 'torch_void', x: 1180, y: 320 },
-        { kind: 'torch_void', x: 420, y: 960 },
-        { kind: 'torch_void', x: 1180, y: 960 }
+        { kind: 'torch_void', x: 545, y: 420 },
+        { kind: 'torch_void', x: 1055, y: 420 },
+        { kind: 'torch_void', x: 545, y: 825 },
+        { kind: 'torch_void', x: 1055, y: 825 }
       );
     } else if (mapId === 'camara_ignis') {
       base.props.push(
-        { kind: 'torch', x: 420, y: 320 },
-        { kind: 'torch', x: 1180, y: 320 },
-        { kind: 'craneo_desierto', x: 460, y: 780 },
-        { kind: 'craneo_desierto', x: 1140, y: 780 }
+        { kind: 'torch', x: 545, y: 420 },
+        { kind: 'torch', x: 1055, y: 420 },
+        { kind: 'craneo_desierto', x: 575, y: 785 },
+        { kind: 'craneo_desierto', x: 1025, y: 785 }
       );
     } else if (mapId === 'camara_boreas') {
-      base.iceZones.push({ x: 340, y: 300, w: 920, h: 680 });
+      base.iceZones.push({ x: 530, y: 420, w: 540, h: 360 });
       base.props.push(
-        { kind: 'totem_hielo', x: 440, y: 340 },
-        { kind: 'totem_hielo', x: 1160, y: 340 },
-        { kind: 'ice_crystal', x: 440, y: 860 },
-        { kind: 'ice_crystal', x: 1160, y: 860 }
+        { kind: 'totem_hielo', x: 555, y: 435 },
+        { kind: 'totem_hielo', x: 1045, y: 435 },
+        { kind: 'ice_crystal', x: 555, y: 810 },
+        { kind: 'ice_crystal', x: 1045, y: 810 }
       );
     } else if (mapId === 'camara_vaelor') {
       base.props.push(
-        { kind: 'trono_vaelor', x: 800, y: 245 },
-        { kind: 'pilar_trono_vacio', x: 560, y: 380 },
-        { kind: 'pilar_trono_vacio', x: 1040, y: 380 },
-        { kind: 'pilar_trono_vacio', x: 560, y: 820 },
-        { kind: 'pilar_trono_vacio', x: 1040, y: 820 }
+        { kind: 'trono_vaelor', x: 800, y: 410 },
+        { kind: 'pilar_trono_vacio', x: 575, y: 455 },
+        { kind: 'pilar_trono_vacio', x: 1025, y: 455 },
+        { kind: 'pilar_trono_vacio', x: 575, y: 785 },
+        { kind: 'pilar_trono_vacio', x: 1025, y: 785 }
       );
     }
   } else if (MAPS_META[mapId]?.isInterior) {
@@ -1577,7 +1577,7 @@ export function drawMapGround(ctx, map, faction, time) {
     drawWorldUpgradeSprite(ctx, 'riel_mina', 395, 442, 235, 36);
     drawWorldUpgradeSprite(ctx, 'riel_mina', 1030, 442, 235, 36);
   } else if (map.isBossChamber) {
-    // Fondo abismal exterior alrededor de la Cámara del Jefe
+    // Fondo abismal exterior alrededor de la habitación del templo (640x540: x=480..1120, y=360..900)
     ctx.fillStyle = '#06040C';
     ctx.fillRect(0, 0, W, H);
     const floorTex =
@@ -1587,16 +1587,28 @@ export function drawMapGround(ctx, map, faction, time) {
         ? (getTexturePattern(ctx, 'snow_ground') || '#1E293B')
         : (getTexturePattern(ctx, 'cave_stone') || '#1B1628');
     ctx.fillStyle = floorTex;
-    ctx.fillRect(245, 185, 1110, 970);
-    // Muros de piedra de la cámara
+    ctx.fillRect(480, 360, 640, 540);
+    // Pasillo / alfombra de templo temática hacia el altar del Jefe
+    ctx.fillStyle =
+      map.id === 'camara_ignis'
+        ? 'rgba(154, 52, 18, 0.55)'
+        : map.id === 'camara_boreas'
+        ? 'rgba(14, 116, 144, 0.45)'
+        : 'rgba(88, 28, 135, 0.52)';
+    ctx.fillRect(740, 420, 120, 460);
+    ctx.strokeStyle =
+      map.id === 'camara_ignis' ? '#F97316' : map.id === 'camara_boreas' ? '#38BDF8' : '#C084FC';
+    ctx.lineWidth = 2;
+    ctx.strokeRect(740, 420, 120, 460);
+    // Muros de piedra del templo
     const wallCol =
       map.id === 'camara_ignis' ? '#7C2D12' : map.id === 'camara_boreas' ? '#0284C7' : '#6D28D9';
     ctx.strokeStyle = wallCol;
     ctx.lineWidth = 6;
-    ctx.strokeRect(245, 185, 1110, 970);
+    ctx.strokeRect(480, 360, 640, 540);
     ctx.strokeStyle = '#0B0F1A';
     ctx.lineWidth = 3;
-    ctx.strokeRect(239, 179, 1122, 982);
+    ctx.strokeRect(474, 354, 652, 552);
     // Sello/arena central del Jefe
     const arenaKey =
       map.id === 'camara_malakor'
@@ -1606,7 +1618,7 @@ export function drawMapGround(ctx, map, faction, time) {
         : map.id === 'camara_boreas'
         ? 'arena_boreas'
         : 'arena_vaelor';
-    drawWorldUpgradeSprite(ctx, arenaKey, 650, 340, 300, 180);
+    drawWorldUpgradeSprite(ctx, arenaKey, 665, 425, 270, 162);
   } else if (map.isInterior) {
     const meta = MAPS_META[map.id] || {};
     ctx.fillStyle = '#09080E';

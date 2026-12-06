@@ -182,25 +182,25 @@ export const MAPS_META = {
   },
   camara_malakor: {
     id: 'camara_malakor', order: 10, territory: 'disputed', name: 'Cámara de Malakor', levelRange: 'Jefe · Nv. 25', reqLevel: 1,
-    color: '#9333EA', spawnX: 800, spawnY: 1010, mapX: 0.36, mapY: 0.70, bossId: 'malakor',
+    color: '#9333EA', spawnX: 800, spawnY: 815, mapX: 0.36, mapY: 0.70, bossId: 'malakor',
     isBossChamber: true, hiddenOnWorldMap: true, parentMap: 'cueva',
-    desc: 'Cámara sellada del Guardián Caído Malakor.'
+    desc: 'Templo abisal sellado del Guardián Caído Malakor.'
   },
   camara_ignis: {
     id: 'camara_ignis', order: 11, territory: 'disputed', name: 'Cámara de Ignis', levelRange: 'Jefe · Nv. 45', reqLevel: 30,
-    color: '#EA580C', spawnX: 800, spawnY: 1010, mapX: 0.46, mapY: 0.52, bossId: 'ignis',
+    color: '#EA580C', spawnX: 800, spawnY: 815, mapX: 0.46, mapY: 0.52, bossId: 'ignis',
     isBossChamber: true, hiddenOnWorldMap: true, parentMap: 'desierto',
-    desc: 'Cráter sellado del Señor de la Ceniza, Ignis.'
+    desc: 'Templo volcánico sellado del Señor de la Ceniza, Ignis.'
   },
   camara_boreas: {
     id: 'camara_boreas', order: 12, territory: 'disputed', name: 'Cámara de Boreas', levelRange: 'Jefe · Nv. 65', reqLevel: 50,
-    color: '#38BDF8', spawnX: 800, spawnY: 1010, mapX: 0.54, mapY: 0.33, bossId: 'boreas',
+    color: '#38BDF8', spawnX: 800, spawnY: 815, mapX: 0.54, mapY: 0.33, bossId: 'boreas',
     isBossChamber: true, hiddenOnWorldMap: true, parentMap: 'montanas',
-    desc: 'Caverna glacial sellada del Coloso Boreas.'
+    desc: 'Santuario glacial sellado del Coloso Boreas.'
   },
   camara_vaelor: {
     id: 'camara_vaelor', order: 13, territory: 'disputed', name: 'Cámara de Vaelor', levelRange: 'Jefe Final · Nv. 90', reqLevel: 70,
-    color: '#A855F7', spawnX: 800, spawnY: 1010, mapX: 0.52, mapY: 0.14, bossId: 'vaelor',
+    color: '#A855F7', spawnX: 800, spawnY: 815, mapX: 0.52, mapY: 0.14, bossId: 'vaelor',
     isBossChamber: true, hiddenOnWorldMap: true, parentMap: 'fortaleza',
     desc: 'Salón del Trono sellado de Vaelor, Arquitecto de la Fractura.'
   },
