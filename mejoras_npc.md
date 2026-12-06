@@ -1120,3 +1120,23 @@ Este archivo es actualizado automáticamente por los 4 personajes principales (*
 - **Categoría:** Deseos propios
 - **Ubicación:** Villa Alba
 - **Reporte del Personaje:** "Me gustaría construir una capilla de luz junto a la plaza de Villa Alba para bendecir las armas antes de ir al Portal de Hielo."
+## [2026-12-06 00:35:37] Lyra (Guerrera Paladín) (Paladín y Reparadora de Murallas · La Guardia del Alba)
+- **Categoría:** Deseos propios
+- **Ubicación:** Villa Alba
+- **Reporte del Personaje:** "Me gustaría construir una capilla de luz junto a la plaza de Villa Alba para bendecir las armas antes de ir al Portal de Hielo."
+## [2026-12-06 00:36:21] Vespera (Cronista del Alba) (Historiadora y Erudita de la Fractura · La Guardia del Alba)
+- **Categoría:** Deseos propios
+- **Ubicación:** Bosque de la Fractura
+- **Reporte del Personaje:** "Me gustaría construir una capilla de luz junto a la plaza de Villa Alba para bendecir las armas antes de ir al Portal de Hielo."
+## [2026-12-06 00:36:22] Kaelen (Explorador) (Explorador y Leñador del Bosque · La Guardia del Alba)
+- **Categoría:** Deseos propios
+- **Ubicación:** Bosque de la Fractura
+- **Reporte del Personaje:** "Quisiera instalar puestos de vigía en las copas de los árboles del Bosque de la Fractura y fabricar flechas incendiarias."
+## [2026-12-06 00:40:22] Lyra (Guerrera Paladín) (Paladín y Reparadora de Murallas · La Guardia del Alba)
+- **Categoría:** Deseos propios
+- **Ubicación:** Villa Alba
+- **Reporte del Personaje:** "Me gustaría construir una capilla de luz junto a la plaza de Villa Alba para bendecir las armas antes de ir al Portal de Hielo."
+## [2026-12-06 00:40:37] Vespera (Cronista del Alba) (Historiadora y Erudita de la Fractura · La Guardia del Alba)
+- **Categoría:** Deseos propios
+- **Ubicación:** Villa Alba
+- **Reporte del Personaje:** "Me gustaría construir una capilla de luz junto a la plaza de Villa Alba para bendecir las armas antes de ir al Portal de Hielo."

@@ -664,7 +664,8 @@ export class GameEngine {
         }
       }
       for (const dr of this.map.doors || []) {
-        if (dr.kind !== 'building_door' && Math.hypot(p.x - dr.x, p.y - dr.y) < 34) {
+        const triggerDist = dr.kind === 'building_door' ? 24 : 34;
+        if (Math.hypot(p.x - dr.x, p.y - dr.y) < triggerDist) {
           if (this.enterDoor(dr)) return;
         }
       }
@@ -2194,6 +2195,11 @@ export class GameEngine {
 
   getNearestInteractable() {
     const p = this.player;
+    for (const dr of this.map.doors || []) {
+      if (Math.hypot(dr.x - p.x, dr.y - p.y) < 46) {
+        return { type: 'door', target: dr, label: `${dr.label} (E)` };
+      }
+    }
     for (const npc of this.map.npcs) {
       if (npc.dead || npc.kind === 'dummy' || (npc.kind.startsWith('guardia') && !npc.isAiHero && !npc.isPortalGuard)) continue;
       if (Math.hypot(npc.x - p.x, npc.y - p.y) < 74) {

@@ -138,8 +138,8 @@ export function buildMapInstance(mapId, { faction = 'alba', defeatedBosses = [],
     base.campfires.push({ x: 800, y: 690, radius: 85 });
 
     base.npcs.push(
-      { id: 'tabernero', kind: 'tabernero', name: isAlba ? 'Tabernero de Villa Alba' : 'Tabernero del Bastión', faction: isAlba ? 'alba' : 'hierro', x: 452, y: 515, radius: 18, marker: '!' },
-      { id: 'herrero', kind: 'herrero', name: isAlba ? 'Maestro Herrero (Alba)' : 'Forjador de Hierro', faction: isAlba ? 'alba' : 'hierro', x: 1120, y: 515, radius: 18, marker: '' },
+      { id: 'tabernero', kind: 'tabernero', name: isAlba ? 'Tabernero de Villa Alba' : 'Tabernero del Bastión', faction: isAlba ? 'alba' : 'hierro', x: 395, y: 515, radius: 18, marker: '!' },
+      { id: 'herrero', kind: 'herrero', name: isAlba ? 'Maestro Herrero (Alba)' : 'Forjador de Hierro', faction: isAlba ? 'alba' : 'hierro', x: 1175, y: 515, radius: 18, marker: '' },
       { id: 'mercader_aldea', kind: 'mercader', name: isAlba ? 'Mercader Real (Alba)' : 'Mercader del Clan (Hierro)', faction: isAlba ? 'alba' : 'hierro', x: 540, y: 785, radius: 18, marker: '' },
       { id: 'dummy1', kind: 'dummy', name: 'Muñeco de Entrenamiento', x: 1130, y: 800, radius: 18, hitFlash: 0 },
       { id: 'dummy2', kind: 'dummy', name: 'Muñeco de Entrenamiento', x: 1210, y: 800, radius: 18, hitFlash: 0 },

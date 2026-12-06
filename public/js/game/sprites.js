@@ -483,12 +483,16 @@ export function drawDoor(ctx, door, time, chamberSealed = false) {
     return;
   }
 
-  // Puerta de edificio exterior (umbral luminoso sutil al pie de la puerta)
+  // Puerta de edificio exterior (umbral luminoso claro al pie de la puerta)
   ctx.save();
+  ctx.fillStyle = '#0D0A14';
+  ctx.fillRect(x - 16, y - 10, 32, 14);
   ctx.fillStyle = door.color || '#FDE047';
-  ctx.globalAlpha = 0.22 + pulse * 0.4;
+  ctx.globalAlpha = 0.55 + pulse * 0.45;
+  ctx.fillRect(x - 14, y - 8, 28, 10);
+  ctx.globalAlpha = 0.28 + pulse * 0.4;
   ctx.beginPath();
-  ctx.ellipse(x, y - 4, 18, 7, 0, 0, Math.PI * 2);
+  ctx.ellipse(x, y - 2, 20, 8, 0, 0, Math.PI * 2);
   ctx.fill();
   ctx.restore();
 }
