@@ -653,7 +653,7 @@ export function drawNpc(ctx, npc, time) {
   const footY = y + 15;
   drawShadow(ctx, x, footY, 13, 6);
 
-  const npcImg = (npc.heroAssetKey && getAsset(npc.heroAssetKey)) || getNpcAsset(npc.kind);
+  const npcImg = (npc.heroAssetKey && getAsset(npc.heroAssetKey)) || getNpcAsset(npc.kind, npc.faction);
 
   if (npc.kind === 'dummy') {
     const wobbleRad = npc.hitFlash > 0 ? Math.sin(time * 48) * 0.18 : 0;

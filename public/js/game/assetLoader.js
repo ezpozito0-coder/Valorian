@@ -17,8 +17,8 @@ export const ASSET_MANIFEST = {
   // Jefes (4)
   jefe_malakor: { path: './assets/jefe_malakor.png', floodFill: false, grid3x5: true },
   jefe_ignis: { path: './assets/jefe_ignis.png', floodFill: false, grid3x5: true },
-  jefe_boreas: { path: './assets/jefe_boreas.png', floodFill: true },
-  jefe_vaelor: { path: './assets/jefe_vaelor.png', floodFill: true },
+  jefe_boreas: { path: './assets/jefe_boreas.png', floodFill: false, grid3x5: true },
+  jefe_vaelor: { path: './assets/jefe_vaelor.png', floodFill: false, grid3x5: true },
 
   //Mascotas (4) + Montura de Guerra Blindada + 3 Alas 3x5
   mascota_lobo: { path: './assets/mascota_lobo.png', floodFill: false, grid3x5: true },
@@ -72,6 +72,9 @@ export const ASSET_MANIFEST = {
   npc_mercader: { path: './assets/npc_mercader.png', grid3x5: true },
   npc_guardia_alba: { path: './assets/npc_guardia_alba.png', grid3x5: true },
   npc_guardia_hierro: { path: './assets/npc_guardia_hierro.png', grid3x5: true },
+  npc_tabernero_hierro: { path: './assets/npc_tabernero_hierro.png', grid3x5: true },
+  npc_herrero_hierro: { path: './assets/npc_herrero_hierro.png', grid3x5: true },
+  npc_mercader_hierro: { path: './assets/npc_mercader_hierro.png', grid3x5: true },
   prop_muneco: { path: './assets/prop_muneco.png', floodFill: false, grid3x5: true },
 
   // Los 4 Héroes Principales con IA en Cuadrícula 3x5 (Frente, Perfil, Espalda x 5 acciones)
@@ -2003,11 +2006,12 @@ export function getHeroClassAsset(clase, gender = 'male', faction = 'alba', race
 /**
  * Obtiene el sprite de NPC o muñeco de entrenamiento según kind ('tabernero', 'herrero', 'mercader', 'guardia_alba', 'guardia_hierro', 'dummy').
  */
-export function getNpcAsset(kind) {
+export function getNpcAsset(kind, faction = 'alba') {
+  const isHierro = faction === 'hierro';
   if (kind === 'dummy') return getAsset('prop_muneco');
-  if (kind === 'herrero') return getAsset('npc_herrero');
-  if (kind === 'mercader') return getAsset('npc_mercader') || getAsset('npc_tabernero');
-  if (kind === 'tabernero') return getAsset('npc_tabernero');
+  if (kind === 'herrero') return (isHierro && getAsset('npc_herrero_hierro')) || getAsset('npc_herrero');
+  if (kind === 'mercader') return (isHierro && getAsset('npc_mercader_hierro')) || getAsset('npc_mercader') || getAsset('npc_tabernero');
+  if (kind === 'tabernero') return (isHierro && getAsset('npc_tabernero_hierro')) || getAsset('npc_tabernero');
   if (kind === 'guardia_alba') return getAsset('npc_guardia_alba') || getAsset('heroe_guerrero');
   if (kind === 'guardia_hierro') return getAsset('npc_guardia_hierro') || getAsset('heroe_orco') || getAsset('heroe_guerrero');
   return null;
