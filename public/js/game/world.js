@@ -136,7 +136,7 @@ export function buildMapInstance(mapId, { faction = 'alba', defeatedBosses = [],
       }
     );
 
-    base.campfires.push({ x: 800, y: 690, radius: 85 });
+    base.campfires.push({ x: 800, y: 690, radius: 85, isHierro: !isAlba });
 
     base.npcs.push(
       { id: 'tabernero', kind: 'tabernero', name: isAlba ? 'Tabernero de Villa Alba' : 'Tabernero del Bastión', faction: isAlba ? 'alba' : 'hierro', x: 395, y: 515, radius: 18, marker: '!' },
@@ -502,7 +502,7 @@ export function buildMapInstance(mapId, { faction = 'alba', defeatedBosses = [],
         chimney: true
       },
       {
-        id: 'taberna',
+        id: 'refugio',
         label: 'CAMPAMENTO HIERRO',
         x: 1320,
         y: 1010,
@@ -517,7 +517,7 @@ export function buildMapInstance(mapId, { faction = 'alba', defeatedBosses = [],
     );
     base.campfires.push(
       { x: 315, y: 1095, radius: 80 },
-      { x: 1245, y: 1095, radius: 80 }
+      { x: 1245, y: 1095, radius: 80, isHierro: true }
     );
 
     // Lago congelado resbaladizo
@@ -677,7 +677,7 @@ export function buildMapInstance(mapId, { faction = 'alba', defeatedBosses = [],
       );
     } else if (mapId === 'estepas_hierro') {
       // MAPA INTERMEDIO 1 DE HIERRO: Estepas de Sangre (entre Bastión de Hierro y Cañón de la Fundición)
-      base.campfires.push({ x: 800, y: 720, radius: 85 });
+      base.campfires.push({ x: 800, y: 720, radius: 85, isHierro: true });
       base.buildings.push({
         id: 'taberna',
         label: 'PUESTO DE GUERRA',
@@ -801,7 +801,7 @@ export function buildMapInstance(mapId, { faction = 'alba', defeatedBosses = [],
         roofHighlight: '#C97A32',
         chimney: true
       });
-      base.campfires.push({ x: 540, y: 950, radius: 80 });
+      base.campfires.push({ x: 540, y: 950, radius: 80, isHierro: true });
       base.props.push(
         { kind: 'anvil', x: 980, y: 960 },
         { kind: 'minecart', x: 460, y: 460 },
@@ -1030,16 +1030,19 @@ export function buildMapInstance(mapId, { faction = 'alba', defeatedBosses = [],
         name: meta.isHierro ? 'Tabernero del Bastión' : 'Tabernero de Villa Alba',
         faction: npcFaction,
         x: 800,
-        y: 565,
+        y: 555,
         radius: 18,
         marker: '!'
       });
       base.props.push(
-        { kind: 'torch', x: 605, y: 505 },
-        { kind: 'torch', x: 995, y: 505 },
-        { kind: 'barrel', x: 615, y: 545 },
-        { kind: 'barrel', x: 655, y: 545 },
-        { kind: 'barrel', x: 985, y: 545 }
+        { kind: 'mueble_chimenea', x: 800, y: 492, size: 78 },
+        { kind: 'mueble_estanteria', x: 660, y: 505, size: 72 },
+        { kind: 'mueble_estanteria', x: 940, y: 505, size: 72 },
+        { kind: 'mueble_barra', x: 800, y: 595, size: 112 },
+        { kind: 'mueble_mesa', x: 655, y: 695, size: 74 },
+        { kind: 'mueble_mesa', x: 945, y: 695, size: 74 },
+        { kind: 'torch', x: 595, y: 515 },
+        { kind: 'torch', x: 1005, y: 515 }
       );
     } else if (meta.interiorKind === 'forja') {
       base.npcs.push({
@@ -1052,12 +1055,13 @@ export function buildMapInstance(mapId, { faction = 'alba', defeatedBosses = [],
         radius: 18
       });
       base.props.push(
-        { kind: 'torch', x: 605, y: 505 },
-        { kind: 'torch', x: 995, y: 505 },
-        { kind: 'anvil', x: 695, y: 585 },
-        { kind: 'anvil', x: 905, y: 585 },
+        { kind: 'mueble_chimenea', x: 800, y: 492, size: 84 },
+        { kind: 'torch', x: 595, y: 515 },
+        { kind: 'torch', x: 1005, y: 515 },
+        { kind: 'anvil', x: 685, y: 605 },
+        { kind: 'anvil', x: 915, y: 605 },
         { kind: 'armero_entrenamiento', x: 945, y: 540 },
-        { kind: 'barrel', x: 620, y: 555 }
+        { kind: 'barrel', x: 625, y: 555 }
       );
     } else {
       base.npcs.push({
@@ -1066,14 +1070,17 @@ export function buildMapInstance(mapId, { faction = 'alba', defeatedBosses = [],
         name: meta.isHierro ? 'Intendente de Hierro' : 'Intendente del Alba',
         faction: npcFaction,
         x: 800,
-        y: 575,
+        y: 570,
         radius: 18
       });
       base.props.push(
-        { kind: 'torch', x: 605, y: 505 },
-        { kind: 'torch', x: 995, y: 505 },
-        { kind: 'barrel', x: 620, y: 545 },
-        { kind: 'armero_entrenamiento', x: 950, y: 545 }
+        { kind: 'mueble_chimenea', x: 800, y: 492, size: 76 },
+        { kind: 'mueble_cama', x: 645, y: 565, size: 76 },
+        { kind: 'mueble_cama', x: 645, y: 685, size: 76 },
+        { kind: 'mueble_estanteria', x: 945, y: 515, size: 72 },
+        { kind: 'mueble_mesa', x: 945, y: 695, size: 70 },
+        { kind: 'torch', x: 595, y: 515 },
+        { kind: 'torch', x: 1005, y: 515 }
       );
     }
     base.doors.push({
@@ -1246,57 +1253,57 @@ export function buildMapInstance(mapId, { faction = 'alba', defeatedBosses = [],
 
     const biomeCfg = {
       aldea: {
-        trees: ['oak', 'oak'], treeCount: 14,
-        props: [{ kind: 'bush' }, { kind: 'flower', color: '#60A5FA' }, { kind: 'flower', color: '#FDE047' }, { kind: 'flower', color: '#F472B6' }],
+        trees: ['oak', 'oak', 'willow'], treeCount: 14,
+        props: [{ kind: 'bush' }, { kind: 'roca_musgo' }, { kind: 'tronco_bosque' }, { kind: 'flower', color: '#60A5FA' }, { kind: 'flower', color: '#FDE047' }],
         propCount: 22,
         wildlife: ['mariposa', 'mariposa', 'ave_alba'], wildlifeCount: 10
       },
       bosque: {
-        trees: ['oak', 'oak', 'purple_pine'], treeCount: 24,
-        props: [{ kind: 'bush' }, { kind: 'flower', color: '#4ADE80' }, { kind: 'flower', color: '#FDE047' }, { kind: 'roca_nevada' }],
+        trees: ['oak', 'willow', 'willow'], treeCount: 24,
+        props: [{ kind: 'bush' }, { kind: 'roca_musgo' }, { kind: 'tronco_bosque' }, { kind: 'flower', color: '#4ADE80' }],
         propCount: 24,
         wildlife: ['mariposa', 'ave_alba', 'mariposa'], wildlifeCount: 12
       },
       cueva: {
         trees: ['purple_pine'], treeCount: 6,
-        props: [{ kind: 'ruin_pillar' }, { kind: 'void_crystal_giant' }],
-        propCount: 6,
+        props: [{ kind: 'setas_cueva' }, { kind: 'setas_cueva' }, { kind: 'monolito_vacio' }],
+        propCount: 14,
         wildlife: ['murcielago', 'espora'], wildlifeCount: 11
       },
       desierto: {
-        trees: ['dry_palm', 'dead'], treeCount: 12,
-        props: [{ kind: 'arbusto_seco' }, { kind: 'rocas_desierto' }, { kind: 'craneo_desierto' }],
-        propCount: 16,
+        trees: ['dry_palm', 'steppe'], treeCount: 12,
+        props: [{ kind: 'cactus_desierto' }, { kind: 'rocas_desierto' }, { kind: 'arbusto_seco' }],
+        propCount: 18,
         wildlife: ['lagarto', 'cuervo'], wildlifeCount: 9
       },
       aldea_hierro: {
-        trees: ['dead', 'dry_palm'], treeCount: 12,
-        props: [{ kind: 'arbusto_seco' }, { kind: 'rocas_desierto' }],
+        trees: ['steppe', 'dead'], treeCount: 12,
+        props: [{ kind: 'roca_estepa' }, { kind: 'arbusto_seco' }],
         propCount: 14,
         wildlife: ['cuervo'], wildlifeCount: 8
       },
       estepas_hierro: {
-        trees: ['dead', 'dry_palm'], treeCount: 16,
-        props: [{ kind: 'arbusto_seco' }, { kind: 'rocas_desierto' }, { kind: 'craneo_desierto' }],
+        trees: ['steppe', 'dead'], treeCount: 16,
+        props: [{ kind: 'roca_estepa' }, { kind: 'arbusto_seco' }, { kind: 'craneo_desierto' }],
         propCount: 18,
         wildlife: ['cuervo', 'lagarto'], wildlifeCount: 10
       },
       fundicion_hierro: {
-        trees: ['dead', 'snow_pine'], treeCount: 12,
-        props: [{ kind: 'rocas_desierto' }, { kind: 'arbusto_seco' }],
+        trees: ['dead', 'frost_spruce'], treeCount: 12,
+        props: [{ kind: 'roca_estepa' }, { kind: 'arbusto_seco' }],
         propCount: 14,
         wildlife: ['cuervo', 'espora'], wildlifeCount: 8
       },
       montanas: {
-        trees: ['snow_pine', 'snow_pine'], treeCount: 20,
-        props: [{ kind: 'roca_nevada' }, { kind: 'pino_congelado' }, { kind: 'ice_crystal' }],
+        trees: ['snow_pine', 'frost_spruce'], treeCount: 20,
+        props: [{ kind: 'roca_hielo' }, { kind: 'roca_nevada' }, { kind: 'ice_crystal' }],
         propCount: 18,
         wildlife: ['liebre', 'ave_hielo'], wildlifeCount: 10
       },
       fortaleza: {
-        trees: ['dead', 'purple_pine'], treeCount: 8,
-        props: [{ kind: 'dark_statue' }, { kind: 'ruin_pillar' }],
-        propCount: 8,
+        trees: ['purple_pine', 'dead'], treeCount: 8,
+        props: [{ kind: 'monolito_vacio' }, { kind: 'dark_statue' }],
+        propCount: 10,
         wildlife: ['wisp_vacio', 'murcielago'], wildlifeCount: 10
       }
     }[mapId];
@@ -1777,43 +1784,26 @@ export function drawMapGround(ctx, map, faction, time) {
         ctx.fillRect(px, 460, 1, 390);
       }
     }
-    // Pared superior decorativa + chimenea/fragua empotrada
+    // Pared superior con zócalo de madera/piedra
     ctx.fillStyle = meta.isHierro ? '#3F1D1D' : '#3B2314';
-    ctx.fillRect(560, 460, 480, 42);
-    ctx.fillStyle = '#1C1917';
-    ctx.fillRect(760, 456, 80, 46);
-    ctx.fillStyle = '#F97316';
-    const fireGlow = 0.72 + Math.sin(time * 7) * 0.22;
-    ctx.globalAlpha = fireGlow;
-    ctx.fillRect(776, 474, 48, 24);
-    ctx.fillStyle = '#FDE047';
-    ctx.fillRect(788, 480, 24, 14);
-    ctx.globalAlpha = 1;
+    ctx.fillRect(560, 460, 480, 38);
     // Muros exteriores de la habitación
     ctx.strokeStyle = meta.isHierro ? '#7F1D1D' : '#78350F';
     ctx.lineWidth = 8;
     ctx.strokeRect(560, 460, 480, 390);
-    // Alfombra tejida compacta con flecos
-    ctx.fillStyle = meta.isHierro ? '#6B1D1D' : '#1E3A8A';
-    ctx.fillRect(710, 625, 180, 145);
-    ctx.strokeStyle = '#F2B63D';
-    ctx.lineWidth = 2;
-    ctx.strokeRect(714, 629, 172, 137);
-    if (meta.interiorKind === 'taberna') {
-      // Barra de taberna + mesas acogedoras con bancos
-      ctx.fillStyle = '#3B2314';
-      ctx.fillRect(710, 588, 180, 24);
-      ctx.fillStyle = '#92400E';
-      ctx.fillRect(714, 591, 172, 8);
-      for (const [tx, ty] of [[635, 675], [920, 675], [635, 760], [920, 760]]) {
-        ctx.fillStyle = '#29170B';
-        ctx.fillRect(tx, ty, 44, 28);
-        ctx.fillStyle = '#78350F';
-        ctx.fillRect(tx + 3, ty + 3, 38, 18);
-        ctx.fillStyle = '#D9A441';
-        ctx.fillRect(tx + 10, ty + 8, 6, 7);
-        ctx.fillRect(tx + 28, ty + 7, 6, 7);
-      }
+    // Alfombra tejida Nano Banana (mueble_alfombra) en el centro
+    const rugImg = getAsset('mueble_alfombra');
+    if (rugImg) {
+      ctx.save();
+      ctx.imageSmoothingEnabled = false;
+      ctx.drawImage(rugImg, 705, 625, 190, 150);
+      ctx.restore();
+    } else {
+      ctx.fillStyle = meta.isHierro ? '#6B1D1D' : '#1E3A8A';
+      ctx.fillRect(710, 625, 180, 145);
+      ctx.strokeStyle = '#F2B63D';
+      ctx.lineWidth = 2;
+      ctx.strokeRect(714, 629, 172, 137);
     }
     // Halo cálido de chimenea sobre el centro
     const warm = ctx.createRadialGradient(800, 515, 16, 800, 580, 260);

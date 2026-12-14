@@ -245,6 +245,32 @@ export const ASSET_MANIFEST = {
   talent_impetu: { path: './assets/icons/talent_impetu.png', floodFill: false },
   talent_golpe_letal: { path: './assets/icons/talent_golpe_letal.png', floodFill: false },
   talent_determinacion: { path: './assets/icons/talent_determinacion.png', floodFill: false },
+  talent_pared_hierro: { path: './assets/icons/talent_pared_hierro.png', floodFill: false },
+  talent_mente_clara: { path: './assets/icons/talent_mente_clara.png', floodFill: false },
+
+  // Fase 9, 10 y 11: Estructuras de Hierro, Puerta de Jefe, Muebles de Interiores y Flora/Rocas por Bioma
+  prop_portal_hierro: { path: './assets/prop_portal_hierro.png', floodFill: false },
+  prop_fogata_hierro: { path: './assets/prop_fogata_hierro.png', floodFill: false },
+  prop_puerta_jefe: { path: './assets/prop_puerta_jefe.png', floodFill: false },
+  edificio_taberna_hierro: { path: './assets/edificio_taberna_hierro.png', floodFill: false },
+  edificio_herreria_hierro: { path: './assets/edificio_herreria_hierro.png', floodFill: false },
+  edificio_refugio_hierro: { path: './assets/edificio_refugio_hierro.png', floodFill: false },
+  mueble_chimenea: { path: './assets/mueble_chimenea.png', floodFill: false },
+  mueble_barra: { path: './assets/mueble_barra.png', floodFill: false },
+  mueble_mesa: { path: './assets/mueble_mesa.png', floodFill: false },
+  mueble_estanteria: { path: './assets/mueble_estanteria.png', floodFill: false },
+  mueble_cama: { path: './assets/mueble_cama.png', floodFill: false },
+  mueble_alfombra: { path: './assets/mueble_alfombra.png', floodFill: false },
+  prop_arbol_sauce: { path: './assets/prop_arbol_sauce.png', floodFill: false },
+  prop_abeto_hielo: { path: './assets/prop_abeto_hielo.png', floodFill: false },
+  prop_arbol_estepa: { path: './assets/prop_arbol_estepa.png', floodFill: false },
+  prop_setas_cueva: { path: './assets/prop_setas_cueva.png', floodFill: false },
+  prop_cactus_desierto: { path: './assets/prop_cactus_desierto.png', floodFill: false },
+  prop_roca_hielo: { path: './assets/prop_roca_hielo.png', floodFill: false },
+  prop_roca_musgo: { path: './assets/prop_roca_musgo.png', floodFill: false },
+  prop_roca_estepa: { path: './assets/prop_roca_estepa.png', floodFill: false },
+  prop_monolito_vacio: { path: './assets/prop_monolito_vacio.png', floodFill: false },
+  prop_tronco_bosque: { path: './assets/prop_tronco_bosque.png', floodFill: false },
 
   // Hoja 4x4 (16 iconos/sprites 16-bit Nano Banana sobre fondo magenta #FF00FF): Emociones, Herramientas, Disfraces y Portal de Hielo
   ai_systems_sheet: { path: './assets/ai_systems_sheet.png', floodFill: false, magentaKey: true },
@@ -540,6 +566,8 @@ export const ICON_ASSET_MAP = {
   impetu: 'talent_impetu',
   golpe_letal: 'talent_golpe_letal',
   determinacion: 'talent_determinacion',
+  pared_hierro: 'talent_pared_hierro',
+  mente_clara: 'talent_mente_clara',
 
   // Consumibles, gemas y materiales
   pocion_vida: 'icon_potion_hp',

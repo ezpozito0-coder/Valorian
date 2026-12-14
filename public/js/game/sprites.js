@@ -371,11 +371,11 @@ export function drawCampfire(ctx, fire, time) {
   ctx.fill();
   ctx.restore();
 
-  // Usar spritesheet animado de 4 cuadros prop_fogata.png (y prop_fogata.gif)
-  const fireSheet = getAsset('prop_fogata');
+  // Usar spritesheet animado de 4 cuadros (brasero de guerra para Hierro o fogata clásica para Alba)
+  const fireSheet = (fire.isHierro && getAsset('prop_fogata_hierro')) || getAsset('prop_fogata');
   if (fireSheet) {
     const frameIndex = Math.floor(time * 8) % 4;
-    drawFootAnchoredSprite(ctx, fireSheet, x, y + 14, 58, { frameIndex });
+    drawFootAnchoredSprite(ctx, fireSheet, x, y + 14, fire.isHierro ? 64 : 58, { frameIndex });
   } else {
     drawShadow(ctx, x, y + 6, 20, 8);
     const flicker = Math.sin(time * 18) * 3;
@@ -400,6 +400,17 @@ export function drawPortal(ctx, portal, time, playerLevel) {
     ctx.ellipse(x, y - 10, 26, 20, 0, 0, Math.PI * 2);
     ctx.fill();
     ctx.restore();
+    return;
+  }
+
+  const isIronPortal = portal.guardFaction === 'hierro' || portal.color === '#EF4444' || (portal.targetMap && portal.targetMap.includes('hierro'));
+  const ironPortalSheet = isIronPortal ? getAsset('prop_portal_hierro') : null;
+  if (ironPortalSheet) {
+    const frameIndex = Math.floor(time * 7) % 4;
+    drawFootAnchoredSprite(ctx, ironPortalSheet, x, y + 26, 92, {
+      frameIndex,
+      filter: locked ? 'grayscale(0.85) brightness(0.8)' : null
+    });
     return;
   }
 
@@ -439,6 +450,22 @@ export function drawDoor(ctx, door, time, chamberSealed = false) {
   const x = Math.round(door.x);
   const y = Math.round(door.y);
   const pulse = 0.25 + Math.sin(time * 4.5) * 0.1;
+
+  if (door.kind === 'boss_door' || door.kind === 'chamber_exit') {
+    const doorSheet = getAsset('prop_puerta_jefe');
+    if (doorSheet) {
+      const fw = Math.floor(doorSheet.width / 2);
+      const fh = doorSheet.height;
+      const isSealedVisual = door.kind === 'chamber_exit' && chamberSealed;
+      const sx = isSealedVisual ? 0 : fw;
+      drawShadow(ctx, x, y + 14, 42, 12);
+      ctx.save();
+      ctx.imageSmoothingEnabled = false;
+      ctx.drawImage(doorSheet, sx, 0, fw, fh, x - 46, y - 78, 92, 92);
+      ctx.restore();
+      return;
+    }
+  }
 
   if (door.kind === 'boss_door') {
     // Puerta monumental de Cámara de Jefe
@@ -1075,6 +1102,34 @@ export function drawBuilding(ctx, b, time) {
     }
   }
 
+  if (b.isHierro) {
+    const hierroAssetKey =
+      b.id === 'forja'
+        ? 'edificio_herreria_hierro'
+        : b.id === 'refugio'
+        ? 'edificio_refugio_hierro'
+        : 'edificio_taberna_hierro';
+    const hImg = getAsset(hierroAssetKey);
+    if (hImg) {
+      if (b.chimney || b.id === 'forja') {
+        const cx = b.x + b.w * 0.56;
+        const cy = b.y - 6;
+        for (let i = 0; i < 3; i++) {
+          const puff = ((time * 18) + i * 10) % 28;
+          ctx.fillStyle = `rgba(226, 232, 240, ${Math.max(0, 0.55 - puff / 50)})`;
+          ctx.beginPath();
+          ctx.arc(cx + Math.sin(time * 2.2 + i) * 5, cy - puff, 5 + puff * 0.25, 0, Math.PI * 2);
+          ctx.fill();
+        }
+      }
+      ctx.save();
+      ctx.imageSmoothingEnabled = false;
+      ctx.drawImage(hImg, Math.round(b.x - 14), Math.round(b.y - 18), Math.round(b.w + 28), Math.round(b.h + 28));
+      ctx.restore();
+      return;
+    }
+  }
+
   const assetKey =
     b.id === 'forja'
       ? 'edificio_herreria'
@@ -1234,6 +1289,15 @@ export function drawTree(ctx, t) {
     return true;
   };
 
+  if (t.style === 'willow') {
+    if (drawTreeSprite('prop_arbol_sauce', 84, 90)) return;
+  }
+  if (t.style === 'frost_spruce') {
+    if (drawTreeSprite('prop_abeto_hielo', 76, 84)) return;
+  }
+  if (t.style === 'steppe') {
+    if (drawTreeSprite('prop_arbol_estepa', 78, 84)) return;
+  }
   if (t.style === 'snow_pine') {
     if (drawTreeSprite('prop_pino_nevado', 76, 82)) return;
     px(ctx, t.x - 6, t.y + 2, 12, 20, '#3B2314');
@@ -1551,6 +1615,24 @@ export function drawProp(ctx, prop, time) {
   } else if (prop.kind === 'costillar_dragon') {
     drawShadow(ctx, x, y + 16, 48, 16);
     drawWorldUpgradeSprite(ctx, 'costillar_dragon', x - 68, y - 72, 136, 108);
+  } else if (prop.kind === 'setas_cueva' || prop.kind === 'cactus_desierto' || prop.kind === 'roca_hielo' || prop.kind === 'roca_musgo' || prop.kind === 'roca_estepa' || prop.kind === 'monolito_vacio' || prop.kind === 'tronco_bosque') {
+    const img = getAsset(`prop_${prop.kind}`);
+    if (img) {
+      drawShadow(ctx, x, y + 10, 22, 8);
+      ctx.save();
+      ctx.imageSmoothingEnabled = false;
+      ctx.drawImage(img, Math.round(x - 28), Math.round(y - 44), 56, 56);
+      ctx.restore();
+    }
+  } else if (prop.kind && prop.kind.startsWith('mueble_')) {
+    const img = getAsset(prop.kind);
+    if (img) {
+      const sz = prop.size || 68;
+      ctx.save();
+      ctx.imageSmoothingEnabled = false;
+      ctx.drawImage(img, Math.round(x - sz / 2), Math.round(y - sz / 2), sz, sz);
+      ctx.restore();
+    }
   }
 }
 
